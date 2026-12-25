@@ -1,16 +1,10 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
-import { ProjectEditRex, projectEditTitle } from "@/modules/project/presentation/components/ProjectEditRex";
-import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
+import { ProjectEditRex,projectEditTitle } from "@/modules/project/presentation/components/ProjectEditRex";
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   return { title: await projectEditTitle((await params).id) };
 }
 
-// Trang cũ sửa dự án bằng hộp thoại ngay trên danh sách.
 export default async function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
-  const cookieStore = await cookies();
-  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) redirect("/admin/projects");
   return <ProjectEditRex id={(await params).id} />;
 }

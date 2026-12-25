@@ -22,16 +22,11 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 const LABEL = "font-normal text-muted-foreground";
 
-/**
- * Tài khoản của tôi, giao diện mới (elc-temp#235): cùng action, cùng kiểm hợp lệ, cùng thông báo
- * với bản cũ (account-form.tsx). Lưu chỉ bật khi có thay đổi. `children` là khối Zalo.
- */
 export default function AccountFormRex({ user, children }: { user: AuthUser; children?: React.ReactNode }) {
   const [avatarUrl, setAvatarUrl] = useState(user.avatarUrl);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Tài khoản tạo bằng Google/magic link không có username (như bản cũ).
   const displayName = user.name || user.username || user.email;
 
   const form = useForm<UpdateProfileInput>({

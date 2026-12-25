@@ -1,7 +1,7 @@
 import { PAIN_GROUPS } from "@/shared/lib/home-content";
 import { act } from "react";
-import { createRoot, type Root } from "react-dom/client";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { createRoot,type Root } from "react-dom/client";
+import { afterEach,describe,expect,it,vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
@@ -219,5 +219,4 @@ describe("khung trang chủ giao diện mới", () => {
     expect(pane.querySelector(".tiles__body p")?.textContent?.length).toBeGreaterThan(40);
     expect(pane.querySelector(".tiles__body p a")).not.toBeNull();
   });
-
 });

@@ -26,6 +26,7 @@ export interface ProductListParams {
   /** id thương hiệu. */
   brand: string | null;
   q: string;
+  revision: boolean;
   page: number;
 }
 
@@ -43,6 +44,7 @@ export function parseProductListParams(raw: RawParams): ProductListParams {
     category: uuidOrNull(one(raw["danh-muc"]).trim()),
     brand: uuidOrNull(one(raw.hang).trim()),
     q: one(raw.q).trim(),
+    revision: one(raw.sua) === "cho-duyet",
     page: Number.isInteger(page) && page > 1 ? page : 1,
   };
 }
@@ -52,7 +54,7 @@ export function productListHref(
   current: ProductListParams,
   patch: Partial<ProductListParams> = {},
 ): string {
-  const filterChanged = (["status", "category", "brand", "q"] as const).some(
+  const filterChanged = (["status", "category", "brand", "q", "revision"] as const).some(
     (k) => k in patch && patch[k] !== current[k],
   );
   const next: ProductListParams = { ...current, page: filterChanged ? 1 : current.page, ...patch };
@@ -61,6 +63,7 @@ export function productListHref(
   if (next.category) sp.set("danh-muc", next.category);
   if (next.brand) sp.set("hang", next.brand);
   if (next.q) sp.set("q", next.q);
+  if (next.revision) sp.set("sua", "cho-duyet");
   if (next.page > 1) sp.set("trang", String(next.page));
   const qs = sp.toString();
   return qs ? `/admin/products?${qs}` : "/admin/products";
@@ -77,6 +80,7 @@ export function toProductFilter(params: ProductListParams): ProductFilter {
   if (params.category) filter.categoryId = params.category;
   if (params.brand) filter.brandId = params.brand;
   if (params.q) filter.search = params.q;
+  if (params.revision) filter.pendingRevision = true;
   return filter;
 }
 

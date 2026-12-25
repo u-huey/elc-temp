@@ -19,6 +19,7 @@ import {
   type ProductListParams,
   thumbOf,
 } from "../../application/productList";
+import { Badge } from "@/shared/components/rex/ui/badge";
 import { PRODUCT_STATUS } from "../../domain/constants";
 import type { ProductWithRelations } from "../../domain/types";
 import { ProductStatusBadge as StatusBadge } from "./product-status-badge";
@@ -38,6 +39,8 @@ function Thumb({ p }: { p: Row }) {
 /** Mã model của biến thể mặc định (danh sách Go chỉ kèm biến thể mặc định). */
 const mpnOf = (p: Row) =>
   (p.variants?.find((v) => v.id === p.defaultVariantId) ?? p.variants?.[0])?.mpn ?? "";
+
+const RevisionBadge = () => <Badge className="font-normal">Có bản sửa</Badge>;
 
 const columns: ColumnDef<Row>[] = [
   {
@@ -89,7 +92,12 @@ const columns: ColumnDef<Row>[] = [
     id: "trang-thai",
     header: "Trạng thái",
     meta: { width: 144 },
-    cell: ({ row }) => <StatusBadge status={row.original.status} />,
+    cell: ({ row }) => (
+      <span className="flex flex-col items-start gap-1">
+        <StatusBadge status={row.original.status} />
+        {row.original.hasPendingRevision && <RevisionBadge />}
+      </span>
+    ),
   },
 ];
 
@@ -130,9 +138,9 @@ export function ProductTable({
               )}
             </ItemDescription>
           </ItemContent>
-          {p.status !== PRODUCT_STATUS.PUBLISHED && (
+          {(p.status !== PRODUCT_STATUS.PUBLISHED || p.hasPendingRevision) && (
             <ItemActions>
-              <StatusBadge status={p.status} />
+              {p.hasPendingRevision ? <RevisionBadge /> : <StatusBadge status={p.status} />}
             </ItemActions>
           )}
         </>

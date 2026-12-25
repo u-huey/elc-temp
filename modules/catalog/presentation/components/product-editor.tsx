@@ -64,7 +64,10 @@ import { saveNote } from "../../application/productSaveNote";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { ProductContentPane } from "./product-content-pane";
 import { ProductImagesPane } from "./product-images-pane";
+import { ProductRevisionPane } from "./product-revision-pane";
 import { ProductSeoPane } from "./product-seo-pane";
+import { mapProductToFormValues } from "../../application/productFormValues";
+import { type Revision, revisionChanges } from "../../application/productRevision";
 import { ProductSpecsPane } from "./product-specs-pane";
 import { ProductVariantsPane } from "./product-variants-pane";
 import {
@@ -98,6 +101,8 @@ const SECTIONS = [
   { id: "seo", label: "SEO" },
   { id: "faq", label: "Câu hỏi" },
 ];
+
+const names = (options: Option[]) => Object.fromEntries(options.map((o) => [o.value, o.label]));
 
 const TRANSITION: Record<
   Exclude<StatusActionKind, "reject">,
@@ -142,7 +147,9 @@ export function ProductEditor({
   brands,
   lines,
   definitions,
+  revision,
 }: {
+  revision: Revision | null;
   definitions: AttrDef[];
   product: ProductWithRelations;
   role: string;
@@ -362,6 +369,20 @@ export function ProductEditor({
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+          {revision && (
+            <ProductRevisionPane
+              productId={product.id}
+              revision={revision}
+              canDecide={role === "admin" || role === "super_admin"}
+              disabled={dirty || busy}
+              changes={revisionChanges(mapProductToFormValues(product), revision.payload, {
+                categoryId: names(categories),
+                brandId: names(brands),
+                productLineId: Object.fromEntries(lines.map((l) => [l.id, l.name])),
+                attributes: Object.fromEntries(definitions.map((d) => [d.id, d.name])),
+              })}
+            />
+          )}
           <form
             onSubmit={save}
             noValidate

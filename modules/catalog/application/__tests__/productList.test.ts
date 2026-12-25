@@ -11,7 +11,7 @@ import {
   type ProductListParams,
 } from "../productList";
 
-const BASE: ProductListParams = { status: null, category: null, brand: null, q: "", page: 1 };
+const BASE: ProductListParams = { status: null, category: null, brand: null, q: "", revision: false, page: 1 };
 const CAT = "db74c68a-3e74-4cb8-8ed9-8ab439876df5";
 const BRAND = "c596457f-52bd-4284-8e6d-929e7a978716";
 
@@ -25,7 +25,7 @@ describe("parseProductListParams", () => {
         q: " ftky ",
         trang: "3",
       }),
-    ).toEqual({ status: "proposed", category: CAT, brand: BRAND, q: "ftky", page: 3 });
+    ).toEqual({ status: "proposed", category: CAT, brand: BRAND, q: "ftky", revision: false, page: 3 });
   });
 
   it("bỏ giá trị lạ: trạng thái không có, id không phải uuid, trang không hợp lệ", () => {
@@ -47,7 +47,7 @@ describe("productListHref", () => {
 
   it("ghi đủ tham số khác mặc định", () => {
     expect(
-      productListHref(BASE, { status: "draft", category: CAT, brand: BRAND, q: "daikin", page: 2 }),
+      productListHref(BASE, { status: "draft", category: CAT, brand: BRAND, q: "daikin", revision: false, page: 2 }),
     ).toBe(`/admin/products?trang-thai=nhap&danh-muc=${CAT}&hang=${BRAND}&q=daikin&trang=2`);
   });
 
@@ -62,7 +62,7 @@ describe("productListHref", () => {
   });
 
   it("parse lại link ra đúng tham số", () => {
-    const p: ProductListParams = { status: "archived", category: CAT, brand: null, q: "máy lạnh", page: 2 };
+    const p: ProductListParams = { status: "archived", category: CAT, brand: null, q: "máy lạnh", revision: false, page: 2 };
     const sp = new URL(productListHref(p), "http://x").searchParams;
     expect(parseProductListParams(Object.fromEntries(sp))).toEqual(p);
   });
@@ -71,7 +71,7 @@ describe("productListHref", () => {
 describe("toProductFilter", () => {
   it("chuyển sang bộ lọc Go: limit/offset theo trang, mới nhất trước", () => {
     expect(
-      toProductFilter({ status: "draft", category: CAT, brand: BRAND, q: "ftky", page: 3 }),
+      toProductFilter({ status: "draft", category: CAT, brand: BRAND, q: "ftky", revision: false, page: 3 }),
     ).toEqual({
       status: "draft",
       categoryId: CAT,
@@ -134,5 +134,15 @@ describe("thumbOf", () => {
     ).toBe("a-1x1.webp");
     expect(thumbOf(product({ images: [{ url: "a.webp" }] }))).toBe("a.webp");
     expect(thumbOf(product())).toBe("");
+  });
+});
+
+describe("lọc bản sửa chờ duyệt", () => {
+  it("đọc, ghi link và gửi Go", () => {
+    const params = parseProductListParams({ sua: "cho-duyet" });
+    expect(params.revision).toBe(true);
+    expect(productListHref(params)).toBe("/admin/products?sua=cho-duyet");
+    expect(toProductFilter(params).pendingRevision).toBe(true);
+    expect(productListHref({ ...params, page: 3 }, { revision: false })).toBe("/admin/products");
   });
 });

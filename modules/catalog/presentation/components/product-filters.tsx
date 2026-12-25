@@ -23,6 +23,7 @@ import {
 import { PRODUCT_STATUS_MAP, type ProductStatus } from "../../domain/constants";
 
 const ALL = "all";
+const REVISION = "revision";
 
 type Option = { value: string; label: string };
 
@@ -34,11 +35,13 @@ type Option = { value: string; label: string };
 export function ProductFilters({
   params,
   counts,
+  revisionCount,
   categories,
   brands,
 }: {
   params: ProductListParams;
   counts: Record<ProductStatus | "all", number | null>;
+  revisionCount: number | null;
   categories: Option[];
   brands: Option[];
 }) {
@@ -70,16 +73,18 @@ export function ProductFilters({
   const pills = [
     { value: ALL, label: "Tất cả", count: counts.all },
     ...STATUS_ORDER.map((s) => ({ value: s, label: PRODUCT_STATUS_MAP[s], count: counts[s] })),
+    { value: REVISION, label: "Bản sửa chờ duyệt", count: revisionCount },
   ];
 
   return (
     <div className="flex flex-col gap-3" aria-busy={pending || undefined}>
       <ToggleGroup
         aria-label="Lọc theo trạng thái"
-        value={[params.status ?? ALL]}
+        value={[params.revision ? REVISION : (params.status ?? ALL)]}
         onValueChange={(v: string[]) => {
           if (!v[0]) return; // bấm lại mục đang chọn: giữ nguyên
-          go({ status: v[0] === ALL ? null : (v[0] as ProductStatus) });
+          const status = v[0] === ALL || v[0] === REVISION ? null : (v[0] as ProductStatus);
+          go({ status, revision: v[0] === REVISION });
         }}
         spacing={2}
         className="flex-wrap"

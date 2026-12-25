@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
-import { getProductByIdAction } from "@/modules/catalog/presentation/actions";
+import { getProductByIdAction, getProductRevisionAction } from "@/modules/catalog/presentation/actions";
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
@@ -26,22 +26,23 @@ export async function productEditTitle(id: string) {
 
 /** Sửa sản phẩm (khuôn Biểu mẫu chi tiết). ⌘K và danh sách Sản phẩm trỏ tới đây. */
 export async function ProductEditRex({ id }: { id: string }) {
-  const [user, product, categories, brands, lines, defs] = await Promise.all([
+  const [user, product, categories, brands, lines, defs, revision] = await Promise.all([
     getCurrentUser(authRepo),
     getProductByIdAction(id, { withAuth: true }),
     getCategoriesAction(),
     getBrandsAction(),
     getProductLinesAction(),
     getAttributeDefinitionsAction({ includeGlobal: true }),
+    getProductRevisionAction(id),
   ]);
   if (!user) redirect("/login");
-  if (product.error) {
+  if (product.error || revision.error) {
     return (
       <Empty>
         <EmptyHeader>
           <EmptyTitle>Không tải được sản phẩm</EmptyTitle>
           <EmptyDescription>
-            {product.error}. Tải lại trang; nếu vẫn lỗi, báo kỹ thuật.
+            {product.error ?? revision.error}. Tải lại trang; nếu vẫn lỗi, báo kỹ thuật.
           </EmptyDescription>
         </EmptyHeader>
       </Empty>
@@ -52,7 +53,8 @@ export async function ProductEditRex({ id }: { id: string }) {
   return (
     <ProductEditor
       // Lưu hay đổi trạng thái xong, trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={product.data.updatedAt}
+      key={`${product.data.updatedAt}:${revision.data?.id}:${revision.data?.version}:${revision.data?.status}`}
+      revision={revision.data}
       product={product.data}
       role={user.role}
       canDelete={canDeleteContent(user.role)}

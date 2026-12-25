@@ -46,16 +46,17 @@ export async function ProductsRex({
 }) {
   const params = parseProductListParams(await searchParams);
   // Số trên pill trạng thái: cùng danh mục/hãng/từ khoá, bỏ trạng thái và trang.
-  const scope = toProductFilter({ ...params, status: null, page: 1 });
+  const scope = toProductFilter({ ...params, status: null, revision: false, page: 1 });
   delete scope.limit;
   delete scope.offset;
   delete scope.sortBy;
 
-  const [list, user, categories, brands, ...counted] = await Promise.all([
+  const [list, user, categories, brands, revisionCount, ...counted] = await Promise.all([
     getProductsAction(toProductFilter(params), { withAuth: true }),
     getCurrentUser(authRepo),
     getCategoriesAction(),
     getBrandsAction(),
+    countProductsAction({ ...scope, pendingRevision: true }, { withAuth: true }),
     countProductsAction(scope, { withAuth: true }),
     ...STATUS_ORDER.map((status) => countProductsAction({ ...scope, status }, { withAuth: true })),
   ]);
@@ -69,7 +70,7 @@ export async function ProductsRex({
     ["all", counted[0]],
     ...STATUS_ORDER.map((s, i) => [s, counted[i + 1]]),
   ]) as Record<ProductStatus | "all", number | null>;
-  const filtered = !!(params.q || params.status || params.category || params.brand);
+  const filtered = !!(params.q || params.status || params.revision || params.category || params.brand);
 
   return (
     <>
@@ -99,6 +100,7 @@ export async function ProductsRex({
         <ProductFilters
           params={params}
           counts={counts}
+          revisionCount={revisionCount}
           categories={categories.data.map((c) => ({ value: c.id, label: c.name })).sort(byName)}
           brands={brands.data.map((b) => ({ value: b.id, label: b.name })).sort(byName)}
         />

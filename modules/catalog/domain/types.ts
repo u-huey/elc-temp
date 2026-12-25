@@ -150,6 +150,7 @@ interface CapacitySibling {
 }
 
 export interface ProductWithRelations extends Product {
+    hasPendingRevision?: boolean;
     category?: {
         id: string;
         name: string;
@@ -257,6 +258,7 @@ export interface ProductFilter {
     minPrice?: number;
     maxPrice?: number;
     sortBy?: ProductSortBy;
+    pendingRevision?: boolean;
     // attributeTokens: attribute code -> selected option values (OR within
     // a code, AND across codes) — for select/multiselect/boolean facets.
     attributeTokens?: Record<string, string[]>;

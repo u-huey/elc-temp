@@ -625,11 +625,16 @@ export async function updateProductAction(input: UpdateProductInput) {
 
     const res = await fetch(`${GO_API_URL}/products/${id}`, {
       method: "PUT",
-      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+      headers: { "Content-Type": "application/json", "X-ELC-Review": "1", ...(await authHeaders()) },
       body: JSON.stringify(body),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật sản phẩm") };
+    }
+    if (res.status === 202) {
+      revalidatePath("/admin/products");
+      revalidatePath(`/admin/products/${id}`);
+      return { data: null, error: null, sentForReview: true };
     }
 
     const row = (await res.json()) as GoProductResponse;
@@ -888,4 +893,19 @@ export async function rejectRevisionAction(id: string, revisionId: string, versi
     { revision_id: revisionId, version, reason },
     "Không thể trả về bản sửa",
   );
+}
+
+export async function discardRevisionAction(id: string): Promise<{ error: string | null }> {
+  if (!GO_API_URL) return { error: "GO_API_URL is not configured" };
+  const fallback = "Không thể huỷ bản sửa";
+  try {
+    const res = await fetch(`${GO_API_URL}/products/${id}/revision`, { method: "DELETE", headers: await authHeaders() });
+    if (!res.ok) return { error: await extractErrorMessage(res, fallback) };
+    revalidatePath("/admin/products");
+    revalidatePath(`/admin/products/${id}`);
+    return { error: null };
+  } catch (error) {
+    console.error("discardRevisionAction error:", error);
+    return { error: fallback };
+  }
 }

@@ -1,10 +1,12 @@
 import { PRODUCT_STATUS, type ProductStatus } from "../domain/constants";
+import { needsReview } from "./productRevision";
 
-/**
- * Dòng trạng thái cạnh nút Lưu. Sản phẩm đang hiện thì Go cho lưu thẳng (không qua duyệt),
- * nên báo trước để người sửa biết khách sẽ thấy ngay.
- */
-export function saveNote(dirty: boolean, status: ProductStatus): string {
+export function saveNote(dirty: boolean, status: ProductStatus, role = "admin"): string {
+  if (needsReview(status, role)) {
+    return dirty
+      ? "Có thay đổi chưa gửi. Gửi xong phải chờ quản trị viên duyệt, khách vẫn thấy bản cũ."
+      : "Sửa sản phẩm này phải qua quản trị viên duyệt.";
+  }
   const live = status === PRODUCT_STATUS.PUBLISHED;
   if (dirty) {
     return live

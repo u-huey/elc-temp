@@ -7,7 +7,7 @@ const DIR = "app/(admin)/admin/(dashboard)";
 
 // Thêm trang admin mà quên menu của giao diện mới thì trang đó không ai tìm ra.
 describe("menu giao diện mới", () => {
-  const menu = [ACCOUNT, ...navGroupsFor("super_admin").flatMap((g) => g.items)].map((i) => i.href);
+  const menu = [ACCOUNT, ...navGroupsFor("super_admin", true).flatMap((g) => g.items)].map((i) => i.href);
   const pages = readdirSync(DIR, { withFileTypes: true })
     .filter((e) => e.isDirectory() && existsSync(`${DIR}/${e.name}/page.tsx`))
     .map((e) => `/admin/${e.name}`);

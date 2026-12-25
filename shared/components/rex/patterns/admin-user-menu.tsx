@@ -26,6 +26,7 @@ export type AdminShellUser = {
   email: string;
   avatar?: string | null;
   role: string;
+  canApprove?: boolean;
 };
 
 const THEMES = [

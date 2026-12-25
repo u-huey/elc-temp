@@ -1,0 +1,70 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("@/shared/lib/go-api", () => ({ authHeaders: async () => ({}) }));
+
+const row = {
+  id: "c1",
+  entity_type: "product_line",
+  entity_id: "l1",
+  action: "update",
+  title: "Z",
+  status: "pending",
+  version: 2,
+  authors: ["u1"],
+  requested_by_name: "Lan",
+  reason: "",
+  can_decide: true,
+  created_at: "2026-12-25T00:00:00Z",
+  updated_at: "2026-12-25T00:00:00Z",
+};
+
+async function setup(status: number, body: unknown) {
+  vi.resetModules();
+  vi.stubEnv("GO_API_URL", "http://go");
+  const fetch = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+  vi.stubGlobal("fetch", fetch);
+  return { fetch, a: await import("../actions") };
+}
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("actions của pool duyệt", () => {
+  it("danh sách lọc theo trạng thái và trang", async () => {
+    const { a, fetch } = await setup(200, { items: [row], total: 21 });
+    const res = await a.listChangesAction({ status: "pending", page: 2 });
+    expect(res).toMatchObject({ total: 21, error: null, data: [{ id: "c1", requestedByName: "Lan", canDecide: true }] });
+    expect(fetch.mock.calls[0]).toContain("http://go/changes?limit=20&offset=20&status=pending");
+  });
+
+  it("duyệt gửi version", async () => {
+    const { a, fetch } = await setup(200, row);
+    expect(await a.approveChangeAction("c1", 2)).toEqual({ error: null });
+    expect(fetch).toHaveBeenCalledWith(
+      "http://go/changes/c1/approve",
+      expect.objectContaining({ method: "POST", body: '{"version":2}' }),
+    );
+  });
+
+  it("trả về kèm lý do, lỗi 409 giữ thông báo của Go", async () => {
+    const { a, fetch } = await setup(409, { message: "yêu cầu vừa được sửa" });
+    expect(await a.rejectChangeAction("c1", 2, "Sai tên")).toEqual({ error: "yêu cầu vừa được sửa" });
+    expect(fetch).toHaveBeenCalledWith(
+      "http://go/changes/c1/reject",
+      expect.objectContaining({ body: '{"version":2,"reason":"Sai tên"}' }),
+    );
+  });
+
+  it("số đếm bằng 0 khi API cũ không có /changes", async () => {
+    const { a } = await setup(404, {});
+    expect(await a.countPendingChangesAction()).toBe(0);
+  });
+
+  it("chi tiết trả mã lỗi để trang chặn", async () => {
+    const { a } = await setup(403, { message: "không được xem" });
+    expect(await a.getChangeAction("c1")).toMatchObject({ data: null, status: 403 });
+  });
+});

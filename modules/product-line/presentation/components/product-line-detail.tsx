@@ -1,6 +1,7 @@
 "use client";
 
 import { ClockIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -58,6 +59,7 @@ export function ProductLineDetail({
   closeHref,
   canDelete,
   openChange = null,
+  changeHref,
 }: {
   line: ProductLine | null;
   brands: { id: string; name: string }[];
@@ -65,6 +67,7 @@ export function ProductLineDetail({
   closeHref: string;
   canDelete: boolean;
   openChange?: OpenChange | null;
+  changeHref?: string;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -227,6 +230,11 @@ export function ProductLineDetail({
           <AlertDescription>
             {openChange.requestedByName} đã gửi yêu cầu {REQUEST_LABEL[openChange.action]}. Yêu cầu còn
             mở nên chưa sửa hay xoá được dòng này.
+            {changeHref && (
+              <Link href={changeHref} className="block">
+                Xem yêu cầu
+              </Link>
+            )}
           </AlertDescription>
         </Alert>
       )}

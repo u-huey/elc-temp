@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { countPendingChangesAction } from "@/modules/change/presentation/actions";
 import { countInquiriesAction } from "@/modules/inquiry";
 import { AdminSearchDialog, AdminSearchTrigger, useSearchMorph } from "@/shared/components/rex/patterns/admin-search";
 import { AdminUserMenu, type AdminShellUser } from "@/shared/components/rex/patterns/admin-user-menu";
@@ -39,11 +40,21 @@ import { OVERVIEW, crumbOf, isActiveHref, navGroupsFor, type NavItem } from "@/s
 
 export type { AdminShellUser };
 
-function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badge?: number }) {
+function NavLink({
+  item,
+  active,
+  badge,
+  badgeText = "mới",
+}: {
+  item: NavItem;
+  active: boolean;
+  badge?: number;
+  badgeText?: string;
+}) {
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
-        tooltip={badge ? `${item.label} (${badge} mới)` : item.label}
+        tooltip={badge ? `${item.label} (${badge} ${badgeText})` : item.label}
         isActive={active}
         aria-current={active ? "page" : undefined}
         render={<Link href={item.href} prefetch={item.href === OVERVIEW.href} />}
@@ -55,7 +66,7 @@ function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badg
       </SidebarMenuButton>
       {badge ? (
         <>
-          <SidebarMenuBadge aria-label={`${badge} mới`}>{badge}</SidebarMenuBadge>
+          <SidebarMenuBadge aria-label={`${badge} ${badgeText}`}>{badge}</SidebarMenuBadge>
           {/* Thu gọn: badge thành chấm cam trên icon. */}
           <span
             aria-hidden
@@ -70,11 +81,13 @@ function NavLink({ item, active, badge }: { item: NavItem; active: boolean; badg
 function ShellSidebar({
   user,
   newInquiries,
+  pendingChanges,
   onOpenSearch,
   searchOpen,
 }: {
   user: AdminShellUser;
   newInquiries: number;
+  pendingChanges: number;
   onOpenSearch: () => void;
   searchOpen: boolean;
 }) {
@@ -121,6 +134,11 @@ function ShellSidebar({
     }
   }, [pathname, setOpenMobile]);
 
+  const badges: Record<string, number> = {
+    "/admin/inquiries": newInquiries,
+    "/admin/changes": pendingChanges,
+  };
+
   return (
     <Sidebar collapsible="icon" className="group-data-[side=left]:border-r-0">
       <SidebarHeader className="gap-6 px-3 pt-8 group-data-[collapsible=icon]:px-2">
@@ -152,7 +170,7 @@ function ShellSidebar({
               <NavLink item={OVERVIEW} active={isActiveHref(pathname, OVERVIEW.href)} />
             </SidebarMenu>
           </SidebarGroup>
-          {navGroupsFor(user.role).map((group) => (
+          {navGroupsFor(user.role, user.canApprove).map((group) => (
             <SidebarGroup key={group.label} className="p-0">
               <SidebarGroupLabel className="h-auto px-1.5 pb-3">{group.label}</SidebarGroupLabel>
               <SidebarMenu className="gap-0">
@@ -161,7 +179,8 @@ function ShellSidebar({
                     key={item.href}
                     item={item}
                     active={isActiveHref(pathname, item.href)}
-                    badge={item.href === "/admin/inquiries" && newInquiries > 0 ? newInquiries : undefined}
+                    badge={badges[item.href] || undefined}
+                    badgeText={item.href === "/admin/changes" ? "chờ" : undefined}
                   />
                 ))}
               </SidebarMenu>
@@ -233,11 +252,13 @@ function TopBar({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; search
 export function AdminShell({
   user,
   newInquiries,
+  pendingChanges = 0,
   sidebarOpen = true,
   children,
 }: {
   user: AdminShellUser;
   newInquiries: number;
+  pendingChanges?: number;
   sidebarOpen?: boolean;
   children: React.ReactNode;
 }) {
@@ -250,6 +271,13 @@ export function AdminShell({
     refetchInterval: 60_000,
   });
 
+  const { data: livePending } = useQuery({
+    queryKey: ["changes-pending-count"],
+    queryFn: countPendingChangesAction,
+    refetchInterval: 60_000,
+    enabled: !!user.canApprove,
+  });
+
   return (
     <SidebarProvider defaultOpen={sidebarOpen}>
       {/* Phần tử đầu tiên của khung: Tab đầu tiên rơi vào đây, trước Sidebar. */}
@@ -259,8 +287,8 @@ export function AdminShell({
       >
         Bỏ qua menu, tới nội dung
       </a>
-      <ShellSidebar user={user} newInquiries={liveInquiries ?? newInquiries} onOpenSearch={openSearch} searchOpen={searchOpen} />
-      <AdminSearchDialog open={searchOpen} onOpenChange={setSearchOpen} role={user.role} />
+      <ShellSidebar user={user} newInquiries={liveInquiries ?? newInquiries} pendingChanges={livePending ?? pendingChanges} onOpenSearch={openSearch} searchOpen={searchOpen} />
+      <AdminSearchDialog open={searchOpen} onOpenChange={setSearchOpen} role={user.role} canApprove={user.canApprove} />
 
       <div className="relative flex min-w-0 flex-1 flex-col bg-background">
         <TopBar onOpenSearch={openSearch} searchOpen={searchOpen} />

@@ -38,11 +38,11 @@ const line = {
 };
 let root: Root;
 
-function render(openChange: OpenChange | null) {
+function render(openChange: OpenChange | null, changeHref?: string) {
   const el = document.body.appendChild(document.createElement("div"));
   root = createRoot(el);
   act(() =>
-    root.render(<ProductLineDetail line={line} brands={[]} categories={[]} closeHref="/x" canDelete openChange={openChange} />),
+    root.render(<ProductLineDetail line={line} brands={[]} categories={[]} closeHref="/x" canDelete openChange={openChange} changeHref={changeHref} />),
   );
   const name = el.querySelector<HTMLInputElement>("#name")!;
   const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
@@ -71,10 +71,24 @@ describe("dòng sản phẩm đang có yêu cầu mở", () => {
     ["pending", "delete", "đang chờ duyệt"],
     ["rejected", "update", "bị trả về"],
   ] as const)("%s %s: khoá lưu và xoá", (status, action, text) => {
-    const { el, button } = render({ id: "c1", status, action, requestedByName: "Lan" });
+    const { el, button } = render({ id: "c1", status, action, requestedByName: "Lan", authors: [] });
     expect(button("Lưu thay đổi").disabled).toBe(true);
     expect(button("Xoá dòng").disabled).toBe(true);
     expect(el.querySelector('[role="alert"]')!.textContent).toContain(text);
     expect(el.querySelector('[role="alert"]')!.textContent).toContain("chưa sửa hay xoá được");
+  });
+});
+
+describe("link tới yêu cầu", () => {
+  const openChange: OpenChange = { id: "c1", status: "pending", action: "update", requestedByName: "Lan", authors: ["u1"] };
+
+  it("người xem được thì có link", () => {
+    const { el } = render(openChange, "/admin/changes/c1");
+    expect(el.querySelector('[role="alert"] a')!.getAttribute("href")).toBe("/admin/changes/c1");
+  });
+
+  it("người không xem được thì không có", () => {
+    const { el } = render(openChange);
+    expect(el.querySelector('[role="alert"] a')).toBeNull();
   });
 });

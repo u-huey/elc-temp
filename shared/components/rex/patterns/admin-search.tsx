@@ -195,10 +195,12 @@ export function AdminSearchDialog({
   open,
   onOpenChange,
   role,
+  canApprove,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   role: string;
+  canApprove?: boolean;
 }) {
   const router = useRouter();
   const [query, setQuery] = useState("");
@@ -250,7 +252,7 @@ export function AdminSearchDialog({
   };
 
   const q = query.trim();
-  const pages = matchPages(query, role);
+  const pages = matchPages(query, role, canApprove);
 
   return (
     <CommandDialog

@@ -1,0 +1,63 @@
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+
+const ROOTS = ["app", "shared", "modules"];
+const SKIP = /(^|\/)__tests__\/|^shared\/components\/rex\/ui\/|^shared\/styles\/|^app\/(typeset|globals)\.css$/;
+const BASELINE = "scripts/check-design.baseline.json";
+
+const RULES = {
+  "tailwind-arbitrary": /(?:^|[\s"'`])(?!(?:has|data|aria|in|group|peer|supports|nth)-)(?:[a-z0-9-]+:)*-?[a-z]+(?:-[a-z0-9]+)*-\[[^\]\s]+\]/gm,
+  "literal-color": /["'`]#[0-9a-fA-F]{3,8}["'`]|#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{3,4}\b|(?:color|background|fill|stroke|border)\s*[:=]\s*["']?#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch|oklab)a?\(/g,
+  "icon-library": /from ["'](?:@fortawesome|@phosphor-icons|@tabler|react-icons|@heroicons)/g,
+  "ios-zoom-input": /<Input\b[^>]*className="[^"]*(?<![:\w-])text-(?:sm|xs)\b/g,
+  "z-index": /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm,
+  shadow: /(?:^|[\s"'`:!])shadow-(?!(?:float|lift|surface)\b)[a-z0-9]+/gm,
+  motion: /(?:^|[\s"'`:!])(?:duration-\d+|delay-\d+|ease-(?:linear|in|out|in-out)\b)/gm,
+  "inline-px": /style=\{\{[^}]*(?:width|height|margin|padding)\s*:\s*["']?\d+px/g,
+};
+const COMMENTS = /\{\/\*[\s\S]*?\*\/\}|^[ \t]*\/\*[\s\S]*?\*\/|(?:^|[ \t])\/\/[^\n]*/gm;
+
+const walk = (dir) =>
+  readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) return walk(path);
+    return /\.(tsx?|css)$/.test(name) ? [path] : [];
+  });
+
+const files = ROOTS.filter(existsSync)
+  .flatMap(walk)
+  .map((path) => relative(".", path))
+  .filter((path) => !SKIP.test(path))
+  .sort();
+if (files.length === 0) {
+  console.log("check-design: không quét được file nào (sai thư mục làm việc?)");
+  process.exit(1);
+}
+
+const found = {};
+for (const file of files) {
+  const code = readFileSync(file, "utf8").replace(COMMENTS, (match) => match.replace(/[^\n]/g, " "));
+  const lines = code.split("\n");
+  for (const [rule, pattern] of Object.entries(RULES)) {
+    for (const match of code.matchAll(pattern)) {
+      const line = code.slice(0, match.index + match[0].length).split("\n").length;
+      (found[`${file} ${rule}`] ??= []).push(`${file}:${line}  ${rule}  ${lines[line - 1].trim().slice(0, 100)}`);
+    }
+  }
+}
+
+const counts = Object.fromEntries(Object.entries(found).map(([key, hits]) => [key, hits.length]));
+if (process.argv.includes("--update")) {
+  writeFileSync(BASELINE, `${JSON.stringify(counts, null, 2)}\n`);
+  process.exit(0);
+}
+
+const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};
+const worse = Object.keys(counts).filter((key) => counts[key] > (baseline[key] ?? 0));
+const better = Object.keys(baseline).filter((key) => (counts[key] ?? 0) < baseline[key]);
+for (const key of worse) {
+  console.log(`Vượt mốc (${baseline[key] ?? 0} → ${counts[key]}):\n  ${found[key].join("\n  ")}`);
+}
+if (better.length) console.log(`${better.length} mốc đã giảm: chạy node scripts/check-design.mjs --update`);
+console.log(worse.length ? `check-design: ${worse.length} chỗ vi phạm mới` : `check-design: không có vi phạm mới (${files.length} file)`);
+process.exit(worse.length ? 1 : 0)

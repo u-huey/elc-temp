@@ -3,21 +3,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Resolver, useFieldArray, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import type { z } from "zod";
 
 import { convertToWebP } from "@/shared/lib/image";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { generateSlug } from "@/shared/lib/helpers";
 
 import { createProductSchema, ProductWithRelations, VARIANT_STOCK_STATUS, CreateProductInput, UpdateProductInput } from "../../domain";
+import { mapProductToFormValues, type ProductFormValues } from "../../application/productFormValues";
 import { createProductAction, updateProductAction } from "../actions";
 
-export type ProductFormValues = Omit<
-  z.infer<typeof createProductSchema>,
-  "description"
-> & {
-  description: unknown;
-};
+export type { ProductFormValues };
+
 
 // The single default variant every new product form starts with — see the
 // Product doc comment in domain/types.ts.
@@ -58,76 +54,6 @@ const EMPTY_DEFAULTS: ProductFormValues = {
   // elc-go's domain.Product doc comment).
   variants: [DEFAULT_VARIANT],
 };
-
-// Converts the persisted read shape (ProductOption[]/ProductVariant[] —
-// values/components carry real IDs) back into the create/update input shape
-// the form edits (options by name, variant option-selections by
-// {optionName,value}, bundle components by sibling array index) — the
-// inverse of what createProductAction/updateProductAction's
-// toGoOptionsPayload/toGoVariantsPayload send. Needed because the Go API
-// deliberately never round-trips IDs for these back into form-editable
-// input fields (see elc-go/docs/product-v2-design.md).
-function mapProductToFormValues(p: ProductWithRelations): ProductFormValues {
-  const options = (p.options || []).map((o) => ({ name: o.name, values: o.values.map((v) => v.value) }));
-
-  const optionValueLookup = new Map<string, { optionName: string; value: string }>();
-  (p.options || []).forEach((o) => {
-    o.values.forEach((v) => optionValueLookup.set(v.id, { optionName: o.name, value: v.value }));
-  });
-
-  const variantIdToIndex = new Map<string, number>();
-  (p.variants || []).forEach((v, i) => variantIdToIndex.set(v.id, i));
-
-  const variants = (p.variants || []).map((v) => ({
-    mpn: v.mpn,
-    sku: v.sku,
-    gtin: v.gtin || "",
-    isDefault: v.isDefault,
-    isComponentOnly: !v.isStandalone,
-    stockStatus: v.stockStatus,
-    originalPrice: v.originalPrice,
-    salePrice: v.salePrice ?? 0,
-    discountPercent: v.discountPercent,
-    weight: v.weight ?? null,
-    isActive: v.isActive,
-    orderIndex: v.orderIndex,
-    optionSelections: v.optionValueIds
-      .map((id) => optionValueLookup.get(id))
-      .filter((s): s is { optionName: string; value: string } => !!s),
-    components: v.components
-      .map((c) => ({
-        componentIndex: variantIdToIndex.get(c.componentId) ?? -1,
-        quantity: c.quantity,
-        role: c.role || "",
-      }))
-      .filter((c) => c.componentIndex >= 0),
-  }));
-
-  return {
-    name: p.name,
-    nameAlign: p.nameAlign,
-    slug: p.slug,
-    description: p.description || "",
-    images: p.images || [],
-    isFeatured: p.isFeatured,
-    orderIndex: p.orderIndex,
-    categoryId: p.categoryId,
-    brandId: p.brandId,
-    metaTitle: p.metaTitle || "",
-    metaDescription: p.metaDescription || "",
-    productLineId: p.productLineId || null,
-    highlights: p.highlights || [],
-    options,
-    variants,
-    attributeValues: (p.attributeValues || []).map((av) => ({
-      attributeDefinitionId: av.attributeDefinitionId,
-      valueText: av.valueText,
-      valueNumber: av.valueNumber,
-      valueBoolean: av.valueBoolean,
-      valueOptions: av.valueOptions,
-    })),
-  };
-}
 
 export function useProductForm(
   activeProduct: ProductWithRelations | "new" | null,

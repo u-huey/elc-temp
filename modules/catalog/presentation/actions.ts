@@ -1,5 +1,6 @@
 "use server";
 
+import type { Revision } from "../application/productRevision";
 import { revalidatePath } from "next/cache";
 import {
   CreateProductInput,
@@ -119,6 +120,7 @@ interface GoCapacitySibling {
 }
 
 interface GoProductResponse {
+  has_pending_revision?: boolean;
   id: string;
   category_id: string;
   brand_id: string;
@@ -263,6 +265,7 @@ function isPrerenderError(error: unknown): boolean {
 function mapGoProduct(row: GoProductResponse): ProductWithRelations {
   return {
     id: row.id,
+    hasPendingRevision: row.has_pending_revision ?? false,
     name: row.name,
     nameAlign: normalizeTitleAlign(row.name_align),
     slug: row.slug || "",
@@ -396,6 +399,7 @@ function buildProductSearchParams(filter?: ProductFilter): URLSearchParams {
   if (filter.minPrice !== undefined) params.set("min_price", String(filter.minPrice));
   if (filter.maxPrice !== undefined) params.set("max_price", String(filter.maxPrice));
   if (filter.sortBy) params.set("sort_by", filter.sortBy);
+  if (filter.pendingRevision) params.set("pending_revision", "true");
 
   if (filter.attributeTokens) {
     for (const [code, values] of Object.entries(filter.attributeTokens)) {
@@ -840,3 +844,48 @@ export async function updateCatalogPageAction(input: UpdateCatalogPageInput) {
   }
 }
 
+export async function getProductRevisionAction(id: string): Promise<{ data: Revision | null; error: string | null }> {
+  if (!GO_API_URL) return { data: null, error: null };
+  const fallback = "Không thể tải bản sửa";
+  try {
+    const init = { cache: "no-store" as const, headers: await authHeaders() };
+    const res = await fetch(`${GO_API_URL}/products/${id}/revision`, init);
+    if (res.status === 404) return { data: null, error: null };
+    if (!res.ok) return { data: null, error: await extractErrorMessage(res, fallback) };
+    const row = (await res.json()) as Omit<Revision, "reason">;
+    let reason: string | null = null;
+    if (row.status === "rejected") {
+      const history = await fetch(`${GO_API_URL}/products/${id}/rejections`, init);
+      if (history.ok) {
+        const list = (await history.json()) as { revision_id: string | null; reason: string }[];
+        reason = list.find((r) => r.revision_id === row.id)?.reason ?? null;
+      }
+    }
+    const { status, version, payload } = row;
+    return { data: { id: row.id, status, version, payload, reason }, error: null };
+  } catch (error) {
+    if (isPrerenderError(error)) throw error;
+    console.error("getProductRevisionAction error:", error);
+    return { data: null, error: fallback };
+  }
+}
+
+async function decideRevision(path: string, body: Record<string, unknown>, fallback: string) {
+  const res = await postProductTransition(path, fallback, body);
+  if (res.error?.includes("changed since")) {
+    return { ...res, error: "Bản sửa vừa thay đổi. Tải lại trang để xem bản mới nhất." };
+  }
+  return res;
+}
+
+export async function approveRevisionAction(id: string, revisionId: string, version: number) {
+  return decideRevision(`${id}/revision/approve`, { revision_id: revisionId, version }, "Không thể duyệt bản sửa");
+}
+
+export async function rejectRevisionAction(id: string, revisionId: string, version: number, reason: string) {
+  return decideRevision(
+    `${id}/revision/reject`,
+    { revision_id: revisionId, version, reason },
+    "Không thể trả về bản sửa",
+  );
+}

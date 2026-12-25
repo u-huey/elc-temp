@@ -4,23 +4,19 @@
 **Dừng. Không tự chế. Ngồi lại với chủ dự án để tạo.** Cụ thể: (1) ghi thứ còn thiếu vào mục "Chờ tạo" dưới đây kèm bối cảnh (trang nào, cần gì); (2) báo chủ dự án; (3) cùng quyết, rồi bổ sung vào `components/patterns/` + `rules/` + ADR nếu là quyết định; (4) chỉ sau đó mới dùng. Làm tạm bằng className ở trang bị CI chặn (`check-reuse`).
 
 ## Đã có (v1, đã kiểm)
-Token (màu, bo góc, thang chữ, z-index, bóng `shadow-float`, trạng thái màu, chuyển động); Pane, TwoTone, Label, Row/ChoiceRow, StepList, QuoteTable, InView, SiteHeader/SkipLink/SiteFooter; trạng thái LoadingBlock/EmptyState/ErrorState/Busy/FieldMessage/StatusDot; Media (ảnh); Prose (rich-text); Link (liên kết nội tuyến); IntakeForm (mẫu nhận hồ sơ); các component shadcn: button, card, input, badge, separator, toggle(-group), table, select, checkbox, dropdown-menu, tabs, dialog, skeleton. Trang thử sống: `/mau`.
+Token (màu, bo góc, thang chữ, z-index, bóng `shadow-float`, trạng thái màu, chuyển động); Pane, TwoTone, Label, Row/ChoiceRow, StepList, QuoteTable, InView, SiteHeader/SkipLink/SiteFooter; trạng thái LoadingBlock/EmptyState/ErrorState/Busy/FieldMessage/StatusDot; Media (ảnh); Prose (rich-text); Link (liên kết nội tuyến); IntakeForm (mẫu nhận hồ sơ); các component shadcn: button, card, input, badge, separator, toggle(-group), table, select, checkbox, dropdown-menu, tabs, dialog, skeleton.
 
-## Tạo ngay trước khi bắt đầu lát R1 (nền, không cần IA)
+## Còn thiếu từ đợt nền (kiểm lại 2026-12-25)
+Field, phân trang, bảng dữ liệu admin, toast, tooltip, breadcrumbs, điều hướng điện thoại, trang 404 và lỗi, banner cookie đã có trong code. Còn lại:
+
 | Thiếu | Ghi chú |
 |---|---|
-| Mẫu field (nhãn + ô + thông báo gom thành một) | hiện ghép tay ở `/mau` |
-| Phân trang | admin đang viết cục bộ ở trang, phải đưa lên `patterns/` |
-| Mẫu bảng dữ liệu admin (header dính, chọn dòng, hành động dòng) | hiện ở `admin/bang`, cục bộ |
-| Toast/thông báo (sonner qua shadcn), tooltip, breadcrumbs | dùng `z-toast` |
-| Điều hướng điện thoại (sheet) | hiện nav chỉ có nút hành động trên điện thoại |
-| Trang 404/500/hết phiên/mất mạng | giọng văn theo `rules/voice.md` |
-| Banner đồng ý cookie không che CTA, không gây CLS | app cũ có consent; phải giữ hành vi |
-| Kích thước icon Lucide (size theo bậc chữ) | |
-| Nhịp khoảng cách giữa các khối và chiều rộng nội dung tối đa | Pane hiện dùng padding responsive; chưa có "container" |
+| Trang riêng cho 403, hết phiên, mất mạng | giọng văn theo `rules/voice.md` |
+| Kích thước icon Lucide theo bậc chữ | chưa thành luật |
+| Nhịp khoảng cách giữa các khối và chiều rộng nội dung tối đa | chưa thành luật |
 | Stylesheet in | tùy chọn |
-| Favicon đơn giản hóa (logo hiện nhòe dưới 24px) và tấm nền sáng cho logo ở chế độ tối | logo giữ nguyên màu theo sếp |
-| Chứng minh dự phòng trên WebView Android thật (đã chứng minh trên Chromium 102) | xem `rules/browser-support.md` |
+| Favicon đơn giản hóa và nền sáng cho logo ở chế độ tối | chờ logo mới, elc-temp#120 |
+| Kiểm dự phòng trên WebView Android thật | xem `rules/browser-support.md` |
 
 ## Chờ IA hoặc chờ chủ dự án (ngồi lại mới tạo)
 Bố cục từng loại trang (xem `ia/page-types.md`); thư viện ảnh/thông số kỹ thuật cho trang sản phẩm; luồng báo giá và hồ sơ nhiều bước; mẫu JSON-LD và metadata theo loại trang; bộ lọc nội dung rich-text (tự thêm `th scope`, chặn thiếu caption); cách hiển thị công trình đã làm (cần ảnh và số liệu thật); trang đồng hành Zalo/Messenger; kiểm trên webview Zalo; dùng GA4 events đã có; hình ảnh minh họa dịch vụ; logo; email/thông báo.

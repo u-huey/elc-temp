@@ -57,7 +57,7 @@ Có sẵn: `Pane`, `TwoTone`, `Label`, `QuoteTable` (cùng họ với bảng th�
 **Thiếu, phải ngồi lại tạo (ghi vào `GAPS.md`) trước khi dựng:** (a) bảng thông số có nhóm (`SpecTable`) và hàng thông số chính (`SpecRow`) bằng Geist Mono; (b) thư viện ảnh sản phẩm (ảnh chính + ảnh nhỏ); (c) thanh hành động dính trên điện thoại; (d) breadcrumb; (e) thẻ sản phẩm tương tự; (f) JSON-LD Product helper.
 
 ## 11. Tiêu chí hoàn thành (AC), Given/When/Then
-- **AC1** Given sản phẩm xuất bản có đủ dữ liệu, When mở trang ở 320px và 390px, Then thấy trong màn đầu: tên, mã model, công suất, và một hành động liên hệ; không cuộn ngang.
+- **AC1** Given sản phẩm xuất bản có đủ dữ liệu, When mở trang từ 390px, Then thấy trong màn đầu: tên, mã model, công suất, và một hành động liên hệ; không cuộn ngang. Ở 320×568 chỉ bắt buộc tên và hành động liên hệ: công suất (và mã model, nếu tên dài) được phép nằm dưới màn đầu (chủ dự án chốt 2026-12-25, đo trên web thật: 130/130 máy lạnh có công suất dưới màn đầu ở cỡ này).
 - **AC2** Given sản phẩm không có giá, When mở trang, Then không có số "0" hay "—" ở chỗ giá; hiện "Liên hệ báo giá".
 - **AC3** Given 178 sản phẩm, When chạy `audit.mjs`, `audit-ux.mjs`, `audit-env.mjs`, `audit-layout.mjs` (đang ở PR #140, chưa vào main), `contrast-stage.mjs` (trong `v2/scripts/`) trên mẫu đại diện (1 sản phẩm mỗi danh mục, gồm tên dài nhất và ít thuộc tính nhất), Then sạch ở 4 độ rộng, sáng và tối.
 - **AC4** Given bảng thông số, Then `<table>` có `<caption>` và `<th scope>`; JSON-LD `Product` hợp lệ.

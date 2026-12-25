@@ -13,20 +13,16 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/shared/components/rex/ui/empty";
-import { canWriteContent } from "@/shared/lib/admin-nav";
+import { canDeleteContent } from "@/shared/lib/admin-nav";
 import { cn } from "@/shared/lib/utils";
 
 const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 
-/**
- * Sản phẩm đã xoá (xoá mềm): xem lại và khôi phục. Go cho vai có quyền viết nội dung khôi phục
- * (`POST /products/{id}/restore`); khôi phục về đúng trạng thái trước khi xoá.
- */
 export async function DeletedProductsRex() {
   const [user, list] = await Promise.all([getCurrentUser(authRepo), getDeletedProductsAction()]);
   if (!user) redirect("/login");
-  if (!canWriteContent(user.role)) redirect("/admin/products");
+  if (!canDeleteContent(user.role)) redirect("/admin/products");
 
   return (
     <>

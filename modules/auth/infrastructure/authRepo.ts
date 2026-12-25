@@ -32,6 +32,7 @@ interface GoUserResponse {
   phone: string;
   avatar_url: string;
   role: string;
+  can_approve?: boolean;
   last_login_at: string | null;
 }
 
@@ -56,6 +57,7 @@ function mapGoUser(row: GoUserResponse): AuthUser {
     name: row.name,
     phone: row.phone,
     avatarUrl: row.avatar_url,
+    canApprove: row.can_approve,
     role: row.role as AuthUser["role"],
     lastLoginAt: row.last_login_at,
   };

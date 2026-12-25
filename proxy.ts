@@ -1,7 +1,5 @@
 import { proxy as sharedProxy } from "@/shared/proxy";
 import { captureAttribution } from "@/shared/lib/attribution-capture";
-import { prefersMarkdown } from "@/shared/lib/agent-markdown/negotiate";
-import { resolveMarkdownRoute } from "@/shared/lib/agent-markdown/routes";
 import { ROUTE_HEADER, badEncoding, routeWithNote } from "@/shared/lib/routing/route";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -34,7 +32,6 @@ export async function proxy(request: NextRequest) {
 
 async function afterRouter(request: NextRequest, note: string | null): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
-  const isRead = request.method === "GET" || request.method === "HEAD";
 
   // A path like /%E0%A4%A cannot be decoded. Next answers it with a 500 (elc-temp#80): it picks 400,
   // then finds no page to render a 400 with in an App Router build. Answer it here, as nginx does.
@@ -49,29 +46,10 @@ async function afterRouter(request: NextRequest, note: string | null): Promise<N
     });
   }
 
-  // Internal Markdown handlers (reached via rewrite) skip redirect/session logic.
-  if (pathname.startsWith("/agent-md/") || FILE.test(pathname)) return NextResponse.next();
-
-  // `.md` suffix always serves Markdown; otherwise Accept negotiation decides.
-  const markdownRoute = isRead ? resolveMarkdownRoute(pathname) : null;
-  if (markdownRoute && (markdownRoute.explicit || prefersMarkdown(request.headers.get("accept")))) {
-    // Behind nginx/Cloudflare, `X-Forwarded-Proto: https` makes request.url https://, but this
-    // Node server only speaks plain http. Next treats a rewrite target whose protocol differs from
-    // the server's own as an EXTERNAL URL and proxies it over TLS to itself (EPROTO -> 500).
-    // A rewrite is always internal, so pin the protocol the server really listens on.
-    const target = request.nextUrl.clone();
-    target.pathname = markdownRoute.target;
-    target.search = "";
-    target.protocol = "http:";
-    return NextResponse.rewrite(target);
-  }
+  if (FILE.test(pathname)) return NextResponse.next();
 
   const response = await sharedProxy(request);
-  // Decorates whatever response the redirect/session logic above already
-  // produced (redirect or next) — doesn't change its behavior.
   captureAttribution(request, response);
-  // The same URL now has two representations; caches must key on Accept.
-  if (markdownRoute) response.headers.append("Vary", "Accept");
   return response;
 }
 

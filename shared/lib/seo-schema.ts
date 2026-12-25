@@ -4,8 +4,6 @@ import { SERVICE_AREA_GROUPS } from "./service-areas";
 
 export const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://dienmayelc.com.vn";
 
-// One description reused by Organization JSON-LD, llms.txt and the Markdown
-// homepage so every machine-readable surface describes the business the same way.
 export const ORGANIZATION_DESCRIPTION =
   "Điện máy ELC (Công ty cổ phần giải pháp công nghệ TMDV ELC) là nhà thầu EPC chuyên hệ thống điều hòa không khí (máy lạnh) và thông gió cơ khí (MV&AC) tại TP.HCM và toàn quốc: làm mát, khử ẩm, lọc không khí, trao đổi khí tươi. Thiết kế, cung ứng, thi công.";
 

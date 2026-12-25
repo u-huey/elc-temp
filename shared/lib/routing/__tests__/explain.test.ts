@@ -18,18 +18,18 @@ const parsed = parseTable(
       { from: "/images/cu.png", to: "/moi" },
     ],
     live: ["/moi", "/gioi-thieu", "/brands/daikin"],
-    gone: ["/mat", "/admin/urls", "/gioi-thieu.md"],
+    gone: ["/mat", "/admin/urls"],
   }),
 );
 if ("error" in parsed) throw new Error(parsed.error);
 const table = parsed.table;
-const check = (input: string, accept: string | null = null) => explain(table, statics, input, accept);
+const check = (input: string) => explain(table, statics, input);
 
 describe("explain: the URL check box", () => {
   it("gives exactly the verdict of the Proxy's decide()", () => {
     for (const url of ["/cu?a=1", "/hong", "/mat", "/mat.md", "/moi", "/gioi-thieu", "/la", "/x.php"]) {
       const [pathname, query] = url.split("?");
-      expect(check(url).verdict, url).toEqual(decide(table, statics, pathname, query ? `?${query}` : "", null));
+      expect(check(url).verdict, url).toEqual(decide(table, statics, pathname, query ? `?${query}` : ""));
     }
   });
 
@@ -37,7 +37,7 @@ describe("explain: the URL check box", () => {
     expect(check("/cu")).toMatchObject({ row: { key: "/cu", list: "redirect", target: "/moi" }, version: "v7" });
     expect(check("/mat")).toMatchObject({ row: { key: "/mat", list: "gone" } });
     expect(check("/moi")).toMatchObject({ row: { key: "/moi", list: "live" } });
-    expect(check("/mat.md")).toMatchObject({ row: { key: "/mat", list: "gone" } });
+    expect(check("/mat.md").row).toBeNull();
   });
 
   it("says Next decides when there is no row", () => {
@@ -61,10 +61,6 @@ describe("explain: the URL check box", () => {
     expect(check("  /cu  ").path).toBe("/cu");
   });
 
-  it("honours Accept for a 410", () => {
-    expect(check("/mat", "text/markdown").verdict).toEqual({ decision: 410, markdown: true });
-  });
-
   it("says when the Proxy never sees the path", () => {
     const result = check("/images/cu.png");
     expect(result.skipped).toBe(true);
@@ -74,10 +70,6 @@ describe("explain: the URL check box", () => {
   it("keeps a path that starts with two slashes as a path", () => {
     expect(check("//cu").path).toBe("//cu");
     expect(check("//cu").verdict).toEqual({ decision: "pass", reason: "unknown" });
-  });
-
-  it("says the Proxy hides /agent-md from visitors", () => {
-    expect(check("/agent-md/gone").reason).toContain("/agent-md");
   });
 
   it("refuses what is not a path", () => {
@@ -92,7 +84,6 @@ describe("rows that no request reaches", () => {
       { key: "/gioi-thieu", list: "live" },
       { key: "/robots.txt", list: "redirect" },
       { key: "/admin/urls", list: "gone" },
-      { key: "/gioi-thieu.md", list: "gone" },
     ]);
   });
 

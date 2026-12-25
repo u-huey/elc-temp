@@ -9,8 +9,8 @@ describe("routing stats", () => {
   it("counts 308, 410, probe 404 and static wins over a row", () => {
     const stats = createStats(T0);
     stats.record("/cu", { decision: 308, target: "/moi" }, false, T0);
-    stats.record("/mat", { decision: 410, markdown: false }, false, T0);
-    stats.record("/mat", { decision: 410, markdown: false }, false, T0);
+    stats.record("/mat", { decision: 410 }, false, T0);
+    stats.record("/mat", { decision: 410 }, false, T0);
     stats.record("/x.php", { decision: 404 }, false, T0);
     stats.record("/gioi-thieu", { decision: "pass", reason: "static" }, true, T0);
     stats.record("/san-pham", { decision: "pass", reason: "static" }, false, T0);
@@ -27,7 +27,7 @@ describe("routing stats", () => {
   it("lists the 20 paths answered 410 most in the last 24 hours, most first", () => {
     const stats = createStats(T0);
     for (let i = 0; i < 25; i++) {
-      for (let n = 0; n <= i; n++) stats.record(`/p${i}`, { decision: 410, markdown: false }, false, T0);
+      for (let n = 0; n <= i; n++) stats.record(`/p${i}`, { decision: 410 }, false, T0);
     }
     const top = stats.read(T0).topGone;
     expect(top).toHaveLength(20);
@@ -37,8 +37,8 @@ describe("routing stats", () => {
 
   it("forgets 410s older than 24 hours but keeps the totals", () => {
     const stats = createStats(T0);
-    stats.record("/cu", { decision: 410, markdown: false }, false, T0);
-    stats.record("/vua", { decision: 410, markdown: false }, false, T0 + 23 * HOUR);
+    stats.record("/cu", { decision: 410 }, false, T0);
+    stats.record("/vua", { decision: 410 }, false, T0 + 23 * HOUR);
     const later = stats.read(T0 + 24 * HOUR);
     expect(later.topGone).toEqual([{ path: "/vua", count: 1 }]);
     expect(later.gone).toBe(2);
@@ -46,14 +46,14 @@ describe("routing stats", () => {
 
   it("adds up one path across hours", () => {
     const stats = createStats(T0);
-    stats.record("/mat", { decision: 410, markdown: false }, false, T0);
-    stats.record("/mat", { decision: 410, markdown: false }, false, T0 + 5 * HOUR);
+    stats.record("/mat", { decision: 410 }, false, T0);
+    stats.record("/mat", { decision: 410 }, false, T0 + 5 * HOUR);
     expect(stats.read(T0 + 6 * HOUR).topGone).toEqual([{ path: "/mat", count: 2 }]);
   });
 
   it("holds a bounded number of distinct paths per hour", () => {
     const stats = createStats(T0);
-    for (let i = 0; i < 20_000; i++) stats.record(`/p${i}`, { decision: 410, markdown: false }, false, T0);
+    for (let i = 0; i < 20_000; i++) stats.record(`/p${i}`, { decision: 410 }, false, T0);
     expect(stats.read(T0).gone).toBe(20_000);
     expect(stats.distinctGone()).toBeLessThanOrEqual(5_000);
   });

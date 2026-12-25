@@ -111,8 +111,7 @@ describe("routeRequest, log only", () => {
     expect(log).not.toHaveBeenCalled();
   });
 
-  it("does nothing without a table, without GO_API_URL, or for the app's own Markdown fetch", () => {
-    routeRequest(request("/cu", { "x-elc-internal-md": "1" }));
+  it("does nothing without a table or without GO_API_URL", () => {
     vi.stubEnv("GO_API_URL", "");
     routeRequest(request("/cu"));
     expect(startRoutingClient).not.toHaveBeenCalled();
@@ -120,10 +119,6 @@ describe("routeRequest, log only", () => {
     startRoutingClient.mockReturnValue({ table: () => null, stop() {} });
     routeRequest(request("/cu"));
     expect(log).not.toHaveBeenCalled();
-  });
-
-  it("leaves /agent-md alone", () => {
-    expect(routeRequest(request("/agent-md/gone", { host: "dienmayelc.com.vn" }))).toBeNull();
   });
 
   it("never throws", () => {
@@ -149,7 +144,7 @@ describe("routeRequest, log line", () => {
 describe("routeRequest, ROUTING=off", () => {
   it("does nothing at all", () => {
     vi.stubEnv("ROUTING", "off");
-    for (const url of ["/cu", "/mat", "/agent-md/gone"]) expect(routeRequest(request(url)), url).toBeNull();
+    for (const url of ["/cu", "/mat"]) expect(routeRequest(request(url)), url).toBeNull();
     expect(startRoutingClient).not.toHaveBeenCalled();
     expect(log).not.toHaveBeenCalled();
   });
@@ -166,14 +161,12 @@ describe("routeRequest, ROUTING=enforce", () => {
     expect(lines()[0]).toMatchObject({ decision: 308, rule: "redirect", dryRun: false });
   });
 
-  it("answers 410 in HTML or Markdown, never cached", async () => {
-    const html = routeRequest(request("/mat"))!;
-    expect([html.status, html.headers.get("cache-control"), html.headers.get("vary")]).toEqual([410, "no-store", "Accept"]);
-    expect(html.headers.get("content-type")).toContain("text/html");
-    const markdown = routeRequest(request("/mat.md"))!;
-    expect([markdown.status, markdown.headers.get("cache-control"), markdown.headers.get("vary")]).toEqual([410, "no-store", "Accept"]);
-    expect(markdown.headers.get("content-type")).toContain("text/markdown");
-    expect(await markdown.text()).toContain("# 410 Gone");
+  it("answers 410 in HTML, never cached, whatever the client asks for", () => {
+    for (const headers of [{}, { accept: "text/markdown" }] as Record<string, string>[]) {
+      const response = routeRequest(request("/mat", headers))!;
+      expect([response.status, response.headers.get("cache-control"), response.headers.get("vary")]).toEqual([410, "no-store", null]);
+      expect(response.headers.get("content-type")).toContain("text/html");
+    }
   });
 
   it("answers a probe with a short 404", () => {
@@ -181,14 +174,6 @@ describe("routeRequest, ROUTING=enforce", () => {
     expect([response.status, response.headers.get("cache-control")]).toEqual([404, "no-store"]);
   });
 
-  it("hides /agent-md from outside, but not from the app's own rewrite", () => {
-    for (const host of ["dienmayelc.com.vn", "127.0.0.1.evil.vn"]) {
-      expect(routeRequest(request("/agent-md/gone", { host }))?.status, host).toBe(404);
-    }
-    for (const host of ["localhost:3000", "127.0.0.1:3000", "[::1]:3000"]) {
-      expect(routeRequest(request("/agent-md/gone", { host })), host).toBeNull();
-    }
-  });
 });
 
 const note = (url: string, headers: Record<string, string> = {}) => routeWithNote(request(url, headers)).note;
@@ -200,14 +185,7 @@ describe("x-elc-route, ROUTING=enforce", () => {
     const header = (response: Response | null) => response?.headers.get("x-elc-route");
     expect(header(routeRequest(request("/cu")))).toBe("308;redirect;v=v1");
     expect(header(routeRequest(request("/mat")))).toBe("410;gone;v=v1");
-    expect(header(routeRequest(request("/mat.md")))).toBe("410;gone;v=v1");
-    expect(header(routeRequest(request("/mat", { accept: "text/markdown" })))).toBe("410;gone;v=v1");
     expect(header(routeRequest(request("/x.php")))).toBe("404;probe;v=v1");
-  });
-
-  it("names the hidden /agent-md without a table version", () => {
-    const response = routeRequest(request("/agent-md/gone", { host: "dienmayelc.com.vn" }))!;
-    expect([response.status, response.headers.get("x-elc-route")]).toEqual([404, "404;hidden;v=-"]);
   });
 
   it("never carries the query, the path or anything of the visitor", () => {
@@ -248,8 +226,6 @@ describe("x-elc-route, ROUTING=enforce", () => {
   });
 
   it("gives no note when it decides nothing", () => {
-    expect(note("/moi", { "x-elc-internal-md": "1" })).toBeNull();
-    expect(note("/agent-md/gone", { host: "localhost:3000" })).toBeNull();
     startRoutingClient.mockReturnValue({ table: () => null, stop() {} });
     expect(note("/moi")).toBeNull();
   });

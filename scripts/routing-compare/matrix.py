@@ -21,7 +21,6 @@ TIMEOUT = 10
 IMAGE = re.compile(r"\.(svg|png|jpe?g|gif|webp|ico)$", re.I)
 ALIASES = ("/about", "/contact", "/privacy")
 PROBE = "/elc-ma-tran-khong-co"  # in no table, in no build: the answer for a path nobody knows
-MARKDOWN = "text/markdown"
 DEFAULT_SPECIAL = {"/robots.txt": 200, "/sitemap.xml": 200, "/llms.txt": 200, "/llms-full.txt": 200,
                    "/.well-known/apple-app-site-association": 200}
 MISSING_ROW = "(không có dòng trong bảng)"
@@ -36,11 +35,9 @@ STAGES = {
     "nginx": "nginx still decides 308/410 and Next only logs (ROUTING=on or off): Next's own answers are not judged "
              "for what the table decides; a path no table knows is 410 (nginx allowlist), upper case 410.",
     "enforce": "ROUTING=enforce with nginx still in front: 308/410 come from nginx and from Next alike; a path "
-               "that is in no table is 410 through nginx and 404 straight from Next; a client asking for Markdown "
-               "on a dead URL gets 404 through nginx (its rewrite to /agent-md/gone is stopped by the router; named "
-               "difference agent_md_gone) and 410 from Next. Cache-Control is judged on Next.",
+               "that is in no table is 410 through nginx and 404 straight from Next. Cache-Control is judged on Next.",
     "after": "nginx rules withdrawn (step 6.3): a path that is in no table is 404, upper case 404, /x/ is 301 to /x "
-             "in nginx (the shared rule) and 308 in Next, Markdown on a dead URL is 410. Cache-Control is judged "
+             "in nginx (the shared rule) and 308 in Next. Cache-Control is judged "
              "on both.",
 }
 
@@ -102,13 +99,6 @@ def dead(stage):
     return {"nginx": Expect(410 if stage == "enforce" else 404, None, "short"), "next": Expect(404, None, "short")}
 
 
-def markdown_gone(stage):
-    if stage == "nginx":
-        return {"nginx": Expect(410), "next": None}
-    return {"nginx": Expect(404 if stage == "enforce" else 410, None, None if stage == "enforce" else "no-store"),
-            "next": Expect(410, None, "no-store")}
-
-
 def static_matcher(static):
     """(exact paths, patterns) of the static list; `[x]` is one segment, `[...x]` the rest (as static-routes.ts)."""
     exact, patterns = set(), []
@@ -142,7 +132,7 @@ def masked(table, static):
     has = lambda key: key in exact or any(p.match(key) for p in patterns)
     out = {}
     for key in set(table.redirects) | set(table.gone) | set(table.live):
-        if has(key) or (key.endswith(".md") and has(key[:-3])):
+        if has(key):
             out[key] = "che bởi trang tĩnh"
         elif sum(key in group for group in (table.redirects, table.gone, table.live)) > 1:
             out[key] = "nằm trong nhiều danh sách"
@@ -150,7 +140,6 @@ def masked(table, static):
         if key in out or re.match(r"https?://", to, re.I):
             continue
         page = key_of(re.split(r"[?#]", to, maxsplit=1)[0])
-        page = page[:-3] if page.endswith(".md") and page != "/.md" else page
         if page not in table.live and not has(page):
             out[key] = "đích không có (router cho đi tiếp)"
     return out
@@ -183,7 +172,7 @@ def by_kind(table, key, stage):
             "live": live}[kind]()
 
 
-def build_cases(table, static, stage, markdown=True, special=None, per_group=3, static_limit=20, static_skip=()):
+def build_cases(table, static, stage, special=None, per_group=3, static_limit=20, static_skip=()):
     """The rows of the matrix. `static` is the lines of static-routes.txt. Keys the router would answer
     differently from their row (see `masked`) are left out and named by `masked`."""
     special = DEFAULT_SPECIAL if special is None else special
@@ -223,14 +212,9 @@ def build_cases(table, static, stage, markdown=True, special=None, per_group=3, 
         add("slash", encode(page) + "/", {"nginx": Expect(301, page), "next": Expect(308, page)})
         if page.upper() != page and page.upper() not in known:
             add("uppercase", encode(page.upper()), dead(stage))
-        if markdown:
-            add("md_live", encode(page) + ".md", live())
     if keys["redirect"]:
         first = keys["redirect"][0]
         add("query", encode(first) + "?k=1", redirect(table.redirects[first], stage, "k=1"))
-    dead_gone = next((k for k in keys["gone"] if k != "/"), None)
-    if dead_gone and markdown:
-        add("md_gone", encode(dead_gone), markdown_gone(stage), MARKDOWN)
     add("no_row", (("/" + prefix_of(page) if page and prefix_of(page) else "")) + PROBE, dead(stage))
 
     asked = {c.path for c in cases} | set(special)
@@ -367,8 +351,6 @@ def main(argv=None):
     ap.add_argument("--stream", default="http://127.0.0.1:8090/routing-stream")
     ap.add_argument("--static-routes", default="/var/www/elc-tem/static-routes.txt",
                     help="list of the static pages of the build (one path per line); skipped when absent")
-    ap.add_argument("--no-markdown", dest="markdown", action="store_false",
-                    help="leave out the .md and Accept: text/markdown rows (switch off when elc-temp#84 is done)")
     ap.add_argument("--special", action="append", default=[], metavar="PATH=STATUS",
                     help="add or change a special path (robots.txt, sitemap.xml, llms*.txt, .well-known sample)")
     ap.add_argument("--indexnow-key", help="name of the IndexNow key; its file /<key>.txt is expected to be 200")
@@ -406,7 +388,7 @@ def main(argv=None):
         print(f"note: {path} not found: no static page rows")
     for key, why in sorted(masked(table, static).items()):
         print(f"note: {key} không đưa vào ma trận ({why})")
-    cases = build_cases(table, static, args.stage, args.markdown, special, args.per_group,
+    cases = build_cases(table, static, args.stage, special, args.per_group,
                         args.static_limit, tuple(args.static_skip))
     warnings = thin(table, static, cases, static_read)
     for w in warnings:

@@ -1,5 +1,5 @@
 # IA brief: đăng nhập (/login, /login/verify, /magic-link) và hồ sơ toàn màn (/form)
-Trạng thái: **bản nháp [đề xuất], chờ chủ dự án duyệt** · 2026-12-15. Nhãn: **[app cũ]** lấy từ mã hiện tại · **[đề xuất]** chưa duyệt.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: bản nháp [đề xuất], chờ chủ dự án duyệt · 2026-12-15. Nhãn: **[app cũ]** lấy từ mã hiện tại · **[đề xuất]** chưa duyệt.
 
 ## 1. Loại trang
 - Đăng nhập: khung riêng, không header/footer của site **[app cũ]** (`app/(auth)`, `khung-site.md`). `/magic-link` nằm trong khung public.

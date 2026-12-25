@@ -19,6 +19,6 @@
 | 0016 | Màu xanh lá nút gọi điện và logo thương hiệu của kênh liên hệ (thẻ ô 03) | Accepted (2026-12-12) |
 | 0017 | Hai bộ bề mặt (nền ngoài + pane) theo loại trang: quảng bá và tài liệu, như Rex | Accepted (2026-12-12) |
 | 0019 | Ranh giới FE cũ / `v2/` / FE mới (rex); lưới pane của trang quảng bá thành token | Accepted (chủ dự án, 2026-12-13) |
-| 0020 | Bỏ app `v2/`, chỉ còn một app (thay 0007) | Proposed |
+| 0020 | Bỏ app `v2/`, chỉ còn một app (thay 0007) | Accepted (2026-12-25) |
 | 0021 | Logo thương hiệu: Simple Icons (thay mục logo của 0016) | Accepted (2026-12-25) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

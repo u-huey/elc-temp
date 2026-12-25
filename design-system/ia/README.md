@@ -13,7 +13,7 @@ Bố cục mọi trang phải rút từ đây. Trạng thái: mới có nền (�
 **Rút ra cho trang vào (đã áp dụng):** khối đầu chứa ô nhận hồ sơ; sau đó phương pháp; quy trình; cuối là công trình và đường phụ cho gia đình. Không dùng bố cục hero của trang tham chiếu.
 
 ## IA brief đã viết
-- `briefs/chi-tiet-san-pham.md`: **bản nháp chờ duyệt** (thí điểm). Dữ liệu thật từ DB, GSC, GA4; có 4 câu hỏi cho chủ dự án ở cuối.
+- `briefs/chi-tiet-san-pham.md`: **đã dựng** (thí điểm). Dữ liệu thật từ DB, GSC, GA4; có 4 câu hỏi cho chủ dự án ở cuối.
 
 ## Còn thiếu (việc của tầng 1–3)
 - Sơ đồ toàn site (ánh xạ với các route trong bảng `urls`; không đổi URL).

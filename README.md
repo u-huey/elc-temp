@@ -16,7 +16,7 @@ bun dev
 
 Mở http://localhost:3100. Đăng nhập ở `/login`, link đăng nhập nằm trong log của API.
 
-Nút đăng nhập Google cần thêm `NEXT_PUBLIC_GOOGLE_CLIENT_ID` trong `.env.local`.
+Nút đăng nhập Google cần `NEXT_PUBLIC_GOOGLE_CLIENT_ID` trong `.env.local` của web, cùng `GOOGLE_CLIENT_ID` và `GOOGLE_CLIENT_SECRET` trong `.env` của elc-go.
 
 ## Đọc tiếp
 

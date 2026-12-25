@@ -18,8 +18,8 @@ export function ContactIcon({ type, className, size = 14, ...props }: LucideProp
   const Icon = ICONS[type] ?? Link;
 
   return (
-    <span className={cn("inline-flex items-center justify-center shrink-0 aspect-square", className)}>
-      <Icon size={size} {...props} />
+    <span style={{ width: size, height: size }} className={cn("inline-flex items-center justify-center shrink-0 aspect-square", className)}>
+      <Icon className="size-full" {...props} />
     </span>
   );
 }

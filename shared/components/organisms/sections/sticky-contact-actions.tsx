@@ -164,7 +164,7 @@ export function StickyContactActions({ contacts }: StickyContactActionsProps) {
                 transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
                 className="flex items-center justify-center"
               >
-                <Plus size={ICON_SIZE} />
+                <Plus className="size-5.5" />
               </m.span>
             </Button>
           </div>

@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CookieIcon } from "@phosphor-icons/react";
-import { Button } from "@/shared/components/ui/button";
-import { Switch } from "@/shared/components/ui/switch";
+import { Cookie } from "lucide-react";
+import { Button } from "@/shared/components/rex/ui/button";
+import { Switch } from "@/shared/components/rex/ui/switch";
 import {
   Card,
   CardHeader,
   CardDescription,
   CardContent,
   CardFooter,
-} from "@/shared/components/ui/card";
+} from "@/shared/components/rex/ui/card";
 import {
   CONSENT_COOKIE_NAME,
   CONSENT_COOKIE_MAX_AGE,
@@ -111,8 +111,8 @@ export function ConsentBanner({ initialConsent }: ConsentBannerProps) {
       }`}
     >
       <Card className="rounded-b-none border-b-0 shadow-xl sm:rounded-b-xl sm:border-b">
-        <CardHeader className="flex-row items-center gap-2.5 space-y-0">
-          <CookieIcon aria-hidden="true" size={22} weight="duotone" className="shrink-0 text-primary" />
+        <CardHeader className="flex items-center gap-2.5">
+          <Cookie aria-hidden="true" size={22} className="shrink-0 text-primary" />
           <h2 id="consent-title" className="type-body-strong">Website dùng cookie</h2>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

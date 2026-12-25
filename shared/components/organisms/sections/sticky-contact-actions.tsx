@@ -2,15 +2,14 @@
 
 import { Contact, getDisplayContacts } from "@/modules/contact/domain";
 import { ContactLink } from "@/modules/contact/presentation/components/ContactLink";
-import { Button } from "@/shared/components/ui/button";
+import { Button, buttonVariants } from "@/shared/components/rex/ui/button";
+import { cn } from "@/shared/lib/utils";
 import { useIsOverHero } from "@/shared/hooks/use-is-over-hero";
 import { useProductFloating } from "@/shared/providers/product-floating-provider";
 import { AnimatePresence, m, Variants } from "motion/react";
-import { Plus } from "@phosphor-icons/react";
+import { Plus } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-// Icon FAB dùng Phosphor weight "fill" (qua ContactIcon). Zalo là chữ Z của
-// Tabler (không có bản fill) nên ContactIcon vẽ nét dày (3) cho độ đậm ngang các icon đặc.
 const ICON_SIZE = 22;
 const CHANNEL_LABEL: Record<string, string> = {
   phone: "Gọi ngay",
@@ -139,27 +138,15 @@ export function StickyContactActions({ contacts }: StickyContactActionsProps) {
                       transition: { delay: i * 0.03, duration: 0.15 },
                     }}
                   >
-                    <Button
-                      asChild
-                      variant="default"
-                      size="icon"
-                      className={FAB}
-                    >
-                      <ContactLink
+                    <ContactLink
                         contact={contact}
                         aria-label={CHANNEL_LABEL[contact.type]}
-                        className="justify-center gap-0"
+                        className={cn(buttonVariants({ size: "icon" }), FAB, "justify-center gap-0")}
                         onClick={() => setIsOpen(false)}
-                        iconProps={
-                          {
-                            size: ICON_SIZE,
-                            weight: "fill",
-                          } as React.ComponentProps<typeof ContactLink>["iconProps"]
-                        }
+                        iconProps={{ size: ICON_SIZE }}
                         showLabel={false}
                         iconClassName="flex items-center justify-center shrink-0"
                       />
-                    </Button>
                   </m.div>
                 ))}
             </AnimatePresence>
@@ -177,7 +164,7 @@ export function StickyContactActions({ contacts }: StickyContactActionsProps) {
                 transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
                 className="flex items-center justify-center"
               >
-                <Plus size={ICON_SIZE} weight="bold" />
+                <Plus size={ICON_SIZE} />
               </m.span>
             </Button>
           </div>

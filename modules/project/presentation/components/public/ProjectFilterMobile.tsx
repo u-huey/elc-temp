@@ -1,7 +1,7 @@
 "use client";
 
-import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
+import { Badge } from "@/shared/components/rex/ui/badge";
+import { Button } from "@/shared/components/rex/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -9,8 +9,8 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/shared/components/ui/sheet";
-import { Funnel } from "@phosphor-icons/react";
+} from "@/shared/components/rex/ui/sheet";
+import { Funnel } from "lucide-react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { ProjectFilters } from "./ProjectFilters";
@@ -95,8 +95,7 @@ export function ProjectFilterMobile({
   return (
     <div className="lg:hidden shrink-0">
       <Sheet>
-        <SheetTrigger asChild>
-          <Button variant="outline" className="relative gap-2">
+        <SheetTrigger render={<Button variant="outline" className="relative gap-2" />}>
             <Funnel data-icon="inline-start" />
             <span className="hidden sm:inline">Lọc dự án</span>
             <span className="sm:hidden">Lọc</span>
@@ -105,8 +104,7 @@ export function ProjectFilterMobile({
                 Chọn {activeFilterCount}
               </Badge>
             )}
-          </Button>
-        </SheetTrigger>
+          </SheetTrigger>
         <SheetContent
           side="right"
           className="!z-[300] !w-full !max-w-none sm:!max-w-100"

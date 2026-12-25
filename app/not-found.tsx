@@ -1,6 +1,7 @@
-import { Button } from "@/shared/components/ui/button";
-import { House } from "@phosphor-icons/react/dist/ssr";
+import { buttonVariants } from "@/shared/components/rex/ui/button";
+import { House } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/shared/lib/utils";
 
 export default function NotFound() {
   return (
@@ -22,16 +23,10 @@ export default function NotFound() {
           </p>
         </div>
         <div className="pt-4">
-          <Button
-            asChild
-            size="lg"
-            className="type-label bg-foreground text-background hover:bg-foreground/90 transition-all duration-300"
-          >
-            <Link href="/">
+          <Link href="/" className={cn(buttonVariants({ size: "lg" }), "type-label bg-foreground text-background hover:bg-foreground/90 transition-all duration-300")}>
               <House size={18} />
               Quay lại trang chủ
             </Link>
-          </Button>
         </div>
         </div>
       </div>

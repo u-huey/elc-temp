@@ -3,9 +3,10 @@
 // Chia sẻ trang: danh sách dọc, logo thương hiệu như ô liên hệ trang chủ (elc-temp#115). Zalo không có đường chia sẻ từ web
 // nếu không gắn SDK: trên điện thoại mở bảng chia sẻ của máy, máy tính thì chép liên kết rồi mở Zalo để dán.
 import { ArrowUpRight, Check, Link2 } from "lucide-react"
-import Image from "next/image"
 import { useEffect, useState, type ReactNode } from "react"
 import { toast } from "sonner"
+
+import { BrandIcon, type BrandName } from "@/shared/components/rex/patterns/brand-icon"
 
 const row = "flex min-h-12 w-full items-center gap-3 text-left text-sm transition-colors duration-fast hover:text-muted-foreground"
 
@@ -33,7 +34,7 @@ export function ShareList({ url, title, className }: { url: string; title: strin
     window.open("https://chat.zalo.me/", "_blank", "noopener,noreferrer")
     await copy("Đã chép liên kết, dán vào cuộc trò chuyện Zalo.")
   }
-  const logo = (name: string) => <Image src={`/images/home/brand/${name}.png`} alt="" width={24} height={24} unoptimized className="size-6 shrink-0 rounded-md" />
+  const logo = (name: BrandName) => <BrandIcon name={name} colored size={24} className="shrink-0" />
   const label = (icon: ReactNode, text: string) => (
     <>
       {icon}

@@ -56,7 +56,7 @@ describe("khung trang chủ giao diện mới", () => {
     const chips = [...host.querySelectorAll(".contact-pane__link")];
     expect(chips.map((a) => a.textContent)).toEqual(["Zalo0789 978 898", "Gọi điện0789 978 898"]);
     expect(chips[0].getAttribute("rel")).toContain("noopener");
-    expect(chips[0].querySelector("img")?.getAttribute("src")).toBe("/images/home/brand/zalo.png");
+    expect(chips[0].querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
     expect(chips[1].getAttribute("href")).toBe("tel:0789978898");
   });
 

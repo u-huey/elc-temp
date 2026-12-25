@@ -11,7 +11,7 @@ import {
 import { Button } from "@/shared/components/rex/ui/button";
 import { buildZaloProductsMessage, ZaloProductInfo } from "@/shared/lib/zalo-message";
 import { toast } from "sonner";
-import { ZaloIcon } from "@/shared/components/rex/patterns/zalo-icon";
+import { BrandIcon } from "@/shared/components/rex/patterns/brand-icon";
 import { trackContactClick } from "@/modules/inquiry";
 import type { LeadType, TrackingContext } from "@/modules/inquiry/domain";
 
@@ -58,7 +58,7 @@ export function ZaloContactModal(props: ZaloContactModalProps) {
         <DialogHeader className="px-5 pt-5 pb-4 border-b border-border/50">
           <div className="flex items-center gap-3">
             <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <ZaloIcon aria-hidden className="size-5" />
+              <BrandIcon name="zalo" className="size-5" />
             </div>
             <div className="min-w-0">
               <DialogTitle className="type-label">Gửi yêu cầu qua Zalo</DialogTitle>

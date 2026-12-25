@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
-import { ZaloIcon } from "@/shared/components/rex/patterns/zalo-icon"
+import { BrandIcon } from "@/shared/components/rex/patterns/brand-icon"
 import { trackContactClick } from "@/modules/inquiry"
 import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
 import { SidePanel } from "@/shared/components/rex/patterns/side-panel"
@@ -128,7 +128,7 @@ function ZaloProductButton({ product, price, label = "Nhắn Zalo", className }:
             setOpen(true)
           }
         }}>
-        <ZaloIcon aria-hidden data-icon="inline-start" />
+        <BrandIcon name="zalo" data-icon="inline-start" />
         {label}
       </a>
       <SidePanel open={open} onOpenChange={setOpen} title="Gửi yêu cầu qua Zalo" description={product.name}>

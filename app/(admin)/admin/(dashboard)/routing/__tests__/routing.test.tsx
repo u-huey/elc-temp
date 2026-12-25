@@ -1,10 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach,describe,expect,it,vi } from "vitest";
 
-const state = vi.hoisted(() => ({ cookie: undefined as string | undefined, user: null as null | { role: string } }));
-vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: () => (state.cookie ? { value: state.cookie } : undefined) }),
-}));
+const state = vi.hoisted(() => ({ user: null as null | { role: string } }));
 vi.mock("next/navigation", () => ({
   redirect: (to: string) => {
     throw new Error(`REDIRECT ${to}`);
@@ -21,7 +18,6 @@ vi.mock("@/shared/lib/routing/start", () => ({
 import type { RoutingOverview } from "@/shared/lib/routing/overview";
 
 import RoutingPage from "../page";
-import { RoutingLegacy } from "../routing-legacy";
 import { RoutingRex } from "../routing-rex";
 
 const page = () => RoutingPage({ searchParams: Promise.resolve({}) });
@@ -61,39 +57,29 @@ const text = (el: React.ReactElement) =>
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ");
 
-describe("/admin/routing: quyền và công tắc (#237)", () => {
+describe("/admin/routing: quyền (#237)", () => {
   beforeEach(() => {
-    state.cookie = undefined;
     state.user = { role: "admin" };
   });
   it("chưa đăng nhập: về /login", async () => {
     state.user = null;
     await expect(page()).rejects.toThrow("REDIRECT /login");
   });
-  it("vai user: về /admin dù bật giao diện mới", async () => {
+  it("vai user: về /admin", async () => {
     state.user = { role: "user" };
-    state.cookie = "rex";
     await expect(page()).rejects.toThrow("REDIRECT /admin");
-  });
-  it("admin_ui=old: trang cũ; admin_ui=rex: trang mới", async () => {
-    state.cookie = "old";
-    expect((await page()).type).toBe(RoutingLegacy);
-    state.cookie = "rex";
-    expect((await page()).type).toBe(RoutingRex);
   });
 });
 
-describe("hai giao diện hiện cùng một dữ liệu", () => {
-  const legacy = text(<RoutingLegacy mode="enforce" input="/cu" view={view} />);
+describe("trang routing hiện dữ liệu", () => {
   const rex = text(<RoutingRex mode="enforce" input="/cu" view={view} />);
   it.each([
     "v42", "1234", "56", "78", "bảng hỏng", "/da-go-1", "/bi-che", "/khong-cham",
     "redirect /cu", "Không có dòng nào khớp", "cho đi tiếp (no-row)", "(từ bản lưu đĩa)", "enforce (router trả lời)",
   ])("%s", (needle) => {
-    expect(legacy).toContain(needle);
     expect(rex).toContain(needle);
   });
-  it("số đếm 308/410/404/tĩnh đều có ở bản mới", () => {
+  it("số đếm 308/410/404/tĩnh đều có", () => {
     for (const label of ["308", "410", "404 dò quét", "Trang tĩnh thắng", "Dòng matcher không chạm"]) {
       expect(rex).toContain(label);
     }

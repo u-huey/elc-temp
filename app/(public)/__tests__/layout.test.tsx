@@ -1,13 +1,6 @@
-import type { ReactElement, ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ReactElement,ReactNode } from "react";
+import { describe,expect,it,vi } from "vitest";
 
-const cookie = vi.hoisted(() => ({ admin: undefined as string | undefined }));
-vi.mock("next/headers", () => ({
-  cookies: async () => ({ get: (n: string) => {
-      const v = n === "admin_ui" ? cookie.admin : undefined;
-      return v ? { value: v } : undefined;
-    } }),
-}));
 vi.mock("next/script", () => ({ default: () => null }));
 vi.mock("@/modules/settings", () => ({
   getPublicLayoutData: async () => ({
@@ -48,19 +41,9 @@ function types(node: ReactNode, out = new Set<unknown>()): Set<unknown> {
 }
 
 describe("(public) dùng khung hiện hành", () => {
-  beforeEach(() => {
-    cookie.admin = undefined;
-  });
-
   it("header và footer", async () => {
     const t = types(await PublicLayout({ children: <p>trang</p> }));
     expect(t.has(SiteHeader)).toBe(true);
     expect(t.has(SiteFooter)).toBe(true);
-  });
-
-  it("admin_ui=old một mình KHÔNG đổi trang công khai", async () => {
-    cookie.admin = "old";
-    const t = types(await PublicLayout({ children: <p>trang</p> }));
-    expect(t.has(SiteHeader)).toBe(true);
   });
 });

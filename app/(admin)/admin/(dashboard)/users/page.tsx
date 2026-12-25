@@ -1,12 +1,9 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
-import { UsersManagement } from "@/modules/admin-users";
-import { UsersRex, UsersRexSkeleton } from "@/modules/admin-users/presentation/components/UsersRex";
-import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
+import { UsersRex,UsersRexSkeleton } from "@/modules/admin-users/presentation/components/UsersRex";
 
 export const metadata = { title: "Quản lý người dùng" };
 
@@ -19,8 +16,6 @@ export default async function UsersPage({
   if (!user) redirect("/login");
   if (user.role === "user") redirect("/admin");
 
-  const cookieStore = await cookies();
-  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) return <UsersManagement currentUserId={user.id} />;
   return (
     <Suspense fallback={<UsersRexSkeleton />}>
       <UsersRex searchParams={searchParams} currentUserId={user.id} />

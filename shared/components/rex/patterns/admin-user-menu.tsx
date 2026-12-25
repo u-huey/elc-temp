@@ -1,23 +1,22 @@
 "use client";
 
-import { ChevronsUpDown,LogOut,Monitor,Moon,PanelLeft,Search,Sun,Undo2,UserRound } from "lucide-react";
+import { ChevronsUpDown,LogOut,Monitor,Moon,PanelLeft,Search,Sun,UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 
 import { logoutAction } from "@/modules/auth";
-import { setAdminUiAction } from "@/modules/dashboard/presentation/ui-actions";
 import { Avatar,AvatarFallback,AvatarImage } from "@/shared/components/rex/ui/avatar";
 import {
-DropdownMenu,
-DropdownMenuContent,
-DropdownMenuGroup,
-DropdownMenuItem,
-DropdownMenuLabel,
-DropdownMenuRadioGroup,
-DropdownMenuRadioItem,
-DropdownMenuSeparator,
-DropdownMenuShortcut,
-DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
 } from "@/shared/components/rex/ui/dropdown-menu";
 import { SidebarMenuButton,useSidebar } from "@/shared/components/rex/ui/sidebar";
 import { ACCOUNT,roleLabel } from "@/shared/lib/admin-nav";
@@ -111,10 +110,6 @@ export function AdminUserMenu({ user, onOpenSearch }: { user: AdminShellUser; on
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => setAdminUiAction(false)}>
-          <Undo2 />
-          Về giao diện cũ
-        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => logoutAction()}>
           <LogOut />
           Đăng xuất

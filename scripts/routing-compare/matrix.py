@@ -53,13 +53,15 @@ def _decode_run(run):
         return run  # bytes that are not text stay as written
 
 
+def _decode_path(text):
+    parts = re.split(r"(%2[fF])", text)
+    return "".join("%2F" if p.upper() == "%2F" else re.sub(r"(?:%[0-9a-fA-F]{2})+", lambda m: _decode_run(m.group()), p)
+                   for p in parts)
+
+
 def key_of(path):
     """The router's key (shared/lib/routing/table.ts routeKey): %XX decoded except %2F, NFC, no trailing slash."""
-    def segment(text):
-        parts = re.split(r"(%2[fF])", text)
-        return "".join("%2F" if p.upper() == "%2F" else re.sub(r"(?:%[0-9a-fA-F]{2})+", lambda m: _decode_run(m.group()), p)
-                       for p in parts)
-    return nfc("/".join(segment(x) for x in path.split("/"))).rstrip("/") or "/"
+    return nfc("/".join(_decode_path(x) for x in path.split("/"))).rstrip("/") or "/"
 
 
 def encode(path):
@@ -245,7 +247,7 @@ def norm_location(location):
     if to.netloc and to.netloc.lower() in OWN_HOSTS:
         location = urllib.parse.urlunsplit(("", "", to.path, to.query, ""))
     path, sep, query = location.partition("?")
-    return nfc(urllib.parse.unquote(path)) + sep + query
+    return nfc(_decode_path(path)) + sep + query
 
 
 def same_location(actual, expected):

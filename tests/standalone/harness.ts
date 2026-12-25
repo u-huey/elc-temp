@@ -63,6 +63,23 @@ export type Decision = {
 
 export const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+export async function decisionsAfter(read: () => Decision[], before: number, url: string): Promise<Decision[]> {
+  const { pathname } = new URL(`http://app${url}`);
+  for (let i = 0; ; i++) {
+    const added = read()
+      .slice(before)
+      .filter((decision) => decision.path === pathname);
+    if (added.length || i >= 40) return added;
+    await pause(25);
+  }
+}
+
+export function comparableBody(text: string) {
+  const chunk = /<script>self\.__next_f\.push\(([\s\S]*?)\)<\/script>/g;
+  const data = [...text.matchAll(chunk)].map((match) => String(JSON.parse(match[1])[1] ?? "")).join("");
+  return text.replace(chunk, "") + data.split("\n").sort().join("\n");
+}
+
 /** The standalone build, run as production runs it, from a copy so the build stays untouched. */
 export async function startApp(env: Record<string, string>) {
   const root = path.resolve(__dirname, "../..");
@@ -119,12 +136,10 @@ export async function startApp(env: Record<string, string>) {
     get,
     decisions,
     running: () => child.exitCode === null,
-    /** The decisions one request adds. */
     async logged(url: string): Promise<Decision[]> {
       const before = decisions().length;
       await (await get(url)).arrayBuffer();
-      await pause(100);
-      return decisions().slice(before);
+      return decisionsAfter(decisions, before, url);
     },
     /** Requests `url` until a decision from table `version` shows up. */
     async waitForVersion(version: string, url: string) {

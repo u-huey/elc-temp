@@ -5,7 +5,7 @@ import path from "node:path";
 import { isProbe } from "../../shared/lib/routing/decide";
 import { loadStaticRoutes } from "../../shared/lib/routing/static-routes";
 import { parseTable, routeKey } from "../../shared/lib/routing/table";
-import { pause, startApp, startFakeGo, type Rows } from "./harness";
+import { comparableBody, pause, startApp, startFakeGo, type Rows } from "./harness";
 
 type App = Awaited<ReturnType<typeof startApp>>;
 type Go = Awaited<ReturnType<typeof startFakeGo>>;
@@ -32,12 +32,7 @@ async function snapshot(app: App, url: string, headers?: Record<string, string>,
         ? [name, value.replace(/=[^;,]*/, "=<value>").replace(/Expires=[^;]+/gi, "Expires=<date>")]
         : [name, value],
     );
-  // A streamed page orders its inline data chunks differently from one request to the next.
-  // A streamed page orders its inline data from one request to the next: compare it line by line, sorted.
-  const text = await response.text();
-  const chunk = /<script>self\.__next_f\.push\(([\s\S]*?)\)<\/script>/g;
-  const data = [...text.matchAll(chunk)].map((match) => String(JSON.parse(match[1])[1] ?? "")).join("");
-  const body = text.replace(chunk, "") + data.split("\n").sort().join("\n");
+  const body = comparableBody(await response.text());
   return { status: response.status, headers: seen, body };
 }
 

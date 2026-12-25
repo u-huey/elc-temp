@@ -189,6 +189,8 @@ class Compare(unittest.TestCase):
     def test_location_is_compared_as_the_site_would(self):
         self.assertTrue(m.same_location("https://dienmayelc.com.vn/tin-tuc/m%E1%BB%9Bi?a=1", "/tin-tuc/mới?a=1"))
         self.assertFalse(m.same_location("/x", "/y"))
+        self.assertFalse(m.same_location("/a%2Fb", "/a/b"))
+        self.assertTrue(m.same_location("/a%2fb", "/a%2Fb"))
         self.assertFalse(m.same_location(None, "/y"))
 
     def test_cache_rules(self):

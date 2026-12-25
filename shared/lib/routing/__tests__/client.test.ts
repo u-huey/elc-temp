@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
+import { createServer as createTcpServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -187,11 +187,22 @@ describe("routing client", () => {
     const warn = vi.fn();
     let healthy = false;
     const api = await startApi((res) => (healthy ? stream(frame("v1"))(res) : res.writeHead(500).end()));
-    const c = client(api.url, { warn });
+    const c = client(api.url, { warn, stableMs: 40 });
     await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
     healthy = true;
     await version(c, "v1");
-    expect(warn).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(2));
+  });
+
+  it("says nothing more while the stream keeps dropping right after the table", async () => {
+    const warn = vi.fn();
+    const api = await startApi((res) => {
+      stream(frame("v1"))(res);
+      setTimeout(() => res.end(), 5);
+    });
+    client(api.url, { warn, stableMs: 200 });
+    await vi.waitFor(() => expect(api.requests()).toBeGreaterThan(5));
+    expect(warn.mock.calls.map(([message]) => message)).toEqual([expect.stringContaining("lost")]);
   });
 
   it("gives up on a server that never answers, and retries", async () => {
@@ -277,6 +288,15 @@ describe("routing client: watchdog and limits", () => {
       expect(() => client(url, { warn }), url).not.toThrow();
       await vi.waitFor(() => expect(warn).toHaveBeenCalledTimes(1));
     }
+  });
+
+  it("speaks TLS to an https url", async () => {
+    let first: number | undefined;
+    const server = createTcpServer((socket) => socket.once("data", (data: Buffer) => ((first = data[0]), socket.destroy())));
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    cleanups.push(() => new Promise<void>((resolve) => server.close(() => resolve())));
+    client(`https://127.0.0.1:${(server.address() as AddressInfo).port}/routing-stream`);
+    await vi.waitFor(() => expect(first).toBe(0x16));
   });
 
   it("tells about each new version once", async () => {

@@ -24,6 +24,7 @@ export function startRoutingClient({
   firstTableTimeoutMs = 10_000,
   // Three of elc-go's 10 second heartbeats.
   idleMs = 30_000,
+  stableMs = 30_000,
   maxBytes = 8_000_000,
   snapshot,
   onTable,
@@ -33,6 +34,7 @@ export function startRoutingClient({
   retryMs?: number;
   firstTableTimeoutMs?: number;
   idleMs?: number;
+  stableMs?: number;
   maxBytes?: number;
   snapshot?: string;
   onTable?: (table: RoutingTable, conflicts: string[]) => void;
@@ -86,11 +88,13 @@ export function startRoutingClient({
     let request: ClientRequest | undefined;
     let retry: NodeJS.Timeout | undefined;
     let silence: NodeJS.Timeout | undefined;
+    let steady: NodeJS.Timeout | undefined;
     const deadline = setTimeout(() => fail("no table in time"), firstTableTimeoutMs).unref();
 
     function end() {
       clearTimeout(deadline);
       clearTimeout(silence);
+      clearTimeout(steady);
       request?.destroy();
     }
 
@@ -120,7 +124,6 @@ export function startRoutingClient({
       const json = data.join("\n");
       const error = accept(json, "stream");
       if (error) {
-        // Said even while already failing: after elc-go restarts is when a bad table shows up.
         if (error !== rejected) warn(`routing table rejected (${error}); keeping the last table`);
         rejected = error;
         failing = true;
@@ -129,8 +132,12 @@ export function startRoutingClient({
       rejected = null;
       keep(json);
       clearTimeout(deadline);
-      if (failing) warn(`routing table stream is back, version ${current?.version}`);
-      failing = false;
+      if (failing) {
+        steady ??= setTimeout(() => {
+          failing = false;
+          warn(`routing table stream is back, version ${current?.version}`);
+        }, stableMs).unref();
+      }
     }
 
     try {

@@ -45,6 +45,7 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 const LABEL = "font-normal text-muted-foreground";
 const NO_CATEGORY = "none";
+const REQUEST_LABEL = { create: "thêm", update: "sửa", delete: "xoá", restore: "khôi phục" };
 
 /**
  * Xem và sửa một dòng sản phẩm (thêm mới khi `line` rỗng) trong khung `RowDetail`.
@@ -145,7 +146,7 @@ export function ProductLineDetail({
           <Button
             variant="ghost"
             onClick={() => setConfirmDelete(true)}
-            disabled={saving}
+            disabled={saving || !!openChange}
             className={cn("mr-auto text-destructive hover:text-destructive", FOCUS)}
           >
             Xoá dòng
@@ -177,7 +178,7 @@ export function ProductLineDetail({
       </Button>
       <Button
         onClick={() => save(close)}
-        disabled={!dirty || saving}
+        disabled={!dirty || saving || !!openChange}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
         {saving ? "Đang lưu…" : isNew ? "Thêm dòng" : "Lưu thay đổi"}
@@ -221,11 +222,11 @@ export function ProductLineDetail({
         <Alert className="shrink-0">
           <ClockIcon aria-hidden />
           <AlertTitle>
-            {openChange.status === "rejected" ? "Yêu cầu bị trả về" : "Đang có yêu cầu chờ duyệt"}
+            {openChange.status === "rejected" ? "Yêu cầu bị trả về" : "Dòng này đang chờ duyệt"}
           </AlertTitle>
           <AlertDescription>
-            {openChange.requestedByName} đã gửi. Gửi lại từ đây sẽ thay nội dung yêu cầu đó, và bạn
-            không được duyệt nó.
+            {openChange.requestedByName} đã gửi yêu cầu {REQUEST_LABEL[openChange.action]}. Yêu cầu còn
+            mở nên chưa sửa hay xoá được dòng này.
           </AlertDescription>
         </Alert>
       )}

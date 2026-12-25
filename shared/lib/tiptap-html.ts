@@ -100,11 +100,17 @@ function labelFor(htmlBefore: string): string {
   return (text || FALLBACK_TABLE_LABEL).replace(/"/g, "&quot;");
 }
 
+function addCaption(table: string, label: string): string {
+  return table.replace(/^(<table\b[^>]*>)(?!\s*<caption)/, (_match, open: string) => `${open}<caption class="sr-only">${label}</caption>`);
+}
+
 function wrapTables(html: string): string {
   return html.replace(
     TABLE_BLOCK,
-    (block, offset: number) =>
-      `<section class="table-wrapper" tabindex="0" aria-label="${labelFor(html.slice(0, offset))}">${structureTable(block)}</section>`,
+    (block, offset: number) => {
+      const label = labelFor(html.slice(0, offset));
+      return `<section class="table-wrapper" tabindex="0" aria-label="${label}">${addCaption(structureTable(block), label)}</section>`;
+    },
   );
 }
 

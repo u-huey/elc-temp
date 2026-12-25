@@ -8,11 +8,6 @@ import { enhanceTiptapHtml } from "@/shared/lib/tiptap-html";
 import { cn } from "@/shared/lib/utils";
 
 // Ảnh trong thân bài thiếu alt thì lấy tên trang (nội dung cũ chưa có alt).
-// Mỗi bảng cần caption (ui-stability.md): lấy tên vùng cuộn (đã đặt theo tiêu đề đứng trên bảng), ẩn bằng sr-only vì tiêu đề đã hiện sẵn.
-function addTableCaptions(html: string): string {
-  return html.replace(/(<section\b[^>]*\saria-label="([^"]*)"[^>]*>\s*<table\b[^>]*>)(?!\s*<caption)/g, (_m, open: string, label: string) => `${open}<caption class="sr-only">${label}</caption>`);
-}
-
 function fillMissingImageAlt(node: Record<string, unknown>, fallbackAlt: string): Record<string, unknown> {
   const attrs = node.attrs as Record<string, unknown> | undefined;
   const content = Array.isArray(node.content)
@@ -41,5 +36,5 @@ export function Prose({ content, className, fallbackAlt }: { content: unknown; c
     console.error("Không dựng được thân bài:", error);
     return null;
   }
-  return <div className={cn("rex-prose", className)} dangerouslySetInnerHTML={{ __html: addTableCaptions(enhanceTiptapHtml(html)) }} />;
+  return <div className={cn("rex-prose", className)} dangerouslySetInnerHTML={{ __html: enhanceTiptapHtml(html) }} />;
 }

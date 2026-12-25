@@ -8,6 +8,7 @@ import { formatAttributeValue, type ProductWithRelations } from "@/modules/catal
 import type { FAQ } from "@/modules/faq/domain/types"
 import type { Review, ReviewAggregate } from "@/modules/review/domain"
 import type { Service } from "@/modules/service/domain/types"
+import { cn } from "@/shared/lib/utils"
 import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
 import { Pane } from "@/shared/components/rex/patterns/pane"
 import { ProductGallery } from "@/shared/components/rex/patterns/product-gallery"
@@ -117,7 +118,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
           </Breadcrumb>
             <div className="flex min-w-0 flex-col items-start gap-4">
               <div className="flex min-w-0 flex-col gap-1">
-                <h1 className="text-2xl leading-snug tracking-tight text-balance lg:text-3xl wrap-break-word">{product.name}</h1>
+                <h1 className={cn("text-2xl leading-snug tracking-tight text-balance lg:text-3xl wrap-break-word", product.nameAlign === "center" && "text-center", product.nameAlign === "right" && "text-right")}>{product.name}</h1>
                 {sku && <ModelCode code={sku} />}
               </div>
               {fit.length > 0 && (

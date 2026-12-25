@@ -1,20 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Spinner } from "@phosphor-icons/react";
+import { useEffect,useRef,useState } from "react";
 import { Loader2Icon } from "lucide-react";
 
 import { Pane } from "@/shared/components/rex/patterns/pane";
-import { Button as RexButton } from "@/shared/components/rex/ui/button";
-import { Button } from "@/shared/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/components/ui/card";
-import { Separator } from "@/shared/components/ui/separator";
+import { Button } from "@/shared/components/rex/ui/button";
 
 import {
   canLinkZalo,
@@ -64,12 +54,9 @@ const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 export default function ZaloLinkSection({
   role,
   initialStatus,
-  rex = false,
 }: {
   role: string;
   initialStatus: ZaloResult<ZaloLinkStatus>;
-  /** Giao diện mới (công tắc admin_ui=rex): chỉ đổi vỏ và kiểu chữ, logic giữ nguyên (elc-temp#235). */
-  rex?: boolean;
 }) {
   const [status, setStatus] = useState<ZaloLinkStatus | null>(initialStatus.data);
   const [code, setCode] = useState<ZaloLinkCode | null>(null);
@@ -221,44 +208,41 @@ export default function ZaloLinkSection({
   const botUrl = code ? safeBotUrl(code.botUrl) : null;
   const linked = status?.linked === true;
 
-  const Btn = rex ? RexButton : Button;
-  const sm = rex ? "text-sm" : "type-body-sm";
-  const md = rex ? "text-sm" : "type-body";
   const description = receivesSystemAlerts(role)
     ? "Gắn Zalo của bạn để nhận tin khách mới và cảnh báo hệ thống qua bot."
     : "Gắn Zalo của bạn để nhận tin khách mới qua bot.";
   const content = (
     <>
         {error && (
-          <p role="alert" className={`${sm} text-destructive`}>
+          <p role="alert" className="text-sm text-destructive">
             {error}
           </p>
         )}
 
         {!configured ? null : status === null ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className={`${sm} text-muted-foreground`}>
+            <p className="text-sm text-muted-foreground">
               Không biết Zalo của bạn đã gắn chưa.
             </p>
-            <Btn variant="outline" onClick={retryStatus} disabled={busy !== null}>
+            <Button variant="outline" onClick={retryStatus} disabled={busy !== null}>
               {busy === "retry" ? "Đang thử lại..." : "Thử lại"}
-            </Btn>
+            </Button>
           </div>
         ) : linked ? (
           <div className="space-y-3">
-            {notice && <p className={`${sm} text-muted-foreground`}>{notice}</p>}
+            {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className={`${md}`}>
+              <p className="text-sm">
                 Đã gắn với Zalo{status?.displayName ? `: ${status.displayName}` : ""}
               </p>
-              <Btn variant="destructive" onClick={cancel} disabled={busy !== null}>
+              <Button variant="destructive" onClick={cancel} disabled={busy !== null}>
                 {busy === "unlink" ? "Đang huỷ..." : "Huỷ nhận thông báo"}
-              </Btn>
+              </Button>
             </div>
           </div>
         ) : code ? (
           <div className="space-y-4">
-            <ol className={`${sm} list-decimal space-y-1 pl-5 text-muted-foreground`}>
+            <ol className="text-sm list-decimal space-y-1 pl-5 text-muted-foreground">
               <li>
                 {botUrl ? (
                   <>
@@ -281,59 +265,46 @@ export default function ZaloLinkSection({
             <p className="rounded-lg bg-muted px-4 py-3 text-center font-mono text-2xl tracking-wider select-all">
               {code.code}
             </p>
-            <p className={`${sm} text-muted-foreground`}>
+            <p className="text-sm text-muted-foreground">
               {expired ? "Mã đã hết hạn." : `Mã hết hạn sau ${formatRemaining(remaining ?? 0)}`}
             </p>
             {waiting && !expired && (
-              <p className={`${sm} flex items-center gap-2 text-muted-foreground`}>
-                {rex ? <Loader2Icon className="size-4 animate-spin" aria-hidden /> : <Spinner className="size-4 animate-spin" />} Đang chờ tin nhắn. Nhắn mã cho bot ngay
+              <p className="text-sm flex items-center gap-2 text-muted-foreground">
+                <Loader2Icon className="size-4 animate-spin" aria-hidden /> Đang chờ tin nhắn. Nhắn mã cho bot ngay
                 bây giờ. Nhắn rồi mà sau nửa phút chưa thấy gắn, hãy nhắn lại mã.
               </p>
             )}
-            {notice && <p className={`${sm} text-muted-foreground`}>{notice}</p>}
+            {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
             <div className="flex flex-wrap gap-2">
               {expired ? (
-                <Btn onClick={getCode} disabled={busy !== null}>
+                <Button onClick={getCode} disabled={busy !== null}>
                   Lấy mã mới
-                </Btn>
+                </Button>
               ) : null}
               {!expired && !waiting && busy !== "unlink" ? (
-                <Btn onClick={waitForMessage} disabled={busy !== null}>
+                <Button onClick={waitForMessage} disabled={busy !== null}>
                   Chờ lại
-                </Btn>
+                </Button>
               ) : null}
-              <Btn variant="outline" onClick={cancel} disabled={busy !== null}>
+              <Button variant="outline" onClick={cancel} disabled={busy !== null}>
                 {busy === "unlink" ? "Đang huỷ..." : "Huỷ"}
-              </Btn>
+              </Button>
             </div>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className={`${sm} text-muted-foreground`}>Chưa gắn Zalo.</p>
-            <Btn onClick={getCode} disabled={busy !== null}>
+            <p className="text-sm text-muted-foreground">Chưa gắn Zalo.</p>
+            <Button onClick={getCode} disabled={busy !== null}>
               {busy === "code" ? "Đang lấy mã..." : "Lấy mã liên kết"}
-            </Btn>
+            </Button>
           </div>
         )}
     </>
   );
 
-  if (rex) {
-    return (
-      <Pane title="Nhận thông báo Zalo" description={description}>
-        <div className="flex flex-col gap-4">{content}</div>
-      </Pane>
-    );
-  }
-
   return (
-    <Card className="overflow-hidden border-border/40 shadow-sm rounded-2xl">
-      <CardHeader className="bg-muted/30">
-        <CardTitle className="type-heading">Nhận thông báo Zalo</CardTitle>
-        <CardDescription className="type-body-sm">{description}</CardDescription>
-      </CardHeader>
-      <Separator />
-      <CardContent className="space-y-4 p-6">{content}</CardContent>
-    </Card>
+    <Pane title="Nhận thông báo Zalo" description={description}>
+      <div className="flex flex-col gap-4">{content}</div>
+    </Pane>
   );
 }

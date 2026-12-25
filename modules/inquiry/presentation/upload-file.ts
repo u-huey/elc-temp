@@ -1,6 +1,6 @@
 import type { UploadedFile } from "../domain/attachments";
 
-export type UploadResult = { ok: true; file: UploadedFile } | { ok: false; message: string; suggestZalo: boolean };
+type UploadResult = { ok: true; file: UploadedFile } | { ok: false; message: string; suggestZalo: boolean };
 
 export interface UploadHandle {
   promise: Promise<UploadResult>;

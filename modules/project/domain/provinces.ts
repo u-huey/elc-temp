@@ -58,7 +58,7 @@ export const PROVINCES: readonly Province[] = [
   { name: "Cà Mau", kind: "province", code: "96", mergedFrom: ["Bạc Liêu"] },
 ];
 
-export const PROVINCE_NAMES: readonly string[] = PROVINCES.map((p) => p.name);
+const PROVINCE_NAMES: readonly string[] = PROVINCES.map((p) => p.name);
 
 const PROVINCE_SET = new Set<string>(PROVINCE_NAMES);
 

@@ -1,7 +1,7 @@
 // Maps a public path to the internal /agent-md/* handler that renders its
 // Markdown twin. Pure so it can be unit-tested; proxy.ts only calls it.
 
-export const MARKDOWN_SECTIONS = ["san-pham", "dich-vu", "du-an", "tin-tuc"] as const;
+const MARKDOWN_SECTIONS = ["san-pham", "dich-vu", "du-an", "tin-tuc"] as const;
 
 export interface MarkdownRoute {
   /** Internal handler path, e.g. `/agent-md/san-pham/abc`. */
@@ -34,7 +34,7 @@ export const RESERVED_FIRST_SEGMENTS: ReadonlySet<string> = new Set([
 ]);
 
 /** True when `/<slug>` may be a CMS static page (not reserved, not a file). */
-export function isCmsPageSlug(slug: string): boolean {
+function isCmsPageSlug(slug: string): boolean {
   return (
     slug.length > 0 &&
     !slug.includes(".") &&

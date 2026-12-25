@@ -11,7 +11,6 @@
  */
 
 import type { ContentVariableMetric } from "@/shared/lib/tiptap-content-variable";
-export type { ContentVariableMetric };
 
 interface ContentVariableFilter {
   groupSlug?: string;
@@ -112,7 +111,7 @@ function applyContentVariableValues(
 // ONE trailing unit for the whole range, not one per number, so the unit
 // stays author-written static text around the node instead of being baked
 // into this formatter (which would double it up in a min/max pair).
-export function formatContentVariableValue(_metric: ContentVariableMetric, value: number | undefined): string {
+function formatContentVariableValue(_metric: ContentVariableMetric, value: number | undefined): string {
   if (value === undefined) return "";
   return value.toLocaleString("vi-VN");
 }

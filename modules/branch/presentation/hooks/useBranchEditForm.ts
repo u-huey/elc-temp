@@ -14,7 +14,7 @@ import { createBranchAction, updateBranchAction } from "../actions";
 import type { BranchFormValues } from "./useBranchForm";
 
 /** Giá trị đầu của form: theo trang đang sửa, rỗng khi thêm mới. */
-export function branchFormValues(p: Branch | null): BranchFormValues {
+function branchFormValues(p: Branch | null): BranchFormValues {
   return {
     name: p?.name ?? "",
     nameAlign: p?.nameAlign ?? "center",

@@ -13,7 +13,7 @@ import { createServiceAction, updateServiceAction } from "../actions";
 import { serviceSchema, type ServiceFormValues } from "./useServiceForm";
 
 /** Giá trị đầu của form: theo dịch vụ đang sửa, rỗng khi thêm mới. */
-export function serviceFormValues(service: ServiceWithRelations | null): ServiceFormValues {
+function serviceFormValues(service: ServiceWithRelations | null): ServiceFormValues {
   return {
     title: service?.title ?? "",
     titleAlign: service?.titleAlign ?? "left",

@@ -24,7 +24,7 @@ export type GroupFormValues = {
 };
 
 /** Giá trị đầu của form: theo nhóm đang sửa, rỗng khi thêm mới. */
-export function groupFormValues(group: Group | "new" | null): GroupFormValues {
+function groupFormValues(group: Group | "new" | null): GroupFormValues {
   const g = group && group !== "new" ? group : null;
   return {
     name: g?.name ?? "",

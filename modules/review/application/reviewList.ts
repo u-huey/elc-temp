@@ -5,8 +5,8 @@ import type { AdminReview } from "../domain";
 /** Trang Đánh giá sản phẩm (khuôn Danh sách): mọi trạng thái lọc nằm trên URL. */
 export const PAGE_SIZE = 20;
 
-export type Stars = "low";
-export type Visibility = "shown" | "hidden";
+type Stars = "low";
+type Visibility = "shown" | "hidden";
 const STARS_PARAM: Record<Stars, string> = { low: "thap" };
 const VISIBILITY_PARAM: Record<Visibility, string> = { shown: "hien", hidden: "an" };
 

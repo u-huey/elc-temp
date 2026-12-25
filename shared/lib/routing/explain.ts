@@ -4,7 +4,7 @@ import { basePage, decide, inTable, rowOf, type Verdict } from "./decide";
 import type { StaticRoutes } from "./static-routes";
 import { routeKey, type RoutingTable } from "./table";
 
-export type RowList = "live" | "redirect" | "gone";
+type RowList = "live" | "redirect" | "gone";
 export type Row = { key: string; list: RowList; target?: string };
 
 export type Explanation = {

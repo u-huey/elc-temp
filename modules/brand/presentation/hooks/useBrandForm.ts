@@ -15,7 +15,7 @@ import { createBrandAction, updateBrandAction } from "../actions";
 export type BrandFormValues = z.infer<typeof createBrandSchema>;
 
 /** Giá trị đầu của form: theo thương hiệu đang sửa, rỗng khi thêm mới. */
-export function brandFormValues(brand: Brand | "new" | null): BrandFormValues {
+function brandFormValues(brand: Brand | "new" | null): BrandFormValues {
   const b = brand && brand !== "new" ? brand : null;
   return {
     name: b?.name ?? "",

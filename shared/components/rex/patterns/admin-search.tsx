@@ -106,7 +106,7 @@ export function useSearchMorph(triggerSelector: string = TRIGGER) {
   return [open, setOpen] as const;
 }
 
-export function Highlight({ text, query, tone }: { text: string; query: string; tone: "title" | "sub" }) {
+function Highlight({ text, query, tone }: { text: string; query: string; tone: "title" | "sub" }) {
   return (
     <>
       {splitMatch(text, query).map((p, i) =>

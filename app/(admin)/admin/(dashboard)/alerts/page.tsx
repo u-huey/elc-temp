@@ -1,5 +1,4 @@
-import { cookies } from "next/headers";
-import { notFound, redirect } from "next/navigation";
+import { notFound,redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { receivesSystemAlerts } from "@/modules/auth/domain/zalo";
@@ -11,7 +10,6 @@ import {
   AlertRecipientsSkeleton,
   AlertRecipientsView,
 } from "@/modules/alert-recipients/presentation/components/AlertRecipientsView";
-import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 
 export const metadata = { title: "Ai nhận cảnh báo" };
 
@@ -24,10 +22,7 @@ async function Content() {
   return <AlertRecipientsView data={res.data} me={{ name: user.name || user.username || "", email: user.email }} />;
 }
 
-// Trang chỉ có ở giao diện mới (công tắc theo người dùng); bản cũ không có trang này.
 export default async function AlertsPage() {
-  const cookieStore = await cookies();
-  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) notFound();
   return (
     <Suspense fallback={<AlertRecipientsSkeleton />}>
       <Content />

@@ -276,8 +276,6 @@ export function buildInquirySection(): string {
   ].join("\n");
 }
 
-export const INQUIRY_CTA = buildInquirySection();
-
 export const MARKDOWN_HEADERS = {
   "Content-Type": "text/markdown; charset=utf-8",
   Vary: "Accept",

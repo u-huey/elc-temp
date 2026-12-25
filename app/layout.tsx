@@ -2,13 +2,11 @@ import { ThemeWatcher } from "@/shared/components/organisms/layout/user/theme-th
 import { ThemeProvider } from "@/shared/components/theme-provider";
 import { Toaster } from "@/shared/components/ui/sonner";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
-import { ADMIN_UI_COOKIE, PUBLIC_UI_COOKIE, defaultThemeFor } from "@/shared/lib/admin-ui";
 import { cn } from "@/shared/lib/utils";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import { BASE_URL } from "@/shared/lib/seo-schema";
-import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import type { Metadata,Viewport } from "next";
+import { Geist,Geist_Mono,Inter } from "next/font/google";
 import "./globals.css";
 
 // Same font setup as elc-v2 (the type-scale source): Inter via next/font/google
@@ -96,8 +94,6 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const jar = await cookies();
-  const defaultTheme = defaultThemeFor(jar.get(ADMIN_UI_COOKIE)?.value, jar.get(PUBLIC_UI_COOKIE)?.value);
   return (
     <html
       lang="vi"
@@ -123,7 +119,7 @@ export default async function RootLayout({
         <TooltipProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme={defaultTheme}
+            defaultTheme="system"
             enableSystem={true}
             disableTransitionOnChange
           >

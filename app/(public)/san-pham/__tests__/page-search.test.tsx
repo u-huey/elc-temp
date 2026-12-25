@@ -2,9 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { ReactElement } from "react";
 
-// elc-temp#63: /san-pham?search=… hiện sản phẩm khớp (dùng lại ProductListModule), noindex.
-// Không có ?search= thì vẫn là lưới danh mục như cũ.
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "old" }) }) }));
 const listModule = vi.fn((_: unknown) => null);
 vi.mock("@/modules/catalog/presentation/components/public/ProductListModule", () => ({ ProductListModule: (p: unknown) => listModule(p) }));
 vi.mock("@/modules/catalog/presentation/actions", () => ({
@@ -12,10 +9,6 @@ vi.mock("@/modules/catalog/presentation/actions", () => ({
   getProductsAction: async () => ({ data: [], totalCount: 0, error: null }),
 }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [] }) }));
-vi.mock("@/shared/components/organisms/layout/user/category-sections-grid", () => ({ CategorySectionsGrid: () => <div data-grid="categories" /> }));
-vi.mock("@/shared/components/organisms/layout/user/breadcrumbs", () => ({ Breadcrumbs: () => null }));
-vi.mock("@/shared/components/organisms/layout/user/recently-viewed-section", () => ({ RecentlyViewedSection: () => null }));
-vi.mock("@/shared/components/organisms/layout/user/scroll-to-top", () => ({ ScrollToTop: () => null }));
 
 import ProductsPage, { generateMetadata } from "../page";
 
@@ -31,17 +24,17 @@ describe("/san-pham?search= (elc-temp#63)", () => {
     expect(el.props.searchParams).toEqual({ search: "daikin" });
   });
 
-  it("?search= rỗng hoặc chỉ khoảng trắng: vẫn là lưới danh mục như cũ", async () => {
+  it("?search= rỗng hoặc chỉ khoảng trắng: vẫn là trang hub", async () => {
     for (const s of ["", "   ", undefined]) {
       const html = renderToStaticMarkup((await ProductsPage(sp({ search: s }))) as ReactElement);
-      expect(html).toContain('data-grid="categories"');
+      expect(html).toContain('data-surface="marketing"');
       expect(html).toContain("Tất cả sản phẩm");
     }
   });
 
-  it("không có ?search=: không đổi hành vi, không gọi ProductListModule", async () => {
+  it("không có ?search=: là trang hub, không gọi ProductListModule", async () => {
     const html = renderToStaticMarkup((await ProductsPage(sp({}))) as ReactElement);
-    expect(html).toContain('data-grid="categories"');
+    expect(html).toContain('data-surface="marketing"');
     expect(listModule).not.toHaveBeenCalled();
   });
 

@@ -16,19 +16,13 @@ vi.mock("../../../../shared/providers/filter-transition-provider", () => ({ useF
 
 import { ProjectListModule } from "@/modules/project/presentation/components/public/ProjectListModule";
 
-describe("ProjectListModule chọn giao diện theo cờ rex", () => {
-  it("rex: khung mới (marketing), một h1, liên kết dự án, vẫn giữ JSON-LD ItemList và breadcrumb", async () => {
-    const html = renderToStaticMarkup(await ProjectListModule({ searchParams: {}, rex: true }));
+describe("ProjectListModule", () => {
+  it("khung mới (marketing), một h1, liên kết dự án, vẫn giữ JSON-LD ItemList và breadcrumb", async () => {
+    const html = renderToStaticMarkup(await ProjectListModule({ searchParams: {} }));
     expect(html).toContain('data-surface="marketing"');
     expect(html.match(/<h1/g)).toHaveLength(1);
     expect(html).toContain('href="/du-an/biet-thu-thao-dien"');
     expect(html).toContain('"@type":"ItemList"');
     expect(html).toContain('"@type":"BreadcrumbList"');
-  });
-
-  it("không có cờ (cookie public_ui=old): giữ giao diện cũ, không có khung mới", async () => {
-    const html = renderToStaticMarkup(await ProjectListModule({ searchParams: {} }));
-    expect(html).not.toContain('data-surface="marketing"');
-    expect(html).toContain('href="/du-an/biet-thu-thao-dien"');
   });
 });

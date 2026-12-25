@@ -22,11 +22,11 @@ Trường hợp đã vi phạm và đã sửa: bản đầu trang vào chép her
 - **O (mở để mở rộng, đóng để sửa):** thêm hình dáng mới bằng **biến thể** (`cva`) trong `patterns/`, không sửa chỗ dùng, không thêm className tại trang.
 - **L (thay thế được):** mọi biến thể của một component phải dùng được ở mọi chỗ component đó xuất hiện (Pane `default`/`inverse` thay nhau không hỏng bố cục).
 - **I (giao diện nhỏ):** component nhận props tối thiểu; không nhận `className` để chỉnh hình dáng (Pane chỉ nhận class bố cục như `md:col-span-2`).
-- **D (phụ thuộc vào trừu tượng):** component phụ thuộc **token** (`--radius`, `--paper`, `text-d`...), không phụ thuộc giá trị cụ thể. Đổi ngôn ngữ = sửa `v2/app/globals.css`.
+- **D (phụ thuộc vào trừu tượng):** component phụ thuộc **token** (`--radius`, `--paper`, `text-d`...), không phụ thuộc giá trị cụ thể. Đổi ngôn ngữ = sửa `shared/styles/rex.css`.
 - **DRY:** cùng một kiểu xuất hiện ở hai nơi thì tách thành component. CI (`check-reuse.mjs`) chặn: trang import `Card` trực tiếp; hằng chuỗi class trong trang; `className` hình dáng trên `<Pane>`; chuỗi class dài lặp ≥2 lần.
 
 ## 3. Token là luật
-Không màu viết thẳng, không giá trị Tailwind tùy ý, không bộ icon ngoài Lucide, không style cứng bằng px. Mọi thứ đi qua `v2/app/globals.css`.
+Không màu viết thẳng, không giá trị Tailwind tùy ý, không bộ icon ngoài Lucide, không style cứng bằng px. Mọi thứ đi qua `shared/styles/rex.css`.
 
 ## 4. HTML ngữ nghĩa, kích thước, overflow là bắt buộc
 Xem `rules/html-semantic.md` và `rules/size-overflow.md`. CI chặn.

@@ -1,9 +1,6 @@
-import { cookies } from "next/headers";
 import { Suspense } from "react";
 
-import { PageManagement } from "@/modules/page/presentation/components/PageManagement";
-import { PagesRex, PagesRexSkeleton } from "@/modules/page/presentation/components/PagesRex";
-import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
+import { PagesRex,PagesRexSkeleton } from "@/modules/page/presentation/components/PagesRex";
 
 export const metadata = { title: "Trang tĩnh" };
 
@@ -12,8 +9,6 @@ export default async function PagesAdminPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const cookieStore = await cookies();
-  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) return <PageManagement />;
   return (
     <Suspense fallback={<PagesRexSkeleton />}>
       <PagesRex searchParams={searchParams} />

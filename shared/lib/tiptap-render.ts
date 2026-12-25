@@ -183,7 +183,7 @@ function normalizeAlign(value: unknown): ImageAlign {
     : "center";
 }
 
-export function createImageExtension() {
+function createImageExtension() {
   return Image.extend({
     // Base Image only ever renders a plain <img title="...">, which puts
     // the title on the native browser tooltip (hover-only, invisible by

@@ -8,7 +8,7 @@ export const MAX_TOTAL_BYTES = 30 * 1024 * 1024;
 /** An image bigger than this is shrunk in the browser first (a 200-megapixel phone shot). */
 export const IMAGE_SHRINK_ABOVE_BYTES = 8 * 1024 * 1024;
 
-export const ACCEPTED_EXTENSIONS = [".pdf", ".dwg", ".dxf", ".jpg", ".jpeg", ".png", ".webp"] as const;
+const ACCEPTED_EXTENSIONS = [".pdf", ".dwg", ".dxf", ".jpg", ".jpeg", ".png", ".webp"] as const;
 /** For <input accept>: extensions, since DWG and DXF have no reliable MIME type. */
 export const ACCEPT_ATTRIBUTE = ACCEPTED_EXTENSIONS.join(",");
 

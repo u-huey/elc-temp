@@ -9,7 +9,7 @@ import { createProjectTypeAction, updateProjectTypeAction } from "../actions";
 import type { ProjectTypeFormValues } from "./useProjectTypeForm";
 
 /** Giá trị đầu của form: theo loại đang sửa, rỗng khi thêm mới. */
-export function projectTypeFormValues(t: ProjectTypeWithCategories | null): ProjectTypeFormValues {
+function projectTypeFormValues(t: ProjectTypeWithCategories | null): ProjectTypeFormValues {
   return {
     name: t?.name ?? "",
     slug: t?.slug ?? "",

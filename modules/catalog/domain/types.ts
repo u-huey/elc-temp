@@ -5,7 +5,6 @@ export type { AttributeDataType };
 import { ProductStatus, VariantStockStatus } from "./constants";
 import type { ImageAsset } from "@/shared/lib/image-asset";
 import type { TitleAlign } from "@/shared/lib/title-align";
-;
 
 export type Json =
     | string
@@ -66,7 +65,7 @@ interface ProductOptionValue {
     orderIndex: number;
 }
 
-export interface ProductOption {
+interface ProductOption {
     id: string;
     name: string;
     orderIndex: number;
@@ -142,7 +141,7 @@ export interface ProductVariant {
 // product detail page. Each sibling is its own separate SEO page (URL
 // changes on click), not a client-side variant. See
 // elc-go/internal/product/domain/attribute_value.go's CapacitySibling.
-export interface CapacitySibling {
+interface CapacitySibling {
     id: string;
     slug: string;
     name: string;

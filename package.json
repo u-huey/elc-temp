@@ -16,8 +16,8 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:standalone": "vitest run -c vitest.standalone.config.ts",
-    "graph:circular": "madge --circular --extensions ts,tsx --exclude '^v2/' .",
-    "graph:orphans": "madge --orphans --extensions ts,tsx --exclude '^v2/' .",
+    "graph:circular": "madge --circular --extensions ts,tsx .",
+    "graph:orphans": "madge --orphans --extensions ts,tsx .",
     "knip": "knip"
   },
   "dependencies": {
@@ -77,6 +77,7 @@
     "next": "16.4.6",
     "next-themes": "^0.4.6",
     "node-html-markdown": "^2.0.0",
+    "node-html-parser": "6.1.13",
     "radix-ui": "^1.4.3",
     "react": "19.2.4",
     "react-dom": "19.2.4",

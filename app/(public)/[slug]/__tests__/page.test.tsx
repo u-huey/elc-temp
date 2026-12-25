@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => (n === "public_ui" && cookie.value ? { value: cookie.value } : undefined) }) }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/" }));
 vi.mock("@/modules/page/presentation/actions", () => ({
   getPageBySlugAction: async (slug: string) => ({
@@ -15,10 +13,9 @@ vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Nội d
 
 import StaticPage from "../page";
 
-beforeEach(() => { cookie.value = undefined; });
 const render = async (slug: string) => renderToStaticMarkup(await StaticPage({ params: Promise.resolve({ slug }) }));
 
-describe("/[slug] trang tĩnh (giao diện mới mặc định)", () => {
+describe("/[slug] trang tĩnh", () => {
   it("một h1 là tiêu đề, một main, thân trong article, đường dẫn Thông tin, tiêu đề căn giữa", async () => {
     const html = await render("chinh-sach-bao-hanh");
     expect(html.match(/<h1/g)).toHaveLength(1);
@@ -28,11 +25,6 @@ describe("/[slug] trang tĩnh (giao diện mới mặc định)", () => {
     expect(html).toContain('href="/thong-tin"');
     expect(html).toContain("text-center");
     expect(html).not.toMatch(/type-(headline|title)|animate-fade-in-up|Quay lại đầu trang/);
-  });
-
-  it("cookie old: giao diện cũ", async () => {
-    cookie.value = "old";
-    expect(await render("chinh-sach-bao-hanh")).toContain("type-headline");
   });
 
   it("không có hoặc chưa đăng: 404", async () => {

@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { convertToWebP } from "@/shared/lib/image";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 
-
 import { createProjectSchema, EMPTY_FACTS, ProjectFacts, ProjectWithCategory, Json, ImageAsset, TitleAlign } from "../../domain";
 import { createProjectAction, updateProjectAction } from "../actions";
 
@@ -36,7 +35,7 @@ export type ProjectFormValues = {
 };
 
 /** Giá trị đầu của form: theo dự án đang sửa, rỗng khi thêm mới (mới thì mặc định là nháp: xuất bản cần đủ số liệu, elc-go domain.PublishGaps). */
-export function projectFormValues(project: ProjectWithCategory | "new" | null): ProjectFormValues {
+function projectFormValues(project: ProjectWithCategory | "new" | null): ProjectFormValues {
   const p = project && project !== "new" ? project : null;
   return {
     title: p?.title ?? "",

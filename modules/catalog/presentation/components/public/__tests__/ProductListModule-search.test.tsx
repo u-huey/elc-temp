@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// elc-temp#63: thực thể "search" của ProductListModule = mọi sản phẩm đã xuất bản, lọc theo từ khoá.
 const getProducts = vi.fn();
 vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: (a: unknown) => getProducts(a) }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [] }) }));
@@ -9,15 +8,10 @@ vi.mock("@/modules/hp-page/presentation/actions", () => ({ getHpPagesAction: asy
 vi.mock("@/modules/faq", () => ({ FAQAccordion: () => null, getFAQsAction: vi.fn(async () => ({ data: [] })) }));
 vi.mock("@/shared/lib/content-variables-actions", () => ({ resolveContentVariablesAction: async () => ({}) }));
 vi.mock("@/shared/lib/content-variables", () => ({ resolveContentVariablesInDoc: async () => null }));
-vi.mock("@/modules/catalog/presentation/components/ProductGrid", () => ({ ProductGrid: ({ products }: { products: { name: string }[] }) => <ul>{products.map((p) => <li key={p.name}>{p.name}</li>)}</ul> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductFilterDialogButton", () => ({ ProductFilterDialogButton: () => null }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSearchBox", () => ({ ProductSearchBox: () => null }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSortSelect", () => ({ ProductSortSelect: () => null }));
-vi.mock("@/modules/catalog/presentation/components/public/ProductDetailModule", () => ({ MERCHANT_RETURN_POLICY: {}, MERCHANT_SHIPPING_DETAILS: {} }));
 vi.mock("@/modules/event/presentation/components/TrackSearch", () => ({ TrackSearch: (p: { term: string; results: number }) => <i data-track={p.term} data-results={p.results} /> }));
-vi.mock("@/shared/components/organisms/layout/user/breadcrumbs", () => ({ Breadcrumbs: ({ items }: { items: { label: string; href: string }[] }) => <nav data-crumbs={items.map((i) => `${i.label}|${i.href}`).join(",")} /> }));
-vi.mock("@/shared/components/organisms/layout/user/recently-viewed-section", () => ({ RecentlyViewedSection: () => null }));
-vi.mock("@/shared/components/organisms/layout/user/scroll-to-top", () => ({ ScrollToTop: () => null }));
 
 import { ProductListModule } from "../ProductListModule";
 import { searchEntity } from "../../../search-entity";
@@ -39,7 +33,7 @@ describe("ProductListModule với thực thể tìm kiếm (elc-temp#63)", () =>
     expect(arg.brandIds).toBeUndefined();
     expect(html).toContain("Daikin A");
     expect(html).toContain("Daikin B");
-    expect(html).toContain("daikin"); // tiêu đề nhắc từ khoá
+    expect(html).toContain("daikin");
   });
 
   it("ghi lượt tìm bằng TrackSearch với số kết quả thật", async () => {
@@ -63,7 +57,7 @@ describe("ProductListModule với thực thể tìm kiếm (elc-temp#63)", () =>
   it("không dựng JSON-LD CollectionPage cho trang kết quả (trang noindex), breadcrumb về /san-pham", async () => {
     getProducts.mockResolvedValue({ data: [product("Daikin A")], totalCount: 1, facets: empty, error: null });
     const html = await render("daikin");
-    expect(html).not.toContain("application/ld+json");
-    expect(html).toContain('data-crumbs="Sản phẩm|/san-pham,');
+    expect(html).not.toContain('"@type":"CollectionPage"');
+    expect(html).toContain('href="/san-pham"');
   });
 });

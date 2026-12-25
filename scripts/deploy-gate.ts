@@ -11,7 +11,7 @@ export type Verdict = { covered: string[]; missing: string[]; dynamic: string[];
 
 // A file of public/ is not a page: removing an image must not stop a deploy (it is only said).
 const ASSET = /\.(?:jpe?g|png|gif|webp|avif|svg|ico|bmp|pdf|woff2?|ttf|otf|eot|mp4|webm|mp3|css|js|map|zip)$/i;
-export const isAsset = (page: string) => ASSET.test(page);
+const isAsset = (page: string) => ASSET.test(page);
 
 /**
  * `dynamic` are removed routes with a `[param]`: no table row can stand for them, so they are

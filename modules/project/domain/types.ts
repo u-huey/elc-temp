@@ -1,7 +1,7 @@
-import type { ImageAsset, ImageRole } from "@/shared/lib/image-asset";
+import type { ImageAsset } from "@/shared/lib/image-asset";
 import type { ServiceLine } from "@/modules/service/domain/line";
-export type { ImageAsset, ImageRole };
 import type { TitleAlign } from "@/shared/lib/title-align";
+export type { ImageAsset };
 export type { TitleAlign };
 
 export type Json =
@@ -12,7 +12,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export type ClientKind = "person" | "business";
+type ClientKind = "person" | "business";
 export type CompletedPrecision = "day" | "month" | "year" | "unknown";
 
 // Typed per-project facts (elc-go internal/project/domain/facts.go). Every

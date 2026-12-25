@@ -1,14 +1,8 @@
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
 
 import { ProjectEditRex } from "@/modules/project/presentation/components/ProjectEditRex";
-import { ADMIN_UI_COOKIE, isAdminUiNew } from "@/shared/lib/admin-ui";
 
 export const metadata = { title: "Thêm dự án" };
 
-// Trang cũ thêm dự án bằng hộp thoại ngay trên danh sách.
 export default async function NewProjectPage() {
-  const cookieStore = await cookies();
-  if (!isAdminUiNew(cookieStore.get(ADMIN_UI_COOKIE)?.value)) redirect("/admin/projects");
   return <ProjectEditRex id={null} />;
 }

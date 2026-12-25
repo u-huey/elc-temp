@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// elc-temp#115: nhánh danh sách (nhóm, danh mục, thương hiệu, tìm kiếm) của /san-pham/[slug] theo giao diện mới.
 const getProducts = vi.fn();
 const getFaqs = vi.fn();
 vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: (a: unknown) => getProducts(a) }));
@@ -18,14 +17,8 @@ vi.mock("next/image", () => ({ default: (p: { alt: string; src: string }) => <sp
 vi.mock("@/modules/catalog/presentation/components/public/ProductFilterDialogButton", () => ({ ProductFilterDialogButton: () => <button data-control="filter">Lọc</button> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSearchBox", () => ({ ProductSearchBox: () => <form data-control="search" /> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSortSelect", () => ({ ProductSortSelect: () => <span data-control="sort" /> }));
-vi.mock("@/modules/catalog/presentation/components/public/ProductDetailModule", () => ({ MERCHANT_RETURN_POLICY: {}, MERCHANT_SHIPPING_DETAILS: {} }));
 vi.mock("@/modules/event/presentation/components/TrackSearch", () => ({ TrackSearch: (p: { term: string; results: number }) => <i data-track={p.term} data-results={p.results} /> }));
 vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: (p: { productSlug: string }) => <button data-buy={p.productSlug}>Mua ngay</button> }));
-vi.mock("@/shared/components/organisms/layout/user/breadcrumbs", () => ({ Breadcrumbs: () => <nav data-old="crumbs" /> }));
-vi.mock("@/shared/components/organisms/layout/user/recently-viewed-section", () => ({ RecentlyViewedSection: () => <i data-old="recent" /> }));
-vi.mock("@/shared/components/organisms/layout/user/scroll-to-top", () => ({ ScrollToTop: () => <i data-old="top" /> }));
-vi.mock("@/shared/components/organisms/layout/user/product-description", () => ({ ProductDescription: ({ children }: { children: React.ReactNode }) => <div data-old="desc">{children}</div> }));
-vi.mock("@/modules/catalog/presentation/components/ProductGrid", () => ({ ProductGrid: () => <ul data-old="grid" /> }));
 
 import { ProductListModule } from "../ProductListModule";
 import { searchEntity } from "../../../search-entity";
@@ -37,7 +30,7 @@ const product = (slug: string, name: string, over: Record<string, unknown> = {})
 const facets = { brands: [{ id: "b1", slug: "daikin", name: "Daikin", count: 2 }], price: { min: 0, max: 0 }, attributes: [] };
 const category = { type: "category", data: { id: "c1", name: "Máy lạnh treo tường", slug: "may-lanh-treo-tuong", imageUrl: "/cat.png", content: { type: "doc" }, group: { id: "g1", name: "Máy lạnh", slug: "may-lanh" } } } as never;
 const brand = { type: "brand", data: { id: "b1", name: "Daikin", slug: "daikin", logoUrl: "/logo.png", content: null, warrantyPolicy: "Bảo hành 24 tháng" } } as never;
-const render = async (entity: unknown, sp = {}) => renderToStaticMarkup(await ProductListModule({ entity: entity as never, searchParams: sp, variant: "rex" }));
+const render = async (entity: unknown, sp = {}) => renderToStaticMarkup(await ProductListModule({ entity: entity as never, searchParams: sp }));
 
 beforeEach(() => {
   getProducts.mockReset();
@@ -46,7 +39,7 @@ beforeEach(() => {
   getProducts.mockResolvedValue({ data: [product("a-1", "Daikin A"), product("b-2", "Daikin B", { displayPrice: 0 })], totalCount: 2, facets, error: null });
 });
 
-describe("ProductListModule variant rex (elc-temp#115)", () => {
+describe("ProductListModule", () => {
   it("một h1, một main, đường dẫn có tên, không lộ lớp của giao diện cũ", async () => {
     const html = await render(category);
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
@@ -117,10 +110,5 @@ describe("ProductListModule variant rex (elc-temp#115)", () => {
     expect(html).not.toContain('"@type":"CollectionPage"');
     expect(html).toContain("Không có sản phẩm khớp");
     expect(html).toContain("zzzz");
-  });
-
-  it("bản cũ (variant mặc định) vẫn ra phần thân cũ", async () => {
-    const html = renderToStaticMarkup(await ProductListModule({ entity: category, searchParams: {} }));
-    expect(html).toContain("public-catalog-page");
   });
 });

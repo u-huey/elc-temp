@@ -6,7 +6,7 @@
 // into `.images[0]`/`.image` directly — that scattering (50+ ad-hoc read
 // sites) is exactly what made the old plain-string-array shape expensive to
 // change once.
-export type ImageRole = "before" | "during" | "after";
+type ImageRole = "before" | "during" | "after";
 
 export interface ImageAsset {
   url: string;

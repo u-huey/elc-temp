@@ -109,6 +109,11 @@ describe("hàng tiêu đề gõ bằng chữ đậm", () => {
     expect(enhanceTiptapHtml(table(["<p><strong>Công</strong> suất</p>", "<p><strong>Giá</strong> <strong>trị</strong></p>"]))).not.toContain("<th");
   });
 
+  it("hàng đầu có ô gộp nhiều hàng thì giữ nguyên", () => {
+    const merged = table(["<p><strong>A</strong></p>", "<p><strong>B</strong></p>"]).replace('rowspan="1"', 'rowspan="2"');
+    expect(enhanceTiptapHtml(merged)).not.toContain("<th");
+  });
+
   it("bảng một hàng thì giữ nguyên", () => {
     expect(enhanceTiptapHtml(`<table><tbody><tr>${cell("<p><strong>A</strong></p>")}${cell("<p><strong>B</strong></p>")}</tr></tbody></table>`)).not.toContain("<th");
   });

@@ -57,7 +57,7 @@ const ALL_BOLD = /^<p\b[^>]*><strong>(?:(?!<\/strong>)[\s\S])+<\/strong><\/p>$/;
 function promoteBoldHeader(table: string): string {
   return table.replace(/(<tbody>)(<tr\b[^>]*>[\s\S]*?<\/tr>)(?=<tr\b)/, (match, body: string, row: string) => {
     const cells = [...row.matchAll(CELL)];
-    const isHeader = !/<th\b/.test(row) && cells.length > 1 && cells.every((cell) => ALL_BOLD.test(cell[2]));
+    const isHeader = !/<th\b|\srowspan=/.test(row) && cells.length > 1 && cells.every((cell) => ALL_BOLD.test(cell[2]));
     return isHeader ? body + row.replace(CELL, "<th$1>$2</th>") : match;
   });
 }

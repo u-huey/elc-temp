@@ -25,7 +25,7 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/shared/components/rex/ui/empty";
-import { canWriteContent } from "@/shared/lib/admin-nav";
+import { canDeleteContent, canWriteContent } from "@/shared/lib/admin-nav";
 import { Skeleton } from "@/shared/components/rex/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
 
@@ -78,13 +78,15 @@ export async function ProductsRex({
         <h1 className="text-3xl font-normal tracking-tight">Sản phẩm</h1>
         {canWriteContent(user.role) && (
           <div className="flex flex-wrap items-center gap-2">
-            <Link
-              href="/admin/products/da-xoa"
-              className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-muted-foreground", FOCUS)}
-            >
-              <Trash2Icon aria-hidden />
-              Đã xoá
-            </Link>
+            {canDeleteContent(user.role) && (
+              <Link
+                href="/admin/products/da-xoa"
+                className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-muted-foreground", FOCUS)}
+              >
+                <Trash2Icon aria-hidden />
+                Đã xoá
+              </Link>
+            )}
             <Link href="/admin/products/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
               <PlusIcon aria-hidden />
               Thêm sản phẩm

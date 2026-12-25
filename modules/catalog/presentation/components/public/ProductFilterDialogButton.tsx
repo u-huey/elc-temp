@@ -7,8 +7,8 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/shared/components/ui/accordion";
-import { Button } from "@/shared/components/ui/button";
+} from "@/shared/components/rex/ui/accordion";
+import { Button } from "@/shared/components/rex/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/shared/components/ui/dialog";
+} from "@/shared/components/rex/ui/dialog";
 import {
   Drawer,
   DrawerContent,
@@ -24,11 +24,11 @@ import {
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
-} from "@/shared/components/ui/drawer";
-import { Field, FieldContent, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/ui/field";
+} from "@/shared/components/rex/ui/drawer";
+import { Field, FieldContent, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/shared/components/rex/ui/field";
 import { cn } from "@/shared/lib/utils";
 import { useFilterTransition } from "@/shared/providers/filter-transition-provider";
-import { Funnel } from "@phosphor-icons/react";
+import { Funnel } from "lucide-react";
 import Image from "next/image";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -335,11 +335,11 @@ export function ProductFilterDialogButton({
       )}
 
       {attributeGroups.length > 0 && (
-        <Accordion type="multiple" defaultValue={attributeGroups.map((g) => g.label)} className="w-full">
+        <Accordion multiple defaultValue={attributeGroups.map((g) => g.label)} className="w-full">
           {attributeGroups.map((group) => (
             <AccordionItem key={group.label} value={group.label}>
               <AccordionTrigger className="hover:no-underline type-body-strong">{group.label}</AccordionTrigger>
-              <AccordionContent className="px-1 h-auto!">
+              <AccordionContent className="px-1">
                 <FieldGroup className="gap-4">
                   {group.attrs.map(renderAttributeField)}
                 </FieldGroup>
@@ -368,7 +368,7 @@ export function ProductFilterDialogButton({
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={handleOpenChange}>
-        <DialogTrigger asChild>{triggerButton}</DialogTrigger>
+        <DialogTrigger render={triggerButton} />
         <DialogContent className="sm:max-w-2xl lg:max-w-3xl max-h-[85vh] flex flex-col gap-0 p-0">
           <DialogHeader className="shrink-0 p-6 pb-4">
             <DialogTitle>Lọc sản phẩm</DialogTitle>
@@ -382,7 +382,7 @@ export function ProductFilterDialogButton({
 
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
-      <DrawerTrigger asChild>{triggerButton}</DrawerTrigger>
+      <DrawerTrigger render={triggerButton} />
       <DrawerContent className="max-h-[85vh]">
         <DrawerHeader className="shrink-0">
           <DrawerTitle>Lọc sản phẩm</DrawerTitle>

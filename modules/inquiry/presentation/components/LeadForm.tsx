@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChatCircleText } from "@phosphor-icons/react";
+import { MessageSquareText } from "lucide-react";
 
-import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/lib/utils";
+import type { VariantProps } from "class-variance-authority";
+import { buttonVariants } from "@/shared/components/rex/ui/button";
 
 type EntityKind = "product" | "project" | "service";
 
@@ -18,8 +20,8 @@ interface LeadFormProps {
   entityName?: string;
   entityKind?: EntityKind;
   triggerLabel?: string;
-  triggerVariant?: React.ComponentProps<typeof Button>["variant"];
-  triggerSize?: React.ComponentProps<typeof Button>["size"];
+  triggerVariant?: VariantProps<typeof buttonVariants>["variant"];
+  triggerSize?: VariantProps<typeof buttonVariants>["size"];
   showIcon?: boolean;
   className?: string;
 }
@@ -54,11 +56,9 @@ export function LeadForm({
   const href = `/form?${params.toString()}`;
 
   return (
-    <Button variant={triggerVariant} size={triggerSize} className={className} asChild>
-      <Link href={href}>
-        {showIcon && <ChatCircleText size={18} className="mr-2" />}
-        {triggerLabel}
-      </Link>
-    </Button>
+    <Link href={href} className={cn(buttonVariants({ variant: triggerVariant, size: triggerSize }), className)}>
+      {showIcon && <MessageSquareText size={18} className="mr-2" />}
+      {triggerLabel}
+    </Link>
   );
 }

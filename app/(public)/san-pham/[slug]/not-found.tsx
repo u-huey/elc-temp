@@ -1,6 +1,7 @@
-import { Button } from "@/shared/components/ui/button";
-import { House, ShoppingBag } from "@phosphor-icons/react/dist/ssr";
+import { buttonVariants } from "@/shared/components/rex/ui/button";
+import { House, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import { cn } from "@/shared/lib/utils";
 
 export default function ProductNotFound() {
   return (
@@ -22,18 +23,14 @@ export default function ProductNotFound() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
-          <Button asChild className="w-full sm:w-auto gap-2">
-            <Link href="/">
+          <Link href="/" className={cn(buttonVariants(), "w-full sm:w-auto gap-2")}>
               <House size={18} />
               Về trang chủ
             </Link>
-          </Button>
-          <Button asChild variant="outline" className="w-full sm:w-auto gap-2">
-            <Link href="/san-pham">
+          <Link href="/san-pham" className={cn(buttonVariants({ variant: "outline" }), "w-full sm:w-auto gap-2")}>
               <ShoppingBag size={18} />
               Xem sản phẩm mới
             </Link>
-          </Button>
         </div>
       </div>
     </div>

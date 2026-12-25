@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { cn } from "@/shared/lib/utils";
-import { IconProps } from "@phosphor-icons/react";
+import type { LucideProps } from "lucide-react";
 import { Contact } from "../../domain";
 import { ContactIcon } from "../utils";
 import { trackContactClick } from "@/modules/inquiry";
@@ -20,7 +20,7 @@ const TRACKABLE_CHANNEL: Partial<Record<string, ContactChannel>> = {
 
 interface ContactLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   contact: Contact;
-  iconProps?: IconProps;
+  iconProps?: LucideProps;
   showLabel?: boolean;
   showValue?: boolean;
   iconClassName?: string;
@@ -32,7 +32,7 @@ export const ContactLink = React.forwardRef<HTMLAnchorElement, ContactLinkProps>
   (
     {
       contact,
-      iconProps = { size: 14, weight: "regular" },
+      iconProps = { size: 14 },
       showLabel = true,
       showValue = false,
       className,

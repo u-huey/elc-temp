@@ -6,7 +6,6 @@ import { countInquiriesAction } from "@/modules/inquiry";
 import { AdminShell } from "@/shared/components/rex/patterns/admin-shell";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { AdminIconProvider } from "@/shared/providers/admin-icon-provider";
 
 export default async function AdminLayout({
   children,
@@ -33,7 +32,6 @@ export default async function AdminLayout({
 
   const { data: newInquiries } = await countInquiriesAction({ status: "new" });
   return (
-    <AdminIconProvider>
       <div data-ui="rex" className="contents">
         <AdminShell
           user={shellUser}
@@ -45,6 +43,5 @@ export default async function AdminLayout({
           </div>
         </AdminShell>
       </div>
-    </AdminIconProvider>
   );
 }

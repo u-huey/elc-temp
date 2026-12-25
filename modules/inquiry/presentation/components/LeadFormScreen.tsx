@@ -10,10 +10,11 @@ import { Controller, useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
-import { Button } from "@/shared/components/ui/button";
-import { FieldError } from "@/shared/components/ui/field";
-import { Input } from "@/shared/components/ui/input";
-import { Textarea } from "@/shared/components/ui/textarea";
+import { cn } from "@/shared/lib/utils";
+import { Button, buttonVariants } from "@/shared/components/rex/ui/button";
+import { FieldError } from "@/shared/components/rex/ui/field";
+import { Input } from "@/shared/components/rex/ui/input";
+import { Textarea } from "@/shared/components/rex/ui/textarea";
 import * as gtag from "@/shared/lib/gtag";
 import { trackFormStep, trackFormUnknown } from "../track-form-steps";
 
@@ -1079,11 +1080,9 @@ export function LeadFormScreen({
               />
             ) : (
               zaloHref && (
-                <Button size="lg" variant="outline" className="w-full sm:w-auto sm:min-w-48" asChild>
-                  <a href={zaloHref} target="_blank" rel="noopener noreferrer">
-                    Cần gấp? Chat Zalo với kỹ thuật viên ngay
-                  </a>
-                </Button>
+                <a href={zaloHref} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full sm:w-auto sm:min-w-48")}>
+                  Cần gấp? Chat Zalo với kỹ thuật viên ngay
+                </a>
               )
             )}
           </div>

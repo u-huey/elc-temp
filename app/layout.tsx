@@ -1,7 +1,6 @@
 import { ThemeWatcher } from "@/shared/components/organisms/layout/user/theme-theme-watcher";
 import { ThemeProvider } from "@/shared/components/theme-provider";
-import { Toaster } from "@/shared/components/ui/sonner";
-import { TooltipProvider } from "@/shared/components/ui/tooltip";
+import { Toaster } from "@/shared/components/rex/ui/sonner";
 import { cn } from "@/shared/lib/utils";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import { BASE_URL } from "@/shared/lib/seo-schema";
@@ -116,7 +115,6 @@ export default async function RootLayout({
         suppressHydrationWarning
         className={cn("min-h-full flex flex-col text-foreground")}
       >
-        <TooltipProvider>
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -129,7 +127,6 @@ export default async function RootLayout({
               <Toaster position="top-center" richColors />
             </QueryProvider>
           </ThemeProvider>
-        </TooltipProvider>
       </body>
     </html>
   );

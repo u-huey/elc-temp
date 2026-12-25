@@ -7,7 +7,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/shared/components/ui/select";
+} from "@/shared/components/rex/ui/select";
 import { useFilterTransition } from "@/shared/providers/filter-transition-provider";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -26,7 +26,8 @@ export function ProductSortSelect() {
 
   const current = searchParams.get("sort_by") ?? "default";
 
-  const handleChange = (value: string) => {
+  const handleChange = (value: string | null) => {
+    if (!value) return;
     const sParams = new URLSearchParams(searchParams.toString());
     sParams.delete("page");
     if (value === "default") sParams.delete("sort_by");
@@ -38,7 +39,7 @@ export function ProductSortSelect() {
   };
 
   return (
-    <Select value={current} onValueChange={handleChange}>
+    <Select items={SORT_OPTIONS} value={current} onValueChange={handleChange}>
       <SelectTrigger
         aria-label="Sắp xếp sản phẩm"
         size="sm"
@@ -46,7 +47,7 @@ export function ProductSortSelect() {
       >
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent alignItemWithTrigger={false}>
         {SORT_OPTIONS.map((opt) => (
           <SelectItem key={opt.value} value={opt.value}>
             {opt.label}

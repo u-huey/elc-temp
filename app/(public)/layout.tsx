@@ -6,7 +6,7 @@ import { ContactProvider } from "@/shared/providers/contact-provider";
 import { TopProgressBar } from "@/shared/components/organisms/layout/user/top-progress-bar";
 import { StickyContactActions } from "@/shared/components/organisms/sections/sticky-contact-actions";
 import { SEOSchema,toJsonLdHtml } from "@/shared/lib/seo-schema";
-import { ConsentBanner } from "@/shared/components/organisms/layout/user/consent-banner";
+import { ConsentBanner } from "@/shared/components/rex/patterns/consent/consent-banner";
 import { DEFAULT_CONSENT,toGtagConsentPayload } from "@/shared/lib/consent";
 import { getStoredConsent } from "@/shared/lib/consent-server";
 import Script from "next/script";

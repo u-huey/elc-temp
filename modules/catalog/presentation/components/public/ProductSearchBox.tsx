@@ -1,11 +1,9 @@
 "use client";
 
-import { Button } from "@/shared/components/ui/button";
-import { ButtonGroup } from "@/shared/components/ui/button-group";
-import { Input } from "@/shared/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "@/shared/components/rex/ui/input-group";
 import { useFilterTransition } from "@/shared/providers/filter-transition-provider";
 import { markSearchIntent } from "@/modules/event/domain/search-intent";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -49,18 +47,20 @@ export function ProductSearchBox() {
         handleSearch();
       }}
     >
-      <ButtonGroup className="w-full">
-        <Input
+      <InputGroup className="w-full">
+        <InputGroupInput
           name="search"
           aria-label="Tìm sản phẩm trong danh mục này"
           placeholder="Tìm sản phẩm trong danh mục này..."
           value={value}
           onChange={(e) => setValue(e.target.value)}
         />
-        <Button type="submit" variant="outline" aria-label="Tìm kiếm">
-          <MagnifyingGlass aria-hidden="true" />
-        </Button>
-      </ButtonGroup>
+        <InputGroupAddon align="inline-end">
+          <InputGroupButton type="submit" size="icon-xs" aria-label="Tìm kiếm">
+            <Search aria-hidden="true" />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
     </form>
   );
 }

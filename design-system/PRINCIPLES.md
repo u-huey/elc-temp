@@ -26,7 +26,7 @@ Trường hợp đã vi phạm và đã sửa: bản đầu trang vào chép her
 - **DRY:** cùng một kiểu xuất hiện ở hai nơi thì tách thành component. CI (`check-reuse.mjs`) chặn: trang import `Card` trực tiếp; hằng chuỗi class trong trang; `className` hình dáng trên `<Pane>`; chuỗi class dài lặp ≥2 lần.
 
 ## 3. Token là luật
-Không màu viết thẳng, không giá trị Tailwind tùy ý, không bộ icon ngoài Lucide, không style cứng bằng px. Mọi thứ đi qua `shared/styles/rex.css`.
+Không màu viết thẳng, không giá trị Tailwind tùy ý, không bộ icon ngoài Lucide (riêng logo thương hiệu: Simple Icons, ADR-0021), không style cứng bằng px. Mọi thứ đi qua `shared/styles/rex.css`.
 
 ## 4. HTML ngữ nghĩa, kích thước, overflow là bắt buộc
 Xem `rules/html-semantic.md` và `rules/size-overflow.md`. CI chặn.

@@ -51,3 +51,14 @@ describe("lưu sản phẩm qua luồng duyệt", () => {
     expect(fetchMock.mock.calls[0][1].method).toBe("DELETE");
   });
 });
+
+describe("lý do trả về của sản phẩm", () => {
+  it("lấy lần trả về mới nhất của chính sản phẩm, bỏ qua lần trả bản sửa", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify([{ revision_id: "r1", reason: "bản sửa" }, { revision_id: null, reason: "thiếu ảnh" }, { revision_id: null, reason: "cũ" }]), { status: 200 }),
+    );
+    const { getRejectionReasonAction } = await load();
+    expect(await getRejectionReasonAction(id)).toBe("thiếu ảnh");
+    expect(fetchMock.mock.calls[0][0]).toBe(`http://go.test/products/${id}/rejections`);
+  });
+});

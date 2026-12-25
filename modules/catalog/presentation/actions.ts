@@ -131,7 +131,6 @@ interface GoProductResponse {
   images: ImageAsset[] | null;
   is_featured: boolean;
   status: string;
-  rejection_reason: string | null;
   order_index: number;
   meta_title: string | null;
   meta_description: string | null;
@@ -275,7 +274,6 @@ function mapGoProduct(row: GoProductResponse): ProductWithRelations {
     images: row.images || [],
     isFeatured: row.is_featured || false,
     status: (row.status as ProductStatus) || PRODUCT_STATUS.DRAFT,
-    rejectionReason: row.rejection_reason ?? null,
     orderIndex: row.order_index || 0,
     categoryId: row.category_id || "",
     brandId: row.brand_id || "",
@@ -907,5 +905,19 @@ export async function discardRevisionAction(id: string): Promise<{ error: string
   } catch (error) {
     console.error("discardRevisionAction error:", error);
     return { error: fallback };
+  }
+}
+
+export async function getRejectionReasonAction(id: string): Promise<string | null> {
+  if (!GO_API_URL) return null;
+  try {
+    const res = await fetch(`${GO_API_URL}/products/${id}/rejections`, { cache: "no-store", headers: await authHeaders() });
+    if (!res.ok) return null;
+    const list = (await res.json()) as { revision_id: string | null; reason: string }[];
+    return list.find((r) => !r.revision_id)?.reason ?? null;
+  } catch (error) {
+    if (isPrerenderError(error)) throw error;
+    console.error("getRejectionReasonAction error:", error);
+    return null;
   }
 }

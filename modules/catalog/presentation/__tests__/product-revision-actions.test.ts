@@ -34,6 +34,15 @@ describe("lưu sản phẩm qua luồng duyệt", () => {
     expect(revalidatePath.mock.calls.map((c) => c[0])).toEqual(["/admin/products", `/admin/products/${id}`]);
   });
 
+  it.each(["revision changed since it was reviewed", "revision changed or was decided since it was reviewed", "product changed since the revision was reviewed"])(
+    "lỗi 409 %s thành tiếng Việt",
+    async (message) => {
+      fetchMock.mockResolvedValue(new Response(JSON.stringify({ code: "CONFLICT", message }), { status: 409 }));
+      const { approveRevisionAction } = await load();
+      expect((await approveRevisionAction(id, "r1", 1)).error).toMatch(/Tải lại trang/);
+    },
+  );
+
   it("huỷ bản sửa gọi DELETE /revision", async () => {
     fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
     const { discardRevisionAction } = await load();

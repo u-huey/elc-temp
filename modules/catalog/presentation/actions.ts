@@ -877,7 +877,7 @@ export async function getProductRevisionAction(id: string): Promise<{ data: Revi
 
 async function decideRevision(path: string, body: Record<string, unknown>, fallback: string) {
   const res = await postProductTransition(path, fallback, body);
-  if (res.error?.includes("changed since")) {
+  if (/(revision|product) changed/.test(res.error ?? "")) {
     return { ...res, error: "Bản sửa vừa thay đổi. Tải lại trang để xem bản mới nhất." };
   }
   return res;

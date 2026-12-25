@@ -72,10 +72,10 @@ export function ProductRevisionPane({
   function decide(action: () => Promise<{ error: string | null }>, done: string) {
     startPending(async () => {
       const res = await action();
-      if (res.error) return void toast.error(res.error);
       setRejecting(false);
       setDiscarding(false);
-      toast.success(done);
+      if (res.error) toast.error(res.error);
+      else toast.success(done);
       router.refresh();
     });
   }
@@ -86,7 +86,7 @@ export function ProductRevisionPane({
       description={
         canDecide
           ? "Khách vẫn thấy bản đang hiện, chưa thấy các thay đổi dưới đây."
-          : "Khách vẫn thấy bản đang hiện. Ô nhập bên dưới đang giữ bản sửa của bạn."
+          : "Khách vẫn thấy bản đang hiện. Ô nhập bên dưới đang giữ bản sửa này."
       }
     >
       {!waiting && revision.reason && (
@@ -138,7 +138,7 @@ export function ProductRevisionPane({
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Huỷ bản sửa này?</AlertDialogTitle>
-            <AlertDialogDescription>Các thay đổi chưa duyệt sẽ bỏ, sản phẩm giữ bản đang hiện.</AlertDialogDescription>
+            <AlertDialogDescription>Các thay đổi chưa duyệt và phần đang nhập chưa gửi sẽ bỏ, sản phẩm giữ bản đang hiện.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>

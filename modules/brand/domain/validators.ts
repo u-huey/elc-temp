@@ -20,7 +20,7 @@ export const brandSchema = z.object({
   isFeatured: z.boolean().optional(),
   orderIndex: z.number().int().min(0, { message: "Thứ tự phải là số nguyên không âm" }).optional(),
   metaTitle: z.string().nullable().optional(),
-  metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
+  metaDescription: z.string().nullable().optional(),
   content: z.unknown().nullable().optional(),
   warrantyPolicy: z.string().nullable().optional(),
   createdAt: z.iso.datetime({

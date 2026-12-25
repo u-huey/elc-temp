@@ -87,7 +87,7 @@ export const productSchema = z.object({
   variants: z.array(productVariantInputSchema).min(1, { message: "Cần ít nhất 1 biến thể" }),
   attributeValues: z.array(attributeValueInputSchema).optional(),
   metaTitle: z.string().nullable().optional(),
-  metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
+  metaDescription: z.string().nullable().optional(),
   createdAt: z.iso.datetime({
     message: "Thời gian tạo không đúng định dạng ISO",
   }),

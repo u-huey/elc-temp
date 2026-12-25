@@ -52,7 +52,7 @@ export const projectSchema = z.object({
   isFeatured: z.boolean().default(false),
   isPublished: z.boolean().default(false),
   metaTitle: z.string().nullable().optional(),
-  metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
+  metaDescription: z.string().nullable().optional(),
   orderIndex: z.number().int().default(0),
   projectTypeId: z.preprocess(
     (val) => (val === "" ? null : val),

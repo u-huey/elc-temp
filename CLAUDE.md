@@ -22,13 +22,11 @@ Làm theo [CONTRIBUTING.md](CONTRIBUTING.md). Thêm:
 
 Từ 1.6 (elc-temp#69): `live.py`, timer và map nginx đã xoá; nginx chỉ chuẩn hoá `/` cuối và www, không thêm luật URL vào nginx. Muốn làm khác: viết ADR mới, chờ chủ dự án duyệt.
 
-## Thiết kế lại frontend: nguồn sự thật là `design-system/`
+## Giao diện: nguồn sự thật là `design-system/`
 
-> **Ba bản, đừng nhầm (ADR-0019):** FE cũ (`app/`, `shared/components/{ui,molecules,organisms}`), `v2/` (đóng băng từ 2026-12-08, chỉ tham khảo) và **FE mới = `shared/components/rex/` + `shared/styles/rex.css`** (đang làm, bật bằng cookie). Việc giao diện mới dùng token và component của FE mới; phần dưới nhắc `v2/` là lịch sử và cách làm của các chốt chặn.
-
-Mọi việc giao diện của app mới `v2/` (trang, component, màu, chữ, layout, giọng văn UI) bắt đầu bằng đọc `design-system/README.md`, rồi `PRINCIPLES.md`, `DESIGN.md`, `rules/`. Mã và token ở `v2/` (`v2/app/globals.css` là nguồn duy nhất của token).
+Mọi việc giao diện bắt đầu bằng đọc `design-system/README.md`, rồi `PRINCIPLES.md`, `DESIGN.md`, `rules/`. Token: `shared/styles/rex.css`. Component: `shared/components/rex/`. Giao diện cũ đang được xoá (#278, #279), không phát triển thêm. `v2/` đã xoá (ADR-0020).
 
 1. Học cơ chế của trang tham chiếu, không sao chép bố cục (`PRINCIPLES.md` mục 1, ADR 0006).
-2. Dùng `v2/components/patterns/`; trang chỉ ghép, không tự dựng khối bằng className (ADR 0005). Token là luật: không màu viết thẳng, không giá trị Tailwind tùy ý, không icon ngoài Lucide.
-3. HTML ngữ nghĩa, kích thước, overflow bắt buộc. Trước khi xin review chạy `cd v2 && bun run verify` và `bun run selftest`.
+2. Token là luật: không màu viết thẳng, không giá trị Tailwind tùy ý, không icon ngoài Lucide.
+3. HTML ngữ nghĩa, kích thước, overflow bắt buộc.
 4. Đổi quyết định hay token: viết ADR mới trong `design-system/adr/`, chờ chủ dự án duyệt. Thiếu thứ gì trong `design-system/` thì dừng, ghi vào `GAPS.md` rồi ngồi lại với chủ dự án.

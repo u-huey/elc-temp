@@ -90,3 +90,26 @@ describe("enhanceTiptapHtml: tables", () => {
     expect(out).not.toContain('aria-label="Bảng dữ liệu"');
   });
 });
+
+describe("hàng tiêu đề gõ bằng chữ đậm", () => {
+  const cell = (html: string) => `<td colspan="1" rowspan="1">${html}</td>`;
+  const table = (first: string[], rest = ["<p>FTKB25</p>", "<p>RKB25</p>"]) =>
+    `<table><tbody><tr>${first.map(cell).join("")}</tr><tr>${rest.map(cell).join("")}</tr></tbody></table>`;
+
+  it("mọi ô hàng đầu đậm trọn ô thì thành thead có scope=col", () => {
+    const out = enhanceTiptapHtml(table(["<p><strong>Thông số</strong></p>", "<p><strong>Giá trị</strong></p>"]));
+    expect(out).toContain('<thead><tr><th scope="col"><p><strong>Thông số</strong></p></th><th scope="col"><p><strong>Giá trị</strong></p></th></tr></thead>');
+  });
+
+  it("chỉ một ô đậm thì giữ nguyên", () => {
+    expect(enhanceTiptapHtml(table(["<p><strong>Model</strong></p>", "<p>FTKB25</p>"]))).not.toContain("<th");
+  });
+
+  it("đậm một phần ô thì giữ nguyên", () => {
+    expect(enhanceTiptapHtml(table(["<p><strong>Công</strong> suất</p>", "<p><strong>Giá</strong> <strong>trị</strong></p>"]))).not.toContain("<th");
+  });
+
+  it("bảng một hàng thì giữ nguyên", () => {
+    expect(enhanceTiptapHtml(`<table><tbody><tr>${cell("<p><strong>A</strong></p>")}${cell("<p><strong>B</strong></p>")}</tr></tbody></table>`)).not.toContain("<th");
+  });
+});

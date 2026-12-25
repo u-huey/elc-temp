@@ -51,8 +51,19 @@ function lazyImages(html: string): string {
   });
 }
 
+const CELL = /<td\b([^>]*)>([\s\S]*?)<\/td>/g;
+const ALL_BOLD = /^<p\b[^>]*><strong>(?:(?!<\/strong>)[\s\S])+<\/strong><\/p>$/;
+
+function promoteBoldHeader(table: string): string {
+  return table.replace(/(<tbody>)(<tr\b[^>]*>[\s\S]*?<\/tr>)(?=<tr\b)/, (match, body: string, row: string) => {
+    const cells = [...row.matchAll(CELL)];
+    const isHeader = !/<th\b/.test(row) && cells.length > 1 && cells.every((cell) => ALL_BOLD.test(cell[2]));
+    return isHeader ? body + row.replace(CELL, "<th$1>$2</th>") : match;
+  });
+}
+
 function structureTable(block: string): string {
-  let out = block.replace(/\scolspan="1"/g, "").replace(/\srowspan="1"/g, "");
+  let out = promoteBoldHeader(block.replace(/\scolspan="1"/g, "").replace(/\srowspan="1"/g, ""));
 
   const bodyStart = out.indexOf("<tbody>");
   if (bodyStart === -1) return out;

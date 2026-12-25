@@ -50,12 +50,6 @@ export async function updateSession(request: NextRequest) {
       if (res.ok) {
         const session = (await res.json()) as GoRefreshResponse;
 
-        // Mutate the request's own cookies so downstream Server Components
-        // in *this* render see the fresh token immediately, then rebuild
-        // the response from that mutated request before also setting the
-        // Set-Cookie headers the browser stores for future requests — the
-        // same two-step pattern the previous Supabase-based session refresh
-        // used here (shared/lib/supabase/session.ts, now unused).
         request.cookies.set(ACCESS_TOKEN_COOKIE, session.access_token);
         request.cookies.set(REFRESH_TOKEN_COOKIE, session.refresh_token);
 

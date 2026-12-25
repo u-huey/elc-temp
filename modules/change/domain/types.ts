@@ -6,6 +6,7 @@ export interface OpenChange {
   status: "pending" | "rejected";
   action: ChangeAction;
   requestedByName: string;
+  authors: string[];
 }
 
 export interface ChangeSummary {

@@ -6,12 +6,12 @@ const SKIP = /(^|\/)__tests__\/|^shared\/components\/rex\/ui\/|^shared\/styles\/
 const BASELINE = "scripts/check-design.baseline.json";
 
 const RULES = {
-  "tailwind-arbitrary": /(?:^|[\s"'`])(?!(?:has|data|aria|in|group|peer|supports|nth)-)(?:[a-z0-9-]+:)*-?[a-z]+(?:-[a-z0-9]+)*-\[[^\]\s]+\]/gm,
+  "tailwind-arbitrary": /(?<![^\s"'`:!])-?(?!(?:has|data|aria|in|group|peer|supports|nth)-)[a-z]+(?:-[a-z0-9]+)*-\[[^\]\s]+\]/gm,
   "literal-color": /["'`]#[0-9a-fA-F]{3,8}["'`]|#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{3,4}\b|(?:color|background|fill|stroke|border)\s*[:=]\s*["']?#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch|oklab)a?\(/g,
   "icon-library": /from ["'](?:@fortawesome|@phosphor-icons|@tabler|react-icons|@heroicons)/g,
   "ios-zoom-input": /<Input\b[^>]*className="[^"]*(?<![:\w-])text-(?:sm|xs)\b/g,
   "z-index": /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm,
-  shadow: /(?:^|[\s"'`:!])shadow-(?!(?:float|lift|surface)\b)[a-z0-9]+/gm,
+  shadow: /(?:^|[\s"'`:!])shadow-(?!(?:float|lift|surface|none)\b)[a-z0-9]+/gm,
   motion: /(?:^|[\s"'`:!])(?:duration-\d+|delay-\d+|ease-(?:linear|in|out|in-out)\b)/gm,
   "inline-px": /style=\{\{[^}]*(?:width|height|margin|padding)\s*:\s*["']?\d+px/g,
 };
@@ -21,7 +21,7 @@ const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return walk(path);
-    return /\.(tsx?|css)$/.test(name) ? [path] : [];
+    return /\.([jt]sx?|css)$/.test(name) ? [path] : [];
   });
 
 const files = ROOTS.filter(existsSync)
@@ -58,6 +58,9 @@ const better = Object.keys(baseline).filter((key) => (counts[key] ?? 0) < baseli
 for (const key of worse) {
   console.log(`Vượt mốc (${baseline[key] ?? 0} → ${counts[key]}):\n  ${found[key].join("\n  ")}`);
 }
-if (better.length) console.log(`${better.length} mốc đã giảm: chạy node scripts/check-design.mjs --update`);
-console.log(worse.length ? `check-design: ${worse.length} chỗ vi phạm mới` : `check-design: không có vi phạm mới (${files.length} file)`);
-process.exit(worse.length ? 1 : 0)
+if (better.length) {
+  console.log(`Mốc còn thừa, chạy node scripts/check-design.mjs --update:\n  ${better.join("\n  ")}`);
+}
+const failed = worse.length + better.length;
+console.log(failed ? `check-design: ${failed} chỗ lệch mốc` : `check-design: không có vi phạm mới (${files.length} file)`);
+process.exit(failed ? 1 : 0)

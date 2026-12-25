@@ -1,0 +1,162 @@
+import { notFound, redirect } from "next/navigation";
+
+import { authRepo } from "@/modules/auth/infrastructure/authRepo";
+import { getCurrentUser } from "@/modules/auth/server";
+import { getBrandsAction } from "@/modules/brand/presentation/actions";
+import { getCategoriesAction } from "@/modules/category/presentation/actions";
+import { Badge } from "@/shared/components/rex/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/shared/components/rex/ui/breadcrumb";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/rex/ui/card";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/rex/ui/empty";
+import { Skeleton } from "@/shared/components/rex/ui/skeleton";
+import { formatDateTime } from "@/shared/lib/format";
+
+import { ACTION_LABEL, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
+import { diffFields } from "../../application/diff";
+import { getChangeAction } from "../actions";
+import { ChangeDecision } from "./change-decision";
+
+const byId = (rows: { id: string; name: string }[]) => Object.fromEntries(rows.map((r) => [r.id, r.name]));
+
+export async function ChangeDetailRex({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = await getCurrentUser(authRepo);
+  if (!user) redirect("/login");
+  const { data: change, error, status } = await getChangeAction(id);
+  if (status === 403) redirect("/admin");
+  if (status === 404) notFound();
+  if (!change) {
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>Không tải được yêu cầu</EmptyTitle>
+          <EmptyDescription>{error}. Tải lại trang; nếu vẫn lỗi, báo kỹ thuật.</EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    );
+  }
+
+  const [brands, categories] = await Promise.all([getBrandsAction(), getCategoriesAction()]);
+  const rows = diffFields(change.action, change.before, change.payload, {
+    brand_id: byId(brands.data),
+    category_id: byId(categories.data),
+  });
+  const isAuthor = change.authors.includes(user.id);
+
+  return (
+    <article className="@container flex min-w-0 flex-col gap-3">
+      <div className="flex flex-col gap-3 px-3 pt-2">
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              {user.canApprove ? (
+                <BreadcrumbLink href="/admin/changes">Chờ duyệt</BreadcrumbLink>
+              ) : (
+                "Yêu cầu"
+              )}
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem className="min-w-0">
+              <BreadcrumbPage className="break-words">{change.title}</BreadcrumbPage>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
+        <h1 className="text-3xl font-normal tracking-tight break-words">
+          {ACTION_LABEL[change.action]} {(ENTITY_LABEL[change.entityType] ?? change.entityType).toLowerCase()} “{change.title}”
+        </h1>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Badge variant="secondary" className="font-normal">{STATUS_LABEL[change.status]}</Badge>
+          <span>{change.requestedByName} gửi lúc {formatDateTime(change.createdAt)}</span>
+        </div>
+      </div>
+
+      {change.status === "rejected" && change.reason && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Lý do trả về</CardTitle>
+          </CardHeader>
+          <CardContent className="break-words whitespace-pre-line">{change.reason}</CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader>
+          <CardTitle>{change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          {rows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">Không có trường nào đổi.</p>
+          ) : (
+            <dl className="flex flex-col gap-4">
+              {rows.map((row) => (
+                <div key={row.key} className="grid min-w-0 gap-1 @xl:grid-cols-4 @xl:gap-4">
+                  <dt className="text-sm text-muted-foreground">{row.label}</dt>
+                  {change.action === "update" ? (
+                    <>
+                      <dd className="min-w-0 break-words @xl:col-span-3 @3xl:col-span-1">
+                        <span className="block text-xs text-muted-foreground">Trước</span>
+                        {row.before}
+                      </dd>
+                      <dd className="min-w-0 break-words @xl:col-span-3 @xl:col-start-2 @3xl:col-span-2 @3xl:col-start-auto">
+                        <span className="block text-xs text-muted-foreground">Sau</span>
+                        {row.after}
+                      </dd>
+                    </>
+                  ) : (
+                    <dd className="min-w-0 break-words @xl:col-span-3">{row.after ?? row.before}</dd>
+                  )}
+                </div>
+              ))}
+            </dl>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Lịch sử</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ol className="flex flex-col gap-3 text-sm">
+            {change.events.map((e) => (
+              <li key={`${e.at}-${e.event}`} className="flex min-w-0 flex-col gap-0.5">
+                <span>
+                  {EVENT_LABEL[e.event] ?? e.event} · {e.actorName} ·{" "}
+                  <time dateTime={e.at} className="font-mono text-xs text-muted-foreground">{formatDateTime(e.at)}</time>
+                </span>
+                {e.reason && <span className="break-words text-muted-foreground">{e.reason}</span>}
+              </li>
+            ))}
+          </ol>
+        </CardContent>
+      </Card>
+
+      {change.status === "pending" && user.canApprove && (
+        isAuthor ? (
+          <p className="px-3 text-sm text-muted-foreground">
+            Bạn đã viết hoặc sửa yêu cầu này. Cần người duyệt khác.
+          </p>
+        ) : change.canDecide ? (
+          <ChangeDecision id={change.id} version={change.version} action={change.action} title={change.title} />
+        ) : null
+      )}
+    </article>
+  );
+}
+
+export function ChangeDetailSkeleton() {
+  return (
+    <div aria-busy="true" aria-label="Đang tải yêu cầu" className="flex flex-col gap-3 p-3">
+      <Skeleton className="h-9 w-72 max-w-full" />
+      <Skeleton className="h-48 w-full" />
+      <Skeleton className="h-24 w-full" />
+    </div>
+  );
+}

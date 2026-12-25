@@ -145,3 +145,19 @@ describe("canWriteContent", () => {
     ]);
   });
 });
+
+describe("Chờ duyệt", () => {
+  const hrefs = (canApprove?: boolean) => navGroupsFor("admin", canApprove).flatMap((g) => g.items.map((i) => i.href));
+
+  it("chỉ người duyệt thấy", () => {
+    expect(hrefs(true)).toContain("/admin/changes");
+    expect(hrefs(false)).not.toContain("/admin/changes");
+    expect(hrefs(undefined)).not.toContain("/admin/changes");
+    expect(matchPages("cho duyet", "super_admin")).toEqual([]);
+    expect(matchPages("cho duyet", "super_admin", true).map((p) => p.href)).toEqual(["/admin/changes"]);
+  });
+
+  it("breadcrumb trang chi tiết", () => {
+    expect(crumbOf("/admin/changes/abc")).toEqual({ group: "Yêu cầu", label: "Chờ duyệt" });
+  });
+});

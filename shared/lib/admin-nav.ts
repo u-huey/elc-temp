@@ -1,6 +1,7 @@
 import {
   ArrowLeftRight,
   BellRing,
+  ClipboardCheck,
   Boxes,
   Briefcase,
   Building2,
@@ -86,6 +87,8 @@ const USERS: NavItem = { href: "/admin/users", label: "Quản lý người dùng
 const ALERTS: NavItem = { href: "/admin/alerts", label: "Ai nhận cảnh báo", icon: BellRing };
 const ROUTING: NavItem = { href: "/admin/routing", label: "Định tuyến", icon: Signpost };
 
+const CHANGES: NavItem = { href: "/admin/changes", label: "Chờ duyệt", icon: ClipboardCheck };
+
 const ROLE_LABEL: Record<string, string> = {
   user: "Nhân viên",
   admin: "Quản trị viên",
@@ -107,15 +110,18 @@ export function canDeleteContent(role: string): boolean {
 }
 
 /** Nhóm menu người đó được thấy. Quản trị chỉ cho admin/super_admin. */
-export function navGroupsFor(role: string): NavGroup[] {
+export function navGroupsFor(role: string, canApprove?: boolean): NavGroup[] {
   const isAdmin = role === "admin" || role === "super_admin";
-  return isAdmin ? [...GROUPS, { label: "Quản trị", items: [USERS, ALERTS, ROUTING] }] : GROUPS;
+  const groups = canApprove
+    ? GROUPS.map((g) => (g.label === "Yêu cầu" ? { ...g, items: [...g.items, CHANGES] } : g))
+    : GROUPS;
+  return isAdmin ? [...groups, { label: "Quản trị", items: [USERS, ALERTS, ROUTING] }] : groups;
 }
 
-function allEntries(role: string): { item: NavItem; group: string | null }[] {
+function allEntries(role: string, canApprove?: boolean): { item: NavItem; group: string | null }[] {
   return [
     { item: OVERVIEW, group: null },
-    ...navGroupsFor(role).flatMap((g) => g.items.map((item) => ({ item, group: g.label }))),
+    ...navGroupsFor(role, canApprove).flatMap((g) => g.items.map((item) => ({ item, group: g.label }))),
     { item: ACCOUNT, group: null },
   ];
 }
@@ -126,17 +132,17 @@ export function isActiveHref(pathname: string, href: string): boolean {
 
 /** Breadcrumb: "Nhóm / Trang". Lấy mục dài nhất khớp; vai trò cao nhất để luôn có tên. */
 export function crumbOf(pathname: string): { group: string | null; label: string } {
-  const hit = allEntries("super_admin")
+  const hit = allEntries("super_admin", true)
     .filter(({ item }) => isActiveHref(pathname, item.href))
     .sort((a, b) => b.item.href.length - a.item.href.length)[0];
   return hit ? { group: hit.group, label: hit.item.label } : { group: null, label: "Quản trị" };
 }
 
 /** Lọc trang admin theo chữ gõ, không phân biệt dấu. Ô trống = không gợi ý. */
-export function matchPages(query: string, role: string): (NavItem & { group: string | null })[] {
+export function matchPages(query: string, role: string, canApprove?: boolean): (NavItem & { group: string | null })[] {
   const tokens = tokensOf(query);
   if (tokens.length === 0) return [];
-  return allEntries(role)
+  return allEntries(role, canApprove)
     .filter(({ item }) => {
       const words = item.label.split(WORD_SPLIT).map(normalize);
       return tokens.every((t) => words.some((w) => w.startsWith(t)));

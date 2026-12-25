@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { countPendingChangesAction } from "@/modules/change/presentation/actions";
 import { countInquiriesAction } from "@/modules/inquiry";
 import { AdminShell } from "@/shared/components/rex/patterns/admin-shell";
 import { connection } from "next/server";
@@ -27,15 +28,18 @@ export default async function AdminLayout({
     email: user.email,
     avatar: user.avatarUrl,
     role: user.role,
+    canApprove: user.canApprove,
   };
   const cookieStore = await cookies();
 
   const { data: newInquiries } = await countInquiriesAction({ status: "new" });
+  const pendingChanges = user.canApprove ? await countPendingChangesAction() : 0;
   return (
       <div data-ui="rex" className="contents">
         <AdminShell
           user={shellUser}
           newInquiries={newInquiries ?? 0}
+          pendingChanges={pendingChanges}
           sidebarOpen={cookieStore.get("sidebar_state")?.value !== "false"}
         >
           <div className="flex w-full min-w-0 flex-1 flex-col gap-6 overflow-hidden p-2.5 md:p-4.5">

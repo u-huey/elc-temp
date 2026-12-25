@@ -1,0 +1,114 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+
+import { authHeaders } from "@/shared/lib/go-api";
+
+import { PAGE_SIZE, type ChangeListParams } from "../application/changeList";
+import type { ChangeDetail, ChangeSummary } from "../domain/types";
+
+const GO_API_URL = process.env.GO_API_URL;
+
+interface GoChange {
+  id: string;
+  entity_type: string;
+  entity_id: string;
+  action: ChangeSummary["action"];
+  title: string;
+  status: ChangeSummary["status"];
+  version: number;
+  authors: string[];
+  requested_by_name: string;
+  reason: string;
+  can_decide: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+interface GoChangeDetail extends GoChange {
+  before: ChangeDetail["before"];
+  payload: ChangeDetail["payload"];
+  events: { event: string; actor_name: string; reason: string; at: string }[];
+}
+
+function mapChange(row: GoChange): ChangeSummary {
+  return {
+    id: row.id,
+    entityType: row.entity_type,
+    entityId: row.entity_id,
+    action: row.action,
+    title: row.title,
+    status: row.status,
+    version: row.version,
+    authors: row.authors,
+    requestedByName: row.requested_by_name,
+    reason: row.reason,
+    canDecide: row.can_decide,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+async function request(path: string, init: RequestInit = {}) {
+  if (!GO_API_URL) return { res: null, error: "GO_API_URL is not configured" };
+  try {
+    const res = await fetch(`${GO_API_URL}${path}`, {
+      ...init,
+      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+      cache: "no-store",
+    });
+    if (res.ok) return { res, error: null };
+    const body = (await res.json().catch(() => ({}))) as { message?: string };
+    return { res, error: body.message || `Máy chủ trả lỗi ${res.status}` };
+  } catch (error) {
+    console.error("changes request error:", error);
+    return { res: null, error: "Không thể kết nối máy chủ" };
+  }
+}
+
+async function list(query: URLSearchParams) {
+  const { res, error } = await request(`/changes?${query}`);
+  if (error || !res) return { data: [] as ChangeSummary[], total: 0, error };
+  const body = (await res.json()) as { items: GoChange[] | null; total: number };
+  return { data: (body.items ?? []).map(mapChange), total: body.total, error: null };
+}
+
+export async function listChangesAction({ status, page }: ChangeListParams) {
+  return list(
+    new URLSearchParams({ limit: String(PAGE_SIZE), offset: String((page - 1) * PAGE_SIZE), status }),
+  );
+}
+
+export async function countPendingChangesAction() {
+  return (await list(new URLSearchParams({ status: "pending", limit: "1" }))).total;
+}
+
+export async function getChangeAction(id: string) {
+  const { res, error } = await request(`/changes/${encodeURIComponent(id)}`);
+  if (error || !res) return { data: null, error, status: res?.status ?? 0 };
+  const row = (await res.json()) as GoChangeDetail;
+  const data: ChangeDetail = {
+    ...mapChange(row),
+    before: row.before,
+    payload: row.payload,
+    events: row.events.map((e) => ({ event: e.event, actorName: e.actor_name, reason: e.reason, at: e.at })),
+  };
+  return { data, error: null, status: res.status };
+}
+
+async function decide(id: string, verb: string, body: object) {
+  const { error } = await request(`/changes/${encodeURIComponent(id)}/${verb}`, {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  if (!error) revalidatePath("/admin", "layout");
+  return { error };
+}
+
+export async function approveChangeAction(id: string, version: number) {
+  return decide(id, "approve", { version });
+}
+
+export async function rejectChangeAction(id: string, version: number, reason: string) {
+  return decide(id, "reject", { version, reason });
+}

@@ -65,7 +65,7 @@ const VARIANT_DEFAULTS = {
 };
 
 export function withRevision(base: ProductFormValues, payload: Row): ProductFormValues {
-  const sent = Object.entries(payload).filter(([k, v]) => v !== null || k === "description");
+  const sent = Object.entries(payload).filter(([k, v]) => v !== null || k === "description" || k === "product_line_id");
   const next = camel(Object.fromEntries(sent));
   if ("variants" in next) {
     next.options ??= [];

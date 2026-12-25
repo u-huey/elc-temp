@@ -103,10 +103,12 @@ describe("revisionChanges", () => {
 });
 
 describe("khớp cách Go áp bản sửa", () => {
-  it("null là giữ nguyên, riêng mô tả thì xoá thật", () => {
-    const payload = { name: null, product_line_id: null, category_id: null, variants: null, images: null };
+  it("null là giữ nguyên, riêng mô tả và dòng sản phẩm thì xoá thật", () => {
+    const payload = { name: null, category_id: null, variants: null, images: null };
     expect(revisionChanges({ ...base, productLineId: "l1" }, payload, names)).toEqual([]);
     expect(revisionChanges(base, { description: null }, names).map((c) => c.label)).toEqual(["Mô tả"]);
+    const [line] = revisionChanges({ ...base, productLineId: "l1" }, { product_line_id: null }, { productLineId: { l1: "Tiêu chuẩn" } });
+    expect(line).toMatchObject({ label: "Dòng sản phẩm", before: ["Tiêu chuẩn"], after: [] });
   });
   it("gửi biến thể mà không gửi tuỳ chọn thì tuỳ chọn bị xoá", () => {
     const [change] = revisionChanges({ ...base, options: [{ name: "Màu", values: ["Trắng"] }] }, { variants: samePayload.variants }, names);

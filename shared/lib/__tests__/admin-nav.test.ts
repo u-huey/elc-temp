@@ -167,3 +167,9 @@ describe("Chờ duyệt", () => {
     expect(crumbOf("/admin/changes/abc")).toEqual({ group: "Yêu cầu", label: "Chờ duyệt" });
   });
 });
+
+describe("crumbOf trang chi tiết yêu cầu", () => {
+  it("người không duyệt thấy Yêu cầu của tôi", () => {
+    expect(crumbOf("/admin/changes/abc", false)).toEqual({ group: "Yêu cầu", label: "Yêu cầu của tôi" });
+  });
+});

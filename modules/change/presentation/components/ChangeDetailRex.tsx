@@ -163,7 +163,6 @@ export async function ChangeDetailRex({
       )}
       {isAuthor && open && editable && sua && (
         <ProductLineResubmit
-          key={change.version}
           id={change.id}
           version={change.version}
           isCreate={change.action === "create"}

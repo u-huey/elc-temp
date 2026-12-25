@@ -132,7 +132,8 @@ export function isActiveHref(pathname: string, href: string): boolean {
 }
 
 /** Breadcrumb: "Nhóm / Trang". Lấy mục dài nhất khớp; vai trò cao nhất để luôn có tên. */
-export function crumbOf(pathname: string): { group: string | null; label: string } {
+export function crumbOf(pathname: string, canApprove = true): { group: string | null; label: string } {
+  if (!canApprove && pathname.startsWith(`${CHANGES.href}/`)) return { group: "Yêu cầu", label: MY_CHANGES.label };
   const hit = allEntries("super_admin", true)
     .filter(({ item }) => isActiveHref(pathname, item.href))
     .sort((a, b) => b.item.href.length - a.item.href.length)[0];

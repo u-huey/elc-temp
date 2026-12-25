@@ -101,7 +101,7 @@ function labelFor(htmlBefore: string): string {
 }
 
 function addCaption(table: string, label: string): string {
-  return table.replace(/^(<table\b[^>]*>)(?!\s*<caption)/, (_match, open: string) => `${open}<caption class="sr-only">${label}</caption>`);
+  return table.replace(/^(<table\b[^>]*>)(?!\s*<caption)/, (_match, open: string) => `${open}<caption class="sr-only" data-md-ignore>${label}</caption>`);
 }
 
 function wrapTables(html: string): string {

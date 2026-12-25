@@ -123,7 +123,7 @@ describe("tên bảng", () => {
   const table = "<table><tbody><tr><td><p>A</p></td></tr></tbody></table>";
 
   it("lấy tiêu đề đứng trên làm caption ẩn", () => {
-    expect(enhanceTiptapHtml(`<h2>Bốn nhóm</h2>${table}`)).toContain('<table><caption class="sr-only">Bốn nhóm</caption>');
+    expect(enhanceTiptapHtml(`<h2>Bốn nhóm</h2>${table}`)).toContain('<table><caption class="sr-only" data-md-ignore>Bốn nhóm</caption>');
   });
 
   it("bảng đã có caption thì không thêm", () => {

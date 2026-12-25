@@ -20,13 +20,22 @@ import { formatDateTime } from "@/shared/lib/format";
 
 import { ACTION_LABEL, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
+import { productLineDraft } from "../../application/draft";
 import { getChangeAction } from "../actions";
+import { ChangeAuthorActions } from "./change-author-actions";
 import { ChangeDecision } from "./change-decision";
+import { ProductLineResubmit } from "./product-line-resubmit";
 
 const byId = (rows: { id: string; name: string }[]) => Object.fromEntries(rows.map((r) => [r.id, r.name]));
 
-export async function ChangeDetailRex({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
+export async function ChangeDetailRex({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ sua?: string }>;
+}) {
+  const [{ id }, { sua }] = await Promise.all([params, searchParams]);
   const user = await getCurrentUser(authRepo);
   if (!user) redirect("/login");
   const { data: change, error, status } = await getChangeAction(id);
@@ -49,6 +58,9 @@ export async function ChangeDetailRex({ params }: { params: Promise<{ id: string
     category_id: byId(categories.data),
   });
   const isAuthor = change.authors.includes(user.id);
+  const open = change.status === "pending" || change.status === "rejected";
+  const editable =
+    change.entityType === "product_line" && (change.action === "create" || change.action === "update");
 
   return (
     <article className="@container flex min-w-0 flex-col gap-3">
@@ -56,11 +68,9 @@ export async function ChangeDetailRex({ params }: { params: Promise<{ id: string
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              {user.canApprove ? (
-                <BreadcrumbLink href="/admin/changes">Chờ duyệt</BreadcrumbLink>
-              ) : (
-                "Yêu cầu"
-              )}
+              <BreadcrumbLink href={user.canApprove ? "/admin/changes" : "/admin/my-changes"}>
+                {user.canApprove ? "Chờ duyệt" : "Yêu cầu của tôi"}
+              </BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem className="min-w-0">
@@ -146,6 +156,21 @@ export async function ChangeDetailRex({ params }: { params: Promise<{ id: string
         ) : change.canDecide ? (
           <ChangeDecision id={change.id} version={change.version} action={change.action} title={change.title} />
         ) : null
+      )}
+
+      {isAuthor && open && (
+        <ChangeAuthorActions id={change.id} version={change.version} action={change.action} editable={editable} />
+      )}
+      {isAuthor && open && editable && sua && (
+        <ProductLineResubmit
+          key={change.version}
+          id={change.id}
+          version={change.version}
+          isCreate={change.action === "create"}
+          draft={productLineDraft(change.before, change.payload)}
+          brands={brands.data.map(({ id, name }) => ({ id, name }))}
+          categories={categories.data.map(({ id, name }) => ({ id, name }))}
+        />
       )}
     </article>
   );

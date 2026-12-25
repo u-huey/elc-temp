@@ -26,22 +26,26 @@ export const EVENT_LABEL: Record<string, string> = {
   withdrawn: "Rút",
 };
 
+export type StatusFilter = ChangeStatus | "all";
+
 export interface ChangeListParams {
-  status: ChangeStatus;
+  status: StatusFilter;
   page: number;
 }
 
-export function parseChangeListParams(raw: Record<string, string | string[] | undefined>): ChangeListParams {
+export function parseChangeListParams(
+  raw: Record<string, string | string[] | undefined>,
+  fallback: StatusFilter = "pending",
+): ChangeListParams {
   const status = String(raw.status);
   return {
-    status: status in STATUS_LABEL ? (status as ChangeStatus) : "pending",
+    status: status in STATUS_LABEL || status === "all" ? (status as StatusFilter) : fallback,
     page: Math.max(1, Math.floor(Number(raw.page)) || 1),
   };
 }
 
 export function changeListHref(base: string, { status, page }: ChangeListParams): string {
-  const query = new URLSearchParams();
-  if (status !== "pending") query.set("status", status);
+  const query = new URLSearchParams({ status });
   if (page > 1) query.set("page", String(page));
   return query.size ? `${base}?${query}` : base;
 }

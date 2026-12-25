@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
-vi.mock("@/shared/lib/go-api", () => ({ authHeaders: async () => ({}) }));
+vi.mock("@/shared/lib/go-api", async (original) => ({
+  ...(await original<typeof import("@/shared/lib/go-api")>()),
+  authHeaders: async () => ({}),
+}));
 
 const row = {
   id: "c1",
@@ -66,5 +69,28 @@ describe("actions của pool duyệt", () => {
   it("chi tiết trả mã lỗi để trang chặn", async () => {
     const { a } = await setup(403, { message: "không được xem" });
     expect(await a.getChangeAction("c1")).toMatchObject({ data: null, status: 403 });
+  });
+});
+
+describe("người soạn", () => {
+  it("danh sách của tôi, mọi trạng thái thì không gửi status", async () => {
+    const { a, fetch } = await setup(200, { items: [], total: 0 });
+    await a.listMyChangesAction({ status: "all", page: 1 });
+    expect(fetch.mock.calls[0]).toContain("http://go/changes?limit=20&offset=0&mine=true");
+  });
+
+  it("sửa lại gửi version và payload snake_case", async () => {
+    const { a, fetch } = await setup(200, row);
+    expect(await a.editChangeAction("c1", 2, { tierRank: 3 })).toEqual({ error: null });
+    expect(fetch).toHaveBeenCalledWith(
+      "http://go/changes/c1",
+      expect.objectContaining({ method: "PUT", body: '{"version":2,"payload":{"tier_rank":3}}' }),
+    );
+  });
+
+  it("rút yêu cầu", async () => {
+    const { a, fetch } = await setup(200, row);
+    await a.withdrawChangeAction("c1");
+    expect(fetch).toHaveBeenCalledWith("http://go/changes/c1/withdraw", expect.objectContaining({ method: "POST" }));
   });
 });

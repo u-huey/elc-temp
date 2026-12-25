@@ -4,10 +4,16 @@ import { ChangeDetailRex, ChangeDetailSkeleton } from "@/modules/change/presenta
 
 export const metadata = { title: "Yêu cầu thay đổi" };
 
-export default async function ChangePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function ChangePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ sua?: string }>;
+}) {
   return (
     <Suspense fallback={<ChangeDetailSkeleton />}>
-      <ChangeDetailRex params={params} />
+      <ChangeDetailRex params={params} searchParams={searchParams} />
     </Suspense>
   );
 }

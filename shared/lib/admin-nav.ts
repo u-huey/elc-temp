@@ -2,6 +2,7 @@ import {
   ArrowLeftRight,
   BellRing,
   ClipboardCheck,
+  ClipboardList,
   Boxes,
   Briefcase,
   Building2,
@@ -88,6 +89,7 @@ const ALERTS: NavItem = { href: "/admin/alerts", label: "Ai nhận cảnh báo",
 const ROUTING: NavItem = { href: "/admin/routing", label: "Định tuyến", icon: Signpost };
 
 const CHANGES: NavItem = { href: "/admin/changes", label: "Chờ duyệt", icon: ClipboardCheck };
+const MY_CHANGES: NavItem = { href: "/admin/my-changes", label: "Yêu cầu của tôi", icon: ClipboardList };
 
 const ROLE_LABEL: Record<string, string> = {
   user: "Nhân viên",
@@ -112,9 +114,8 @@ export function canDeleteContent(role: string): boolean {
 /** Nhóm menu người đó được thấy. Quản trị chỉ cho admin/super_admin. */
 export function navGroupsFor(role: string, canApprove?: boolean): NavGroup[] {
   const isAdmin = role === "admin" || role === "super_admin";
-  const groups = canApprove
-    ? GROUPS.map((g) => (g.label === "Yêu cầu" ? { ...g, items: [...g.items, CHANGES] } : g))
-    : GROUPS;
+  const extra = canApprove === undefined ? [] : canApprove ? [CHANGES, MY_CHANGES] : [MY_CHANGES];
+  const groups = GROUPS.map((g) => (g.label === "Yêu cầu" ? { ...g, items: [...g.items, ...extra] } : g));
   return isAdmin ? [...groups, { label: "Quản trị", items: [USERS, ALERTS, ROUTING] }] : groups;
 }
 

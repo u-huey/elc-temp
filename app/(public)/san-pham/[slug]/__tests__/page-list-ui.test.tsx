@@ -1,33 +1,29 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactElement } from "react";
 
-// elc-temp#115: nhánh danh sách chọn giao diện theo cookie public_ui; mặc định là mới, "old" ra bản cũ. Chi tiết sản phẩm không đổi.
-const cookie = vi.fn<(name: string) => { value: string } | undefined>();
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => cookie(n) }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 const resolve = vi.fn();
 vi.mock("@/modules/catalog/presentation/resolveProductPath", () => ({ resolveProductPathFromDb: (s: string) => resolve(s) }));
-vi.mock("@/modules/catalog/presentation/components/public/ProductListModule", () => ({ ProductListModule: () => null }));
-vi.mock("@/modules/catalog/presentation/components/public/ProductDetailModule", () => ({ ProductDetailModule: () => null }));
-vi.mock("@/modules/catalog/presentation/components/public/rex/product-detail-rex", () => ({ ProductDetailRex: () => null }));
+vi.mock("@/modules/catalog/presentation/components/public/ProductListModule", () => ({ ProductListModule: function ProductListModule() { return null; } }));
+vi.mock("@/modules/catalog/presentation/components/public/rex/product-detail-rex", () => ({ ProductDetailRex: function ProductDetailRex() { return null; } }));
 vi.mock("@/shared/lib/indexability", () => ({ isNoindex: async () => false }));
 
 import FlatSlugPage from "../page";
 
-const call = async () => (await FlatSlugPage({ params: Promise.resolve({ slug: "may-lanh" }), searchParams: Promise.resolve({ sort_by: "newest" }) })) as ReactElement<{ variant: string; searchParams: unknown }>;
+const call = async () => (await FlatSlugPage({ params: Promise.resolve({ slug: "may-lanh" }), searchParams: Promise.resolve({ sort_by: "newest" }) })) as ReactElement<{ searchParams?: unknown }>;
+const name = (el: ReactElement) => (el.type as { name: string }).name;
 
-beforeEach(() => {
-  cookie.mockReset();
-  resolve.mockResolvedValue({ type: "group", data: { id: "g", name: "Máy lạnh", slug: "may-lanh" } });
-});
+beforeEach(() => resolve.mockReset());
 
-describe("/san-pham/[slug] nhánh danh sách theo công tắc public_ui", () => {
-  it("không có cookie: giao diện mới, truyền nguyên searchParams", async () => {
-    const el = await call();
-    expect(el.props.variant).toBe("rex");
-    expect(el.props.searchParams).toEqual({ sort_by: "newest" });
+describe("/san-pham/[slug]", () => {
+  it("sản phẩm: khách không cookie ra trang chi tiết mới", async () => {
+    resolve.mockResolvedValue({ type: "product", data: { id: "p", status: "published" } });
+    expect(name(await call())).toBe("ProductDetailRex");
   });
-  it("cookie public_ui=old: bản cũ", async () => {
-    cookie.mockImplementation((n) => (n === "public_ui" ? { value: "old" } : undefined));
-    expect((await call()).props.variant).toBe("old");
+  it("nhóm: trang danh sách, truyền nguyên searchParams", async () => {
+    resolve.mockResolvedValue({ type: "group", data: { id: "g", name: "Máy lạnh", slug: "may-lanh" } });
+    const el = await call();
+    expect(name(el)).toBe("ProductListModule");
+    expect(el.props.searchParams).toEqual({ sort_by: "newest" });
   });
 });

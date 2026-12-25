@@ -1,22 +1,17 @@
 import { getPublicLayoutData } from "@/modules/settings";
-import { Footer } from "@/shared/components/organisms/layout/user/footer";
-import { Header } from "@/shared/components/organisms/layout/user/header";
 import { ChunkErrorListener } from "@/shared/components/organisms/layout/user/chunk-error-listener";
 import { FilterTransitionProvider } from "@/shared/providers/filter-transition-provider";
 import { ProductFloatingProvider } from "@/shared/providers/product-floating-provider";
 import { ContactProvider } from "@/shared/providers/contact-provider";
 import { TopProgressBar } from "@/shared/components/organisms/layout/user/top-progress-bar";
 import { StickyContactActions } from "@/shared/components/organisms/sections/sticky-contact-actions";
-import { SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
+import { SEOSchema,toJsonLdHtml } from "@/shared/lib/seo-schema";
 import { ConsentBanner } from "@/shared/components/organisms/layout/user/consent-banner";
-import { DEFAULT_CONSENT, toGtagConsentPayload } from "@/shared/lib/consent";
+import { DEFAULT_CONSENT,toGtagConsentPayload } from "@/shared/lib/consent";
 import { getStoredConsent } from "@/shared/lib/consent-server";
-import { sortByOrderIndex } from "@/shared/lib/helpers";
 import Script from "next/script";
-import { cookies } from "next/headers";
 import { buildNavGroups } from "@/modules/settings/domain/navigation";
-import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
-import { SiteHeader, SkipLink } from "@/shared/components/rex/patterns/site-header";
+import { SiteHeader,SkipLink } from "@/shared/components/rex/patterns/site-header";
 import { SiteFooter } from "@/shared/components/rex/patterns/site-footer";
 
 // No caching anywhere in this tree anymore (see cacheComponents removal in
@@ -33,14 +28,11 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   const {
     contacts,
     branches,
-    pages,
     brands,
     groupCategories,
     categoriesList,
     projectTypes,
-    projectTypesWithProjects,
     services,
-    currentYear,
   } = await getPublicLayoutData();
 
   // Đọc lựa chọn cookie đã lưu (nếu có) để set đúng default ngay từ đầu —
@@ -48,9 +40,6 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   // tới lúc banner client mount xong mới update lại.
   const storedConsent = await getStoredConsent();
   const initialConsentPayload = toGtagConsentPayload(storedConsent ?? DEFAULT_CONSENT);
-
-  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; chỉ cookie public_ui=old mới ra header/footer cũ.
-  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
 
   return (
     <ContactProvider contacts={contacts || []}>
@@ -111,36 +100,16 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
       <TopProgressBar />
       <div className="flex flex-col min-h-screen">
         <ChunkErrorListener />
-        {useRex ? (
-          <div data-ui="rex" data-font="geist" className="contents">
-            <SkipLink />
-            <SiteHeader
-              menu={buildNavGroups({ groupCategories, categoriesList, brands, services, projectTypes })}
-              cta={{ label: "Gửi bản vẽ", href: "/form" }}
-              search
-            />
-            <div id="main" className="flex-1">{children}</div>
-            <SiteFooter />
-          </div>
-        ) : (
-          <>
-            <Header
-              groupCategories={groupCategories}
-              categoriesList={categoriesList}
-              brands={brands}
-              services={services}
-              projectTypes={projectTypes}
-            />
-            <div className="flex-1">{children}</div>
-            <Footer
-              groups={groupCategories}
-              projectTypes={projectTypesWithProjects}
-              pages={sortByOrderIndex(pages || []).map(({ id, title, slug }) => ({ id, title, slug }))}
-              contacts={contacts}
-              currentYear={currentYear}
-            />
-          </>
-        )}
+        <div data-ui="rex" data-font="geist" className="contents">
+          <SkipLink />
+          <SiteHeader
+            menu={buildNavGroups({ groupCategories, categoriesList, brands, services, projectTypes })}
+            cta={{ label: "Gửi bản vẽ", href: "/form" }}
+            search
+          />
+          <div id="main" className="flex-1">{children}</div>
+          <SiteFooter />
+        </div>
         <StickyContactActions contacts={contacts || []} />
       </div>
       <ConsentBanner initialConsent={storedConsent} />

@@ -1,27 +1,26 @@
 "use client";
 
-import { ChevronsUpDown, Eye, LogOut, Monitor, Moon, PanelLeft, Search, Sun, Undo2, UserRound } from "lucide-react";
+import { ChevronsUpDown,LogOut,Monitor,Moon,PanelLeft,Search,Sun,Undo2,UserRound } from "lucide-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 
 import { logoutAction } from "@/modules/auth";
-import { setAdminUiAction, togglePublicUiAction } from "@/modules/dashboard/presentation/ui-actions";
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/components/rex/ui/avatar";
+import { setAdminUiAction } from "@/modules/dashboard/presentation/ui-actions";
+import { Avatar,AvatarFallback,AvatarImage } from "@/shared/components/rex/ui/avatar";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuShortcut,
-  DropdownMenuTrigger,
+DropdownMenu,
+DropdownMenuContent,
+DropdownMenuGroup,
+DropdownMenuItem,
+DropdownMenuLabel,
+DropdownMenuRadioGroup,
+DropdownMenuRadioItem,
+DropdownMenuSeparator,
+DropdownMenuShortcut,
+DropdownMenuTrigger,
 } from "@/shared/components/rex/ui/dropdown-menu";
-import { SidebarMenuButton, useSidebar } from "@/shared/components/rex/ui/sidebar";
-import { ACCOUNT, roleLabel } from "@/shared/lib/admin-nav";
-import { canPreviewPublicUi } from "@/shared/lib/admin-ui";
+import { SidebarMenuButton,useSidebar } from "@/shared/components/rex/ui/sidebar";
+import { ACCOUNT,roleLabel } from "@/shared/lib/admin-nav";
 
 export type AdminShellUser = {
   name: string;
@@ -112,12 +111,6 @@ export function AdminUserMenu({ user, onOpenSearch }: { user: AdminShellUser; on
           </DropdownMenuItem>
         )}
         <DropdownMenuSeparator />
-        {canPreviewPublicUi(user.email) && (
-          <DropdownMenuItem onClick={() => togglePublicUiAction()}>
-            <Eye />
-            Xem trang công khai bản cũ / bản mới
-          </DropdownMenuItem>
-        )}
         <DropdownMenuItem onClick={() => setAdminUiAction(false)}>
           <Undo2 />
           Về giao diện cũ

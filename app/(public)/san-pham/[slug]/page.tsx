@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { resolveProductPathFromDb, ResolvedEntity } from "@/modules/catalog/presentation/resolveProductPath";
-import { PRODUCT_STATUS, ProductWithRelations } from "@/modules/catalog/domain";
-import { ProductDetailModule } from "@/modules/catalog/presentation/components/public/ProductDetailModule";
+import { resolveProductPathFromDb,ResolvedEntity } from "@/modules/catalog/presentation/resolveProductPath";
+import { PRODUCT_STATUS,ProductWithRelations } from "@/modules/catalog/domain";
 import { ProductListModule } from "@/modules/catalog/presentation/components/public/ProductListModule";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { isNoindex } from "@/shared/lib/indexability";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
-import { PUBLIC_UI_COOKIE, PUBLIC_UI_NEW, isPublicUiNew } from "@/shared/lib/admin-ui";
 import { ProductDetailRex } from "@/modules/catalog/presentation/components/public/rex/product-detail-rex";
 
 type Props = {
@@ -152,14 +149,8 @@ export default async function FlatSlugPage({ params, searchParams }: Props) {
     if (product.status === PRODUCT_STATUS.ARCHIVED) {
       notFound();
     }
-    // Giao diện mới sau công tắc public_ui (elc-temp#115); URL, metadata và 404 giữ nguyên.
-    if ((await cookies()).get(PUBLIC_UI_COOKIE)?.value === PUBLIC_UI_NEW) {
-      return <ProductDetailRex product={product} />;
-    }
-    return <ProductDetailModule product={product} />;
+    return <ProductDetailRex product={product} />;
   }
 
-  // Nhóm, danh mục, thương hiệu: giao diện mới mặc định, cookie public_ui=old ra bản cũ (elc-temp#115). Dữ liệu, JSON-LD, URL như nhau.
-  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
-  return <ProductListModule entity={resolved} searchParams={sp} variant={useRex ? "rex" : "old"} />;
+  return <ProductListModule entity={resolved} searchParams={sp} />;
 }

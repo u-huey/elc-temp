@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-// elc-temp#115: nhánh danh sách (nhóm, danh mục, thương hiệu, tìm kiếm) của /san-pham/[slug] theo giao diện mới.
 const getProducts = vi.fn();
 const getFaqs = vi.fn();
 vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: (a: unknown) => getProducts(a) }));
@@ -37,7 +36,7 @@ const product = (slug: string, name: string, over: Record<string, unknown> = {})
 const facets = { brands: [{ id: "b1", slug: "daikin", name: "Daikin", count: 2 }], price: { min: 0, max: 0 }, attributes: [] };
 const category = { type: "category", data: { id: "c1", name: "Máy lạnh treo tường", slug: "may-lanh-treo-tuong", imageUrl: "/cat.png", content: { type: "doc" }, group: { id: "g1", name: "Máy lạnh", slug: "may-lanh" } } } as never;
 const brand = { type: "brand", data: { id: "b1", name: "Daikin", slug: "daikin", logoUrl: "/logo.png", content: null, warrantyPolicy: "Bảo hành 24 tháng" } } as never;
-const render = async (entity: unknown, sp = {}) => renderToStaticMarkup(await ProductListModule({ entity: entity as never, searchParams: sp, variant: "rex" }));
+const render = async (entity: unknown, sp = {}) => renderToStaticMarkup(await ProductListModule({ entity: entity as never, searchParams: sp }));
 
 beforeEach(() => {
   getProducts.mockReset();
@@ -46,7 +45,7 @@ beforeEach(() => {
   getProducts.mockResolvedValue({ data: [product("a-1", "Daikin A"), product("b-2", "Daikin B", { displayPrice: 0 })], totalCount: 2, facets, error: null });
 });
 
-describe("ProductListModule variant rex (elc-temp#115)", () => {
+describe("ProductListModule", () => {
   it("một h1, một main, đường dẫn có tên, không lộ lớp của giao diện cũ", async () => {
     const html = await render(category);
     expect(html.match(/<h1[ >]/g)).toHaveLength(1);
@@ -117,10 +116,5 @@ describe("ProductListModule variant rex (elc-temp#115)", () => {
     expect(html).not.toContain('"@type":"CollectionPage"');
     expect(html).toContain("Không có sản phẩm khớp");
     expect(html).toContain("zzzz");
-  });
-
-  it("bản cũ (variant mặc định) vẫn ra phần thân cũ", async () => {
-    const html = renderToStaticMarkup(await ProductListModule({ entity: category, searchParams: {} }));
-    expect(html).toContain("public-catalog-page");
   });
 });

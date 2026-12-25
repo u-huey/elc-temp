@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => (n === "public_ui" && cookie.value ? { value: cookie.value } : undefined) }) }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/" }));
 
@@ -25,9 +23,8 @@ vi.mock("../ScrollToActiveBranch", () => ({ ScrollToActiveBranch: () => null }))
 import InformationHub from "../page";
 import BranchDetail from "../[slug]/page";
 
-beforeEach(() => { cookie.value = undefined; });
 
-describe("/thong-tin (giao diện mới mặc định)", () => {
+describe("/thong-tin", () => {
   it("hub: một h1, một main, chính sách và cơ sở có liên kết, không còn lớp kiểu cũ", async () => {
     const html = renderToStaticMarkup(await InformationHub({}));
     expect(html.match(/<h1/g)).toHaveLength(1);
@@ -35,11 +32,6 @@ describe("/thong-tin (giao diện mới mặc định)", () => {
     expect(html).toContain('href="/chinh-sach-bao-hanh"');
     expect(html).toContain('href="/thong-tin/ho-chi-minh"');
     expect(html).not.toMatch(/type-(headline|title|heading)|animate-fade-in-up/);
-  });
-
-  it("hub cookie old: giao diện cũ", async () => {
-    cookie.value = "old";
-    expect(renderToStaticMarkup(await InformationHub({}))).toContain("type-");
   });
 
   it("chi tiết cơ sở: h1 là tên, địa chỉ, bản đồ có tiêu đề, giữ JSON-LD LocalBusiness", async () => {

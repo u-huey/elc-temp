@@ -15,12 +15,12 @@ const table = ({ redirects = [], live = [], gone = [] }: Rows) => {
   return result.table;
 };
 
-const on = (rows: Rows, url: string, accept: string | null = null) => {
+const on = (rows: Rows, url: string) => {
   const [pathname, query] = url.split("?");
-  return decide(table(rows), statics, pathname, query === undefined ? "" : `?${query}`, accept);
+  return decide(table(rows), statics, pathname, query === undefined ? "" : `?${query}`);
 };
 const to = (target: string) => ({ decision: 308, target });
-const gone = (markdown = false) => ({ decision: 410, markdown });
+const gone = () => ({ decision: 410 });
 const pass = (reason: string) => ({ decision: "pass", reason });
 const lost = (wanted: string) => ({ decision: "pass", reason: "target-not-found", wanted });
 
@@ -30,13 +30,6 @@ describe("decide: static routes", () => {
     for (const url of ["/gioi-thieu", "/logo/a.svg", "/robots.txt", "/key.txt"]) {
       expect(on(rows, url), url).toEqual(pass("static"));
     }
-  });
-
-  it("does not let a row on a static page take its Markdown twin", () => {
-    const rows: Rows = { redirects: [["/san-pham", "/gioi-thieu"]], gone: ["/gioi-thieu"] };
-    expect(on(rows, "/san-pham.md")).toEqual(pass("static"));
-    expect(on(rows, "/gioi-thieu.md")).toEqual(pass("static"));
-    expect(on(rows, "/index.md")).toEqual(pass("static"));
   });
 
   it("reports the rows a static route hides", () => {
@@ -71,30 +64,20 @@ describe("decide: redirects", () => {
     expect(on({ redirects: [["/á", "/%C3%A1"]] }, "/á")).toEqual(lost("/%C3%A1"));
   });
 
-  it("sends a Markdown twin to the target's twin", () => {
-    const rows: Rows = { redirects: [["/cu", "/moi"], ["/nha", "/"], ["/ngoai", "https://x.vn/p"], ["/q", "/moi?k=1"]], live };
-    expect(on(rows, "/cu.md")).toEqual(to("/moi.md"));
-    expect(on(rows, "/nha.md")).toEqual(to("/index.md"));
-    expect(on(rows, "/ngoai.md")).toEqual(to("https://x.vn/p"));
-    expect(on(rows, "/q.md")).toEqual(to("/moi?k=1"));
-  });
-
-  it("prefers the twin's own row, and accepts a Markdown target of a live page", () => {
-    expect(on({ redirects: [["/cu", "/moi"], ["/cu.md", "/má.md"]], live }, "/cu.md")).toEqual(to("/má.md"));
-  });
 });
 
 describe("decide: gone, live and unknown", () => {
-  it("answers 410, in Markdown for a twin or a client that asks", () => {
+  it("answers 410 to a gone row", () => {
     expect(on({ gone: ["/mat"] }, "/mat")).toEqual(gone());
-    expect(on({ gone: ["/mat"] }, "/mat.md")).toEqual(gone(true));
-    expect(on({ gone: ["/mat"] }, "/mat", "text/markdown")).toEqual(gone(true));
-    expect(on({ gone: ["/mat"] }, "/mat", "text/html,*/*")).toEqual(gone());
   });
 
-  it("passes a live page and its twin", () => {
+  it("passes a live page", () => {
     expect(on({ live: ["/song"] }, "/song")).toEqual(pass("live"));
-    expect(on({ live: ["/song"] }, "/song.md")).toEqual(pass("live"));
+  });
+
+  it("knows nothing of a .md address: it is a path like any other", () => {
+    const rows: Rows = { redirects: [["/cu", "/gioi-thieu"]], live: ["/song"], gone: ["/mat"] };
+    for (const url of ["/cu.md", "/song.md", "/mat.md", "/index.md"]) expect(on(rows, url), url).toEqual(pass("unknown"));
   });
 
   it("passes a path that is not in the table, uppercase included, even with no live row", () => {

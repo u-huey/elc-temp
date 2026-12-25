@@ -1,5 +1,4 @@
 // Applies the router's decision to one request. Log only unless ROUTING=enforce (step 1.5).
-import { MARKDOWN_HEADERS, buildGoneMarkdown } from "@/shared/lib/agent-markdown/render";
 import { NextResponse, type NextRequest } from "next/server";
 import { decide, type Verdict } from "./decide";
 import { routeKey, type RoutingTable } from "./table";
@@ -11,9 +10,6 @@ export const ROUTE_HEADER = "x-elc-route";
 const NO_STORE = { "Cache-Control": "no-store" };
 const GONE_HTML =
   '<!doctype html><html lang="vi"><meta charset="utf-8"><title>410 Gone</title><h1>410 Gone</h1><p>Trang này không còn nữa. <a href="/">Về trang chủ</a></p></html>';
-
-// Next reaches itself under the name it listens on; nginx always sends the site's own Host.
-const isOwnCall = (host: string | null) => /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host ?? "");
 
 // Which rule of 03-thiet-ke.md "Quyết định cho một request" made the decision.
 const ruleOf = (verdict: Verdict): string =>
@@ -59,12 +55,10 @@ function respond(request: NextRequest, verdict: Verdict, note: string): NextResp
     });
   }
   if (verdict.decision === 410) {
-    return verdict.markdown
-      ? new NextResponse(buildGoneMarkdown(), { status: 410, headers: { ...MARKDOWN_HEADERS, ...explained } })
-      : new NextResponse(GONE_HTML, {
-          status: 410,
-          headers: { ...explained, ...NO_STORE, "Content-Type": "text/html; charset=utf-8", Vary: "Accept" },
-        });
+    return new NextResponse(GONE_HTML, {
+      status: 410,
+      headers: { ...explained, ...NO_STORE, "Content-Type": "text/html; charset=utf-8" },
+    });
   }
   if (verdict.decision === 404) {
     return new NextResponse("404 Not Found", {
@@ -108,21 +102,13 @@ export function routeWithNote(request: NextRequest): Routed {
     if (mode === "off") return NOTHING;
     const enforce = mode === "enforce";
     const { pathname, search } = request.nextUrl;
-    if (pathname.startsWith("/agent-md/")) {
-      if (!enforce || isOwnCall(request.headers.get("host"))) return NOTHING;
-      return {
-        response: new NextResponse("404 Not Found", { status: 404, headers: { ...NO_STORE, [ROUTE_HEADER]: "404;hidden;v=-" } }),
-        note: null,
-      };
-    }
     const api = process.env.GO_API_URL;
-    // The Markdown handlers fetch the app's own HTML: not a visitor, would count twice.
-    if (!api || request.headers.has("x-elc-internal-md")) return NOTHING;
+    if (!api) return NOTHING;
     const build = statics();
     if (!build) return NOTHING;
     const table = ensureRoutingClient()?.table();
     if (!table) return NOTHING;
-    const verdict = decide(table, build, pathname, search, request.headers.get("accept"));
+    const verdict = decide(table, build, pathname, search);
     log(pathname, verdict, table.version, !enforce);
     count(pathname, verdict, table);
     if (!enforce) return NOTHING;

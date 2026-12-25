@@ -110,24 +110,15 @@ describe("routing, log only, on the standalone build", () => {
     expect((await app.get("/san-pham/m%C3%A1y")).status).not.toBe(400);
   });
 
-  it("writes one line for a Markdown request, although Proxy runs again after the rewrite", async () => {
-    const lines = await app.logged("/cu.md");
-    expect(lines.map((line) => line.target)).toEqual(["/moi.md"]);
-  });
-
   it("answers exactly as it does with the router off", async () => {
     const requests: [string, Record<string, string>?][] = [
       ["/cu?gclid=1"],
       ["/cu/"],
-      ["/cu.md"],
-      ["/cu", { accept: "text/markdown" }],
       ["/khong-co-trang-nay"],
       ["/robots.txt"],
       ["/admin"],
       ["/mat"],
-      ["/mat.md"],
       ["/x.php"],
-      ["/agent-md/gone", { accept: "text/markdown" }],
       ["/file.svg?gclid=1"],
     ];
     for (const [url, headers] of requests) {
@@ -141,11 +132,10 @@ describe("routing, log only, on the standalone build", () => {
   it("logs a gone row and still answers as before", async () => {
     expect((await app.logged("/mat"))[0]).toMatchObject({ path: "/mat", decision: 410, dryRun: true });
     expect((await app.get("/mat")).status).not.toBe(410);
-    expect((await app.get("/agent-md/gone")).status).toBe(410);
   });
 
   it("adds no x-elc-route header while it only logs", async () => {
-    for (const url of ["/cu", "/mat", "/x.php", "/robots.txt", "/khong-co/trang", "/form.md"]) {
+    for (const url of ["/cu", "/mat", "/x.php", "/robots.txt", "/khong-co/trang"]) {
       expect((await app.get(url)).headers.get("x-elc-route"), url).toBeNull();
     }
   });
@@ -166,16 +156,6 @@ describe("routing, log only, on the standalone build", () => {
   it("sends a visitor without a session to /login as before", async () => {
     const response = await app.get("/admin");
     expect([response.status, response.headers.get("location")]).toEqual([307, "/login"]);
-  });
-
-  it("serves Markdown behind https and behind http", async () => {
-    for (const headers of [{ "x-forwarded-proto": "https" }, { "x-forwarded-proto": "http" }] as Record<string, string>[]) {
-      const response = await app.raw("/form.md", { host: "dienmayelc.com.vn", ...headers });
-      expect([response.status, response.headers["content-type"]], JSON.stringify(headers)).toEqual([
-        200,
-        "text/markdown; charset=utf-8",
-      ]);
-    }
   });
 
   it("uses a new table without a restart", async () => {
@@ -325,12 +305,9 @@ describe("routing, ROUTING=enforce", () => {
     const wanted: [string, Record<string, string>, number, string][] = [
       ["/cu?gclid=1&email=a@b.vn", {}, 308, "308;redirect;v=v1"],
       ["/mat", {}, 410, "410;gone;v=v1"],
-      ["/mat.md", {}, 410, "410;gone;v=v1"],
-      ["/mat", { accept: "text/markdown" }, 410, "410;gone;v=v1"],
       ["/x.php?token=abc", {}, 404, "404;probe;v=v1"],
       // Let through: the page, or Next's own 404, carries the note.
       ["/robots.txt", {}, 200, "pass;static;v=v1"],
-      ["/form.md", {}, 200, "pass;static;v=v1"],
       ["/khong-co/trang", {}, 404, "pass;unknown;v=v1"],
       ["/moi", {}, 404, "pass;live;v=v1"],
     ];
@@ -339,8 +316,6 @@ describe("routing, ROUTING=enforce", () => {
       await response.arrayBuffer();
       expect([response.status, response.headers.get("x-elc-route")], url).toEqual([status, note]);
     }
-    const external = await app.raw("/agent-md/gone", { host: "dienmayelc.com.vn" });
-    expect([external.status, external.headers["x-elc-route"]]).toEqual([404, "404;hidden;v=-"]);
     // The header is the whole of what a visitor learns: no path, no query.
     const moved = await app.get("/cu?gclid=1&email=a@b.vn");
     expect(moved.headers.get("x-elc-route")).not.toMatch(/gclid|email|cu/);
@@ -355,9 +330,6 @@ describe("routing, ROUTING=enforce", () => {
     const requests: [string, Record<string, string>?][] = [
       ["/robots.txt"],
       ["/robots.txt?gclid=1"],
-      ["/form.md"],
-      ["/form.md?gclid=1"],
-      ["/form", { accept: "text/markdown" }],
       ["/admin"],
       ["/khong-co/trang"],
       ["/khong-co/trang?gclid=1"],
@@ -371,11 +343,8 @@ describe("routing, ROUTING=enforce", () => {
       const enforced = await snapshot(app, url, headers, ["x-elc-route"]);
       expect(enforced, url).toEqual(await snapshot(off, url, headers));
     }
-    // The snapshot is not empty: a tracked click still sets its cookie, and the markdown twin still varies on Accept.
     const tracked = await snapshot(app, "/robots.txt?gclid=1", undefined, ["x-elc-route"]);
     expect(tracked.headers.map(([name]) => name)).toContain("set-cookie");
-    const twin = await snapshot(app, "/form.md", undefined, ["x-elc-route"]);
-    expect(twin.headers.find(([name]) => name === "vary")?.[1]).toContain("Accept");
   });
 
   it("writes the same decision to the log, with dryRun false and the rule", async () => {
@@ -388,19 +357,16 @@ describe("routing, ROUTING=enforce", () => {
     expect(await app.logged("/khong-co/trang")).toEqual([]);
   });
 
-  it("answers 410 in HTML, and in Markdown to the twin or a client that asks", async () => {
-    const wanted: [string, Record<string, string>, string][] = [
-      ["/mat", {}, "text/html"],
-      ["/mat.md", {}, "text/markdown"],
-      ["/mat", { accept: "text/markdown" }, "text/markdown"],
-    ];
-    for (const [url, headers, type] of wanted) {
-      const response = await app.get(url, headers);
-      expect([response.status, response.headers.get("cache-control")], url).toEqual([410, "no-store"]);
-      // Next adds Accept-Encoding when it compresses.
-      expect(response.headers.get("vary")?.split(", "), url).toContain("Accept");
-      expect(response.headers.get("content-type"), url).toContain(type);
+  it("answers 410 in HTML, whatever the client asks for", async () => {
+    for (const headers of [{}, { accept: "text/markdown" }] as Record<string, string>[]) {
+      const response = await app.get("/mat", headers);
+      expect([response.status, response.headers.get("cache-control")]).toEqual([410, "no-store"]);
+      expect(response.headers.get("content-type")).toContain("text/html");
     }
+  });
+
+  it("knows no Markdown address: .md and /agent-md are Next's own 404", async () => {
+    for (const url of ["/cu.md", "/mat.md", "/form.md", "/agent-md/gone"]) expect((await app.get(url)).status, url).toBe(404);
   });
 
   it("answers a probe with a short 404, and leaves unknown paths to Next", async () => {
@@ -412,14 +378,6 @@ describe("routing, ROUTING=enforce", () => {
       expect(await response.text(), url).not.toBe("404 Not Found");
     }
     expect((await app.get("/khong-co/trang")).status).toBe(404);
-  });
-
-  it("hides /agent-md from outside and still serves Markdown", async () => {
-    expect((await app.raw("/agent-md/gone", { host: "dienmayelc.com.vn" })).status).toBe(404);
-    for (const proto of ["https", "http"]) {
-      const response = await app.raw("/form.md", { host: "dienmayelc.com.vn", "x-forwarded-proto": proto });
-      expect(response.status, proto).toBe(200);
-    }
   });
 
   it("never gives 410 to a static page of app/ or a file of public/", async () => {
@@ -434,7 +392,7 @@ describe("routing, ROUTING=enforce", () => {
   }, 120_000);
 
   it("passes everything with ROUTING=off", async () => {
-    for (const url of ["/cu", "/mat", "/mat.md", "/x.php"]) {
+    for (const url of ["/cu", "/mat", "/x.php"]) {
       expect([308, 410], url).not.toContain((await off.get(url)).status);
     }
     expect(off.decisions()).toEqual([]);

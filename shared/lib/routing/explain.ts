@@ -1,6 +1,6 @@
 // The URL check of /admin/routing: what the Proxy decides for one path, and why (elc-temp#67).
 // It calls the Proxy's own decide() on the table the Proxy holds: never a second copy of the rules.
-import { basePage, decide, inTable, rowOf, type Verdict } from "./decide";
+import { decide, inTable, type Verdict } from "./decide";
 import type { StaticRoutes } from "./static-routes";
 import { routeKey, type RoutingTable } from "./table";
 
@@ -46,7 +46,7 @@ function reasonOf(verdict: Verdict, row: Row | null): string {
     case 308:
       return `Dòng redirect ${row?.key} trỏ tới ${row?.target}: trả 308 tới ${verdict.target}.`;
     case 410:
-      return `Dòng gone ${row?.key}: trả 410${verdict.markdown ? " bằng Markdown" : ""}.`;
+      return `Dòng gone ${row?.key}: trả 410.`;
     case 404:
       return "Không có dòng, đường giống dò quét: trả 404 ngay, không dựng trang (ADR 0003).";
   }
@@ -68,22 +68,19 @@ export function explain(
   table: RoutingTable,
   statics: StaticRoutes,
   input: string,
-  accept: string | null = null,
 ): Explanation {
   const url = parse(input);
-  const verdict = decide(table, statics, url.pathname, url.search, accept);
-  const row = rowFor(table, rowOf(table, routeKey(url.pathname)));
+  const verdict = decide(table, statics, url.pathname, url.search);
+  const row = rowFor(table, routeKey(url.pathname));
   const skipped = skippedByMatcher(url.pathname);
   const reason = skipped
     ? "Proxy không chạy cho đường này (matcher của proxy.ts bỏ qua): bảng không được xét, Next hay tệp tĩnh trả lời thẳng."
-    : url.pathname.startsWith("/agent-md/")
-      ? "/agent-md/ là đường nội bộ của bản Markdown: bảng không xét, khách gõ thẳng thì Proxy trả 404 (enforce)."
-      : reasonOf(verdict, row);
+    : reasonOf(verdict, row);
   return { path: url.pathname, version: table.version, verdict, row, skipped, reason };
 }
 
 /** True when a request for `pathname` would find a row: a static route that answers it hides that row. */
-export const hasRow = (table: RoutingTable, pathname: string) => inTable(table, rowOf(table, routeKey(pathname)));
+export const hasRow = (table: RoutingTable, pathname: string) => inTable(table, routeKey(pathname));
 
 function rows(table: RoutingTable): Row[] {
   return [
@@ -98,10 +95,7 @@ const bare = ({ key, list }: Row): Row => ({ key, list });
 /** Rows a static route hides, live rows (pages, products...) included. */
 export const hiddenRows = (table: RoutingTable, statics: StaticRoutes): Row[] =>
   rows(table)
-    .filter((row) => {
-      const base = basePage(row.key);
-      return statics.has(row.key) || (base !== null && statics.has(base));
-    })
+    .filter((row) => statics.has(row.key))
     .map(bare);
 
 /** Rows the Proxy never sees because its matcher skips them. */

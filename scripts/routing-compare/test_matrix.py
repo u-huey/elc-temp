@@ -15,8 +15,8 @@ TABLE = m.Table(
 STATIC = ["/dich-vu", "/san-pham/[slug]", "/logo.png", "/robots.txt"]
 
 
-def cases(stage="after", table=TABLE, static=STATIC, markdown=True):
-    return m.build_cases(table, static, stage, markdown=markdown, special=m.DEFAULT_SPECIAL)
+def cases(stage="after", table=TABLE, static=STATIC):
+    return m.build_cases(table, static, stage, special=m.DEFAULT_SPECIAL)
 
 
 def find(cs, group, path=None):
@@ -47,17 +47,6 @@ class Expect(unittest.TestCase):
     def test_uppercase_follows_the_same_stages(self):
         self.assertEqual(find(cases("nginx"), "uppercase")[0].expect["nginx"].status, 410)
         self.assertEqual(find(cases("after"), "uppercase")[0].expect["nginx"].status, 404)
-
-    def test_markdown_on_a_dead_url_is_404_through_nginx_at_enforce_only(self):
-        self.assertEqual(find(cases("nginx"), "md_gone")[0].expect["nginx"].status, 410)
-        enforce = find(cases("enforce"), "md_gone")[0]
-        self.assertEqual((enforce.expect["nginx"].status, enforce.expect["next"].status), (404, 410))
-        self.assertEqual(find(cases("after"), "md_gone")[0].expect["nginx"].status, 410)
-
-    def test_markdown_group_can_be_switched_off(self):
-        groups = {c.group for c in cases(markdown=False)}
-        self.assertNotIn("md_gone", groups)
-        self.assertNotIn("md_live", groups)
 
     def test_gone_is_410_no_store(self):
         c = find(cases("enforce"), "gone", "/san-pham/het")[0]
@@ -114,15 +103,14 @@ class Sources(unittest.TestCase):
 
 
 class Masked(unittest.TestCase):
-    def test_root_in_live_does_not_make_slash_or_md_rows_for_root(self):
+    def test_root_in_live_does_not_make_slash_rows_for_root(self):
         cs = cases(table=m.Table({}, {"/", "/trang"}, set()), static=[])
         self.assertEqual(find(cs, "slash")[0].path, "/trang/")
-        self.assertEqual(find(cs, "md_live")[0].path, "/trang.md")
-        self.assertFalse([c for c in cs if c.path in ("//", "/.md")])
+        self.assertFalse([c for c in cs if c.path == "//"])
 
     def test_only_root_in_live_makes_no_slash_row(self):
         cs = cases(table=m.Table({}, {"/"}, set()), static=[])
-        self.assertFalse(find(cs, "slash") or find(cs, "md_live"))
+        self.assertFalse(find(cs, "slash"))
 
     def test_a_key_hidden_by_a_static_route_is_left_out_and_named(self):
         t = m.Table({"/dich-vu": "/moi", "/x": "/moi"}, {"/moi"}, {"/kt/1/ct"})
@@ -383,10 +371,6 @@ class Run(unittest.TestCase):
             h.end_headers()
         code, _ = self.run_main("after", stream=broken)
         self.assertEqual(code, 2)
-
-    def test_markdown_can_be_switched_off(self):
-        _, out = self.run_main("after", extra=["--no-markdown"])
-        self.assertNotIn("md_", out)
 
     def test_help_names_the_stage_differences(self):
         out = io.StringIO()

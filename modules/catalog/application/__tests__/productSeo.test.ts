@@ -49,7 +49,7 @@ describe("suggestDescription", () => {
     expect(suggestDescription(null)).toBeUndefined();
   });
   it("hằng số giữ luật đã chốt", () => {
-    expect(SEO_TITLE_MAX).toBe(70);
+    expect(SEO_TITLE_MAX).toBe(60);
     expect(SEO_DESC_MAX).toBe(160);
   });
 });

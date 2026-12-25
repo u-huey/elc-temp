@@ -283,7 +283,7 @@ export function ProjectEditor({
             <FieldGroup className="gap-5">
               {(
                 [
-                  { name: "metaTitle", id: "seo-tieu-de", label: "Tiêu đề SEO", max: 70, As: Input },
+                  { name: "metaTitle", id: "seo-tieu-de", label: "Tiêu đề SEO", max: 60, As: Input },
                   { name: "metaDescription", id: "seo-mo-ta", label: "Mô tả SEO", max: 160, As: Textarea },
                 ] as const
               ).map(({ name, id, label, max, As }) => (

@@ -19,7 +19,7 @@ const hpPageObjectSchema = z.object({
     .optional(),
   orderIndex: z.number().int().min(0, { message: "Thứ tự phải là số nguyên không âm" }).optional(),
   metaTitle: z.string().nullable().optional(),
-  metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
+  metaDescription: z.string().nullable().optional(),
   content: z.unknown().nullable().optional(),
   // Three independent, combinable (AND) filters — "at least one filter"
   // is enforced by createHpPageSchema's .refine() below, not here (the

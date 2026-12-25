@@ -27,7 +27,7 @@ export const newsSchema = z.object({
     categoryId: z.string().nullable().optional().or(z.literal("")),
     isPublished: z.boolean().default(false),
     metaTitle: z.string().nullable().optional(),
-    metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
+    metaDescription: z.string().nullable().optional(),
     orderIndex: z.number().int().default(0),
     createdAt: z.iso.datetime({
         message: "Thời gian tạo không đúng định dạng ISO",

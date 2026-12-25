@@ -19,7 +19,7 @@ const pageSchema = z.object({
   isPublished: z.boolean().default(false),
   orderIndex: z.number().int().default(0),
   metaTitle: z.string().nullable().optional(),
-  metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
+  metaDescription: z.string().nullable().optional(),
   createdAt: z.iso.datetime({
     message: "Thời gian tạo không đúng định dạng ISO",
   }),

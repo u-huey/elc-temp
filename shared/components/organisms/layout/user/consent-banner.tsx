@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { CookieIcon } from "@phosphor-icons/react";
 import { Button } from "@/shared/components/ui/button";
 import { Switch } from "@/shared/components/ui/switch";
 import {
   Card,
-  CardHeader,
   CardDescription,
   CardContent,
   CardFooter,
@@ -21,6 +19,7 @@ import {
   serializeConsentCookie,
   toGtagConsentPayload,
 } from "@/shared/lib/consent";
+import { useProductFloating } from "@/shared/providers/product-floating-provider";
 
 // Sự kiện footer dùng để mở lại banner (mục "Cài đặt cookie") kể cả khi
 // khách đã chọn từ trước — không cần Context/Provider riêng cho 1 tín hiệu
@@ -62,6 +61,8 @@ export function ConsentBanner({ initialConsent }: ConsentBannerProps) {
   const [entered, setEntered] = useState(false);
   const [draft, setDraft] = useState<ConsentState>(initialConsent ?? DEFAULT_CONSENT);
   const rootRef = useRef<HTMLDivElement>(null);
+  const [expanded, setExpanded] = useState(false);
+  const { active: aboveDock } = useProductFloating();
   // Only a deliberate re-open (footer "Cài đặt cookie") moves focus into the
   // banner; on first visit it must not steal focus from the page.
   const focusOnOpen = useRef(false);
@@ -83,6 +84,7 @@ export function ConsentBanner({ initialConsent }: ConsentBannerProps) {
       focusOnOpen.current = true;
       setDraft(readConsentCookie() ?? DEFAULT_CONSENT);
       setEntered(false);
+      setExpanded(true);
       setVisible(true);
     };
     window.addEventListener(REOPEN_EVENT, reopen);
@@ -106,50 +108,52 @@ export function ConsentBanner({ initialConsent }: ConsentBannerProps) {
       aria-labelledby="consent-title"
       aria-describedby="consent-description"
       tabIndex={-1}
-      className={`outline-none fixed inset-x-0 bottom-0 z-50 w-full transition-all duration-300 ease-out sm:inset-x-auto sm:bottom-4 sm:left-4 sm:max-w-sm ${
-        entered ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 sm:translate-y-4"
-      }`}
+      className={`outline-none fixed inset-x-0 z-50 w-full transition-all duration-300 ease-out sm:inset-x-auto sm:left-4 sm:max-w-sm ${
+        aboveDock ? "bottom-16 sm:bottom-20 lg:bottom-2" : "bottom-0 sm:bottom-4 lg:bottom-2"
+      } ${entered ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 sm:translate-y-4"}`}
     >
-      <Card className="rounded-b-none border-b-0 shadow-xl sm:rounded-b-xl sm:border-b">
-        <CardHeader className="flex-row items-center gap-2.5 space-y-0">
-          <CookieIcon aria-hidden="true" size={22} weight="duotone" className="shrink-0 text-primary" />
-          <h2 id="consent-title" className="type-body-strong">Website dùng cookie</h2>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
+      <Card className="gap-2 rounded-b-none border-b-0 py-3 shadow-xl sm:rounded-b-xl sm:border-b">
+        <CardContent className="flex flex-col gap-2 px-3">
+          <h2 id="consent-title" className="sr-only">Website dùng cookie</h2>
           <CardDescription id="consent-description" className="type-body-sm">
-            Cookie được sử dụng để website hoạt động ổn định và ghi nhận sản phẩm/dịch vụ bạn
-            đang quan tâm, hỗ trợ tư vấn phù hợp hơn. Xem chi tiết tại{" "}
+            Cookie giúp đo lượt truy cập và hiện quảng cáo phù hợp.{" "}
             <Link
               href="/chinh-sach-thu-thap-va-xu-ly-du-lieu-ca-nhan"
               className="underline underline-offset-2 hover:text-foreground"
             >
-              Chính sách thu thập và xử lý dữ liệu cá nhân
+              Chính sách dữ liệu
             </Link>
-            .
           </CardDescription>
 
-          <div className="flex flex-col gap-3 rounded-md border bg-muted/40 p-3">
-            <label className="flex items-center justify-between gap-3">
-              <span className="type-body-sm">Phân tích &amp; đo lường lượt truy cập</span>
-              <Switch
-                checked={draft.analytics === "granted"}
-                onCheckedChange={(checked) =>
-                  setDraft((d) => ({ ...d, analytics: checked ? "granted" : "denied" }))
-                }
-              />
-            </label>
-            <label className="flex items-center justify-between gap-3">
-              <span className="type-body-sm">Quảng cáo phù hợp với bạn</span>
-              <Switch
-                checked={draft.ads === "granted"}
-                onCheckedChange={(checked) =>
-                  setDraft((d) => ({ ...d, ads: checked ? "granted" : "denied" }))
-                }
-              />
-            </label>
-          </div>
+          {expanded && (
+            <div className="flex flex-col gap-3 rounded-md border bg-muted/40 p-3">
+              <label className="flex items-center justify-between gap-3">
+                <span className="type-body-sm">Phân tích &amp; đo lường lượt truy cập</span>
+                <Switch
+                  checked={draft.analytics === "granted"}
+                  onCheckedChange={(checked) =>
+                    setDraft((d) => ({ ...d, analytics: checked ? "granted" : "denied" }))
+                  }
+                />
+              </label>
+              <label className="flex items-center justify-between gap-3">
+                <span className="type-body-sm">Quảng cáo phù hợp với bạn</span>
+                <Switch
+                  checked={draft.ads === "granted"}
+                  onCheckedChange={(checked) =>
+                    setDraft((d) => ({ ...d, ads: checked ? "granted" : "denied" }))
+                  }
+                />
+              </label>
+            </div>
+          )}
         </CardContent>
-        <CardFooter className="flex gap-2">
+        <CardFooter className="flex gap-2 px-3">
+          {!expanded && (
+            <Button variant="ghost" onClick={() => setExpanded(true)}>
+              Tùy chọn
+            </Button>
+          )}
           <Button
             variant="outline"
             className="flex-1"
@@ -158,7 +162,7 @@ export function ConsentBanner({ initialConsent }: ConsentBannerProps) {
             Từ chối
           </Button>
           <Button className="flex-1" onClick={() => commit(draft)}>
-            Lưu lựa chọn
+            {expanded ? "Lưu lựa chọn" : "Đồng ý"}
           </Button>
         </CardFooter>
       </Card>

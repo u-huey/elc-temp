@@ -26,7 +26,7 @@ Từ 1.6 (elc-temp#69): `live.py`, timer và map nginx đã xoá; nginx chỉ ch
 
 ## Giao diện: nguồn sự thật là `design-system/`
 
-Mọi việc giao diện bắt đầu bằng đọc `design-system/README.md`, rồi `PRINCIPLES.md`, `DESIGN.md`, `rules/`. Token: `shared/styles/rex.css`. Component: `shared/components/rex/`. Giao diện cũ đang được xoá (#278, #279), không phát triển thêm. `v2/` đã xoá (ADR-0020).
+Mọi việc giao diện bắt đầu bằng đọc `design-system/README.md`, rồi `PRINCIPLES.md`, `DESIGN.md`, `rules/`. Token: `shared/styles/rex.css`. Component: `shared/components/rex/`. Giao diện cũ (#278, #279) và `v2/` (ADR-0020) đã xoá, chỉ còn giao diện Rex.
 
 1. Học cơ chế của trang tham chiếu, không sao chép bố cục (`PRINCIPLES.md` mục 1, ADR 0006).
 2. Token là luật: không màu viết thẳng, không giá trị Tailwind tùy ý, không icon ngoài Lucide.

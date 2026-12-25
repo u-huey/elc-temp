@@ -32,7 +32,7 @@ const branchSchema = z.object({
     images: z.array(imageAssetSchema).optional(),
     isPublished: z.boolean(),
     orderIndex: z.number().int(),
-    metaTitle: z.string().max(70, { message: "Tiêu đề SEO không nên quá 70 ký tự" }).nullable().optional(),
+    metaTitle: z.string().nullable().optional(),
     metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
     createdAt: z.iso.datetime({
         message: "Thời gian tạo không đúng định dạng ISO",

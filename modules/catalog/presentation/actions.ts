@@ -237,7 +237,7 @@ async function extractErrorMessage(res: Response, fallback: string): Promise<str
     const body = (await res.json()) as GoErrorResponse;
     const fieldMessages = body.fields ? Object.values(body.fields).flat() : [];
     if (fieldMessages.length > 0) {
-      return `${body.message || fallback}: ${fieldMessages.join(", ")}`;
+      return fieldMessages.join(". ");
     }
     return body.message || fallback;
   } catch {

@@ -1,7 +1,7 @@
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 
 /** Luật đã chốt (khớp `createProductSchema` và cách Google cắt đoạn hiển thị). */
-export const SEO_TITLE_MAX = 70;
+export const SEO_TITLE_MAX = 60;
 export const SEO_DESC_MAX = 160;
 
 export type LengthState = "ok" | "near" | "over";

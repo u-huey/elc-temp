@@ -18,7 +18,7 @@ const hpPageObjectSchema = z.object({
     .or(z.literal(""))
     .optional(),
   orderIndex: z.number().int().min(0, { message: "Thứ tự phải là số nguyên không âm" }).optional(),
-  metaTitle: z.string().max(70, { message: "Tiêu đề SEO không nên quá 70 ký tự" }).nullable().optional(),
+  metaTitle: z.string().nullable().optional(),
   metaDescription: z.string().max(160, { message: "Mô tả SEO không nên quá 160 ký tự" }).nullable().optional(),
   content: z.unknown().nullable().optional(),
   // Three independent, combinable (AND) filters — "at least one filter"

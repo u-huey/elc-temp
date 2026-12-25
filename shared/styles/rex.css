@@ -452,7 +452,6 @@ html.dark [data-ui="rex"] .stage-art--port.stage-art--dark { display: block; }
 [data-ui="rex"] .contact-pane__tile svg { width: 1rem; height: 1rem; }
 [data-ui="rex"] .contact-pane__tile--phone { background: var(--contact-call); color: color-mix(in oklab, var(--color-black) 82%, var(--contact-call)); }
 [data-ui="rex"] .contact-pane__tile--phone svg { fill: currentColor; stroke-width: 1.5; }
-[data-ui="rex"] .contact-pane__tile--email { background: var(--muted-foreground); }
 [data-ui="rex"] .contact-pane__link span:not(.contact-pane__tile) { font-weight: 500; }
 [data-ui="rex"] .contact-pane__link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
 

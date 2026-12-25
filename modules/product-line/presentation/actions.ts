@@ -114,10 +114,11 @@ export async function createProductLineAction(input: CreateProductLineInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể tạo dòng sản phẩm") };
     }
+    if (res.status === 202) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoProductLineResponse;
     revalidatePath("/admin/product-lines");
-    return { data: mapGoProductLine(row), error: null };
+    return { data: mapGoProductLine(row), error: null, pending: false };
   } catch (error) {
     console.error("createProductLineAction error:", error);
     return {
@@ -141,10 +142,11 @@ export async function updateProductLineAction(input: UpdateProductLineInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật dòng sản phẩm") };
     }
+    if (res.status === 202) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoProductLineResponse;
     revalidatePath("/admin/product-lines");
-    return { data: mapGoProductLine(row), error: null };
+    return { data: mapGoProductLine(row), error: null, pending: false };
   } catch (error) {
     console.error("updateProductLineAction error:", error);
     return {
@@ -164,8 +166,9 @@ export async function deleteProductLineAction(id: string) {
       return { success: false, error: await extractErrorMessage(res, "Không thể xóa dòng sản phẩm") };
     }
 
-    revalidatePath("/admin/product-lines");
-    return { success: true, error: null };
+    const pending = res.status === 202;
+    if (!pending) revalidatePath("/admin/product-lines");
+    return { success: true, error: null, pending };
   } catch (error) {
     console.error("deleteProductLineAction error:", error);
     return {

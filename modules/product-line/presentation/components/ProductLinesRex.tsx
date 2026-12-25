@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
+import { getOpenChange } from "@/modules/change/presentation/openChange";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import {
@@ -56,6 +57,7 @@ export async function ProductLinesRex({
     params.id && params.id !== NEW_ID ? data.find((l) => l.id === params.id) : undefined;
   const filtered = !!(params.q || params.brandId);
   const closeHref = productLineListHref(params, { id: null });
+  const openChange = active ? await getOpenChange("product_line", active.id) : null;
   const detail = { brands, categories, closeHref };
 
   return (
@@ -130,6 +132,7 @@ export async function ProductLinesRex({
         <ProductLineDetail
           key={active.id}
           line={active}
+          openChange={openChange}
           canDelete={canDeleteContent(user?.role ?? "")}
           {...detail}
         />

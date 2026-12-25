@@ -1,11 +1,13 @@
 "use client";
 
+import { ClockIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { FilterSelect } from "@/shared/components/rex/patterns/filter-select";
 import { RowDetail } from "@/shared/components/rex/patterns/row-detail";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/components/rex/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -28,6 +30,8 @@ import { Textarea } from "@/shared/components/rex/ui/textarea";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { cn } from "@/shared/lib/utils";
 
+import type { OpenChange } from "@/modules/change/domain/types";
+
 import { parsePrefixes } from "../../application/productLineList";
 import type { ProductLine } from "../../domain/types";
 import { createProductLineSchema } from "../../domain/validators";
@@ -41,6 +45,7 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 const LABEL = "font-normal text-muted-foreground";
 const NO_CATEGORY = "none";
+const REQUEST_LABEL = { create: "thêm", update: "sửa", delete: "xoá", restore: "khôi phục" };
 
 /**
  * Xem và sửa một dòng sản phẩm (thêm mới khi `line` rỗng) trong khung `RowDetail`.
@@ -52,12 +57,14 @@ export function ProductLineDetail({
   categories,
   closeHref,
   canDelete,
+  openChange = null,
 }: {
   line: ProductLine | null;
   brands: { id: string; name: string }[];
   categories: { id: string; name: string }[];
   closeHref: string;
   canDelete: boolean;
+  openChange?: OpenChange | null;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -113,8 +120,9 @@ export function ProductLineDetail({
         ? await updateProductLineAction({ id: line.id, ...editable })
         : await createProductLineAction({ brandId, code, ...editable });
       if (res.error) return void toast.error(res.error);
-      toast.success(isNew ? "Đã thêm dòng sản phẩm." : "Đã lưu dòng sản phẩm.");
-      if (isNew) close();
+      if (res.pending) toast.success("Đã gửi, chờ duyệt.");
+      else toast.success(isNew ? "Đã thêm dòng sản phẩm." : "Đã lưu dòng sản phẩm.");
+      if (isNew || res.pending) close();
       else router.refresh();
     });
   }
@@ -125,7 +133,7 @@ export function ProductLineDetail({
       const res = await deleteProductLineAction(line.id);
       if (res.error) return void toast.error(res.error);
       setConfirmDelete(false);
-      toast.success("Đã xoá dòng sản phẩm.");
+      toast.success(res.pending ? "Đã gửi yêu cầu xoá, chờ duyệt." : "Đã xoá dòng sản phẩm.");
       // Danh sách tải lại làm khung này bị gỡ trước khi kịp đóng, nên tự bỏ `?id=`.
       router.replace(closeHref, { scroll: false });
     });
@@ -138,7 +146,7 @@ export function ProductLineDetail({
           <Button
             variant="ghost"
             onClick={() => setConfirmDelete(true)}
-            disabled={saving}
+            disabled={saving || !!openChange}
             className={cn("mr-auto text-destructive hover:text-destructive", FOCUS)}
           >
             Xoá dòng
@@ -170,7 +178,7 @@ export function ProductLineDetail({
       </Button>
       <Button
         onClick={() => save(close)}
-        disabled={!dirty || saving}
+        disabled={!dirty || saving || !!openChange}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
         {saving ? "Đang lưu…" : isNew ? "Thêm dòng" : "Lưu thay đổi"}
@@ -210,6 +218,18 @@ export function ProductLineDetail({
       actions={actions}
       closeHref={closeHref}
     >
+      {openChange && (
+        <Alert className="shrink-0">
+          <ClockIcon aria-hidden />
+          <AlertTitle>
+            {openChange.status === "rejected" ? "Yêu cầu bị trả về" : "Dòng này đang chờ duyệt"}
+          </AlertTitle>
+          <AlertDescription>
+            {openChange.requestedByName} đã gửi yêu cầu {REQUEST_LABEL[openChange.action]}. Yêu cầu còn
+            mở nên chưa sửa hay xoá được dòng này.
+          </AlertDescription>
+        </Alert>
+      )}
       <FieldGroup className="gap-5">
         <Field data-invalid={errors.brandId ? true : undefined}>
           <FieldLabel htmlFor="hang" className={LABEL}>

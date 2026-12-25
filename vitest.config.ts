@@ -11,6 +11,6 @@ export default defineConfig({
       "@": path.resolve(__dirname, "."),
     },
     include: ["**/__tests__/**/*.test.ts", "**/__tests__/**/*.test.tsx"],
-    exclude: [...configDefaults.exclude, "v2/**"],
+    exclude: [...configDefaults.exclude],
   },
 });

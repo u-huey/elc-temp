@@ -88,6 +88,7 @@ describe("check-design", () => {
     'const link = { href: "#bad" };',
     "<p>xem #307, #abc</p>",
     "const shadow = 1;",
+    "<div style={{ lineHeight: 1, strokeWidth: 2, borderWidth: 1 }} />",
     "<div style={{ width: 0, height: \"100%\" }} />",
     "const x = 1; /* shadow-md */",
   ])("không báo nhầm %s", (code) => {

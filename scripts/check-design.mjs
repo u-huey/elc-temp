@@ -13,7 +13,7 @@ const RULES = {
   "z-index": /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm,
   shadow: /(?:^|[\s"'`:!])shadow-(?!(?:float|lift|surface|none)\b)[a-z0-9]+|(?<=["'`](?:[a-z0-9:_/.\[\]()!-]+ )*(?:[a-z0-9-]+:)*)shadow(?=[ "'`])/gm,
   motion: /(?:^|[\s"'`:!])(?:duration-\d+|delay-\d+|ease-(?:linear|in|out|in-out)\b)/gm,
-  "inline-px": /style=\{\{[^}]*?(?:[wW]idth|[hH]eight|margin[A-Za-z]*|padding[A-Za-z]*)\s*:\s*(?:["']\d+(?:\.\d+)?px|[1-9]\d*(?![\w%.]))/g,
+  "inline-px": /style=\{\{[^}]*?\b(?:width|height|(?:min|max)(?:Width|Height)|(?:margin|padding)[A-Za-z]*)\s*:\s*(?:["']\d+(?:\.\d+)?px|[1-9]\d*(?![\w%.]))/g,
 };
 const STRING_OR_COMMENT = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\{\/\*[\s\S]*?\*\/\}|\/\*[\s\S]*?\*\/|(?<![^ \t\n;{}(),])\/\/[^\n]*/g;
 

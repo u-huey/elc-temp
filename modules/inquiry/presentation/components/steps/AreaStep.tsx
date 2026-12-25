@@ -1,6 +1,6 @@
 "use client";
 
-import { Input } from "@/shared/components/ui/input";
+import { Input } from "@/shared/components/rex/ui/input";
 import { cn } from "@/shared/lib/utils";
 import { SERVICE_AREA_PROVINCES } from "@/shared/lib/service-areas";
 

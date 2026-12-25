@@ -36,7 +36,7 @@ Tiêu chí thẩm mỹ: "từng mảnh là nghệ thuật". **Cập nhật 2026-
 | 7 | Bo góc | **Một biến `--radius: 14px`**; thang shadcn cho 8,4 / 11,2 / 14; nút 999; **quy luật đồng tâm**: bo trong = bo ngoài − khoảng đệm | [đo] |
 | 8 | Viền | 1px, màu = ink độ mờ 14% | [đo] |
 | 9 | Bóng | Khối phẳng không bóng; **ba bậc nhiều lớp** `shadow-surface` / `shadow-lift` / `shadow-float`; viền có hướng sáng `edge`; mảnh `Surface` (ADR-0013) | [đo] + [mày] |
-| 10 | Icon | **Lucide**, gỡ FontAwesome, Phosphor, Tabler | [mày] |
+| 10 | Icon | **Lucide**; logo thương hiệu: Simple Icons (ADR-0021) | [mày] |
 | 11 | Chuyển động | **Một bộ hằng số** (ADR-0012, `rules/interaction-motion.md` mục 1): 0,1 / 0,15 / 0,28 / 0,32 / 0,6s; đường cong `sheet` `.32,.72,0,1` (trượt), `morph` `.2,.9,.3,1` (biến hình), `reveal` `.22,1,.36,1` (vào khung nhìn), `spring` (vạch chọn); header, menu, tìm kiếm, hover, tab theo luật mục 2 đến 8; tắt khi giảm chuyển động | [đo] + [mày] |
 | 12 | Breakpoint, lưới | Mốc chính **56rem (896px)** và 30rem; khối full / nửa / phần; mỗi khối một thông điệp | [đo] |
 | 13 | Focus, trợ năng | Viền focus 2–3px màu brand; tương phản AA; vùng bấm tối thiểu 24px (WCAG 2.5.8), khuyến nghị 44px cảm ứng | [đề xuất] + đã kiểm |
@@ -48,7 +48,7 @@ Tiêu chí thẩm mỹ: "từng mảnh là nghệ thuật". **Cập nhật 2026-
 ## 5. Luật bắt buộc (CI chặn)
 1. **HTML ngữ nghĩa đúng chuẩn cho SEO và GEO:** một `<h1>`; tiêu đề không nhảy cấp; `<header>`, `<nav aria-label>`, một `<main>`, `<footer>`; mỗi `<section>` có tên; danh sách dùng `ul/ol/li`; bảng dùng `table` + `caption` + `th scope`; hình dùng `figure/figcaption`; nút là `<button>`, chuyển trang là `<a href>`; form có `<label>`; skip link; `lang="vi"`. **[mày]**
 2. **Kích thước, overflow:** không cuộn ngang ở 320/390/820/1440; không phần tử nào tràn khung; `min-w-0` cho con của grid/flex; `min-h` thay `h` cố định cho khối có chữ; bảng bọc `overflow-x-auto`; popup có `min-w` đủ chữ tiếng Việt; chữ bị cắt có chủ đích phải kèm `title`. **[mày]**
-3. **Token là nguồn duy nhất:** cấm giá trị Tailwind tùy ý, màu viết thẳng, bộ icon ngoài Lucide, style cứng bằng px. **[mày]**
+3. **Token là nguồn duy nhất:** cấm giá trị Tailwind tùy ý, màu viết thẳng, bộ icon ngoài Lucide (logo thương hiệu theo ADR-0021), style cứng bằng px. **[mày]**
 4. **Quy trình shadcn:** không dùng `--overwrite`; chạy `--dry-run` trước; file đã tùy biến khai báo trong `ui.lock.json` kèm lý do, đổi file mà không cập nhật thì CI đỏ.
 5. **AC, TDD, ADR, CI** cho mọi việc. **[mày]**
 

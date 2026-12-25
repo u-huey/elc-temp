@@ -5,14 +5,14 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
-} from "@/shared/components/ui/accordion";
-import { Badge } from "@/shared/components/ui/badge";
-import { Button } from "@/shared/components/ui/button";
-import { Checkbox } from "@/shared/components/ui/checkbox";
-import { Separator } from "@/shared/components/ui/separator";
+} from "@/shared/components/rex/ui/accordion";
+import { Badge } from "@/shared/components/rex/ui/badge";
+import { Button } from "@/shared/components/rex/ui/button";
+import { Checkbox } from "@/shared/components/rex/ui/checkbox";
+import { Separator } from "@/shared/components/rex/ui/separator";
 import { cn } from "@/shared/lib/utils";
 import { useFilterTransition } from "@/shared/providers/filter-transition-provider";
-import { Check, X } from "@phosphor-icons/react";
+import { Check, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -268,7 +268,7 @@ export function ProjectFilters({
       <Separator />
 
       <Accordion
-        type="multiple"
+        multiple
         defaultValue={activeAccordionValues}
         key={activeAccordionValues.join(",")}
         className="w-full"
@@ -280,17 +280,16 @@ export function ProjectFilters({
               <div className="flex items-center gap-2">
                 <span>Loại công trình</span>
                 {localProjectTypeSlug && (
-                  <Badge className="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  <Badge variant="secondary">
                     <Check
                       data-icon="inline-start"
                       className="w-3 h-3"
-                      weight="bold"
                     />
                   </Badge>
                 )}
               </div>
             </AccordionTrigger>
-            <AccordionContent className="px-2 h-auto!">
+            <AccordionContent className="px-2">
               <div className="flex flex-col gap-1 -mx-6">
                 {/* Specific Options */}
                 {projectTypes.map((st) => {
@@ -334,17 +333,16 @@ export function ProjectFilters({
               <div className="flex items-center gap-2">
                 <span>Dịch vụ</span>
                 {localServiceSlugs.length > 0 && (
-                  <Badge className="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  <Badge variant="secondary">
                     <Check
                       data-icon="inline-start"
                       className="w-3 h-3"
-                      weight="bold"
                     />
                   </Badge>
                 )}
               </div>
             </AccordionTrigger>
-            <AccordionContent className="px-2 h-auto!">
+            <AccordionContent className="px-2">
               <div className="flex flex-col gap-1 -mx-6">
                 {/* Specific Options */}
                 {services.map((svc) => {
@@ -386,17 +384,16 @@ export function ProjectFilters({
               <div className="flex items-center gap-2">
                 <span>Loại sản phẩm</span>
                 {localCategorySlugs.length > 0 && (
-                  <Badge className="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                  <Badge variant="secondary">
                     <Check
                       data-icon="inline-start"
                       className="w-3 h-3"
-                      weight="bold"
                     />
                   </Badge>
                 )}
               </div>
             </AccordionTrigger>
-            <AccordionContent className="px-2 h-auto!">
+            <AccordionContent className="px-2">
               <div className="flex flex-col gap-1 -mx-6">
                 {/* Specific Options */}
                 {categories.map((cat) => {
@@ -437,17 +434,16 @@ export function ProjectFilters({
             <div className="flex items-center gap-2">
               <span>Tình trạng sản phẩm</span>
               {localCondition && (
-                <Badge className="bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                <Badge variant="secondary">
                   <Check
                     data-icon="inline-start"
                     className="w-3 h-3"
-                    weight="bold"
                   />
                 </Badge>
               )}
             </div>
           </AccordionTrigger>
-          <AccordionContent className="px-2 h-auto!">
+          <AccordionContent className="px-2">
             <div className="flex flex-col gap-1 -mx-6">
               <label
                 className={cn(

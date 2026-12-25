@@ -1,66 +1,19 @@
-import {
-  EnvelopeSimpleIcon,
-  FacebookLogoIcon,
-  GlobeIcon,
-  LinkIcon,
-  MessengerLogoIcon,
-  PhoneIcon,
-  TiktokLogoIcon,
-  YoutubeLogoIcon,
-} from "@phosphor-icons/react/dist/ssr";
-import type { IconProps } from "@phosphor-icons/react";
+import { Globe, Link, Phone, type LucideProps } from "lucide-react";
 
-import { IconLetterZ } from "@tabler/icons-react";
-
+import { BrandIcon, isBrand } from "@/shared/components/rex/patterns/brand-icon";
 import { cn } from "@/shared/lib/utils";
 
-import * as React from "react";
-
-const getContactIcon = (type: string) => {
-  const icons: Record<string, React.ElementType> = {
-    phone: PhoneIcon,
-    email: EnvelopeSimpleIcon,
-    facebook: FacebookLogoIcon,
-    messenger: MessengerLogoIcon,
-    zalo: IconLetterZ,
-    tiktok: TiktokLogoIcon,
-    youtube: YoutubeLogoIcon,
-    website: GlobeIcon,
-  };
-  return icons[type] || LinkIcon;
+const ICONS: Record<string, React.ElementType> = {
+  phone: Phone,
+  website: Globe,
 };
 
-interface ContactIconProps extends IconProps {
-  type: string;
-  className?: string;
-}
-
-export function ContactIcon({ type, className, ...props }: ContactIconProps) {
-  const iconComponent = getContactIcon(type);
-
-  // Safeguard props to avoid passing incompatible props (like weight) to Tabler icons
-  const finalProps: Record<string, unknown> = {};
-  if (props.size !== undefined) finalProps.size = props.size;
-  if (props.color !== undefined) finalProps.color = props.color;
-
-  if (type === "zalo") {
-    finalProps.stroke = 3;
-  } else {
-    if (props.weight !== undefined) finalProps.weight = props.weight;
-    if (props.mirrored !== undefined) finalProps.mirrored = props.mirrored ? "true" : undefined;
-  }
+export function ContactIcon({ type, className, size = 14, ...props }: LucideProps & { type: string }) {
+  const Icon = ICONS[type] ?? Link;
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-center justify-center shrink-0 aspect-square",
-        className
-      )}
-    >
-      {React.createElement(iconComponent, {
-        className: "size-full",
-        ...finalProps,
-      })}
+    <span style={{ width: size, height: size }} className={cn("inline-flex items-center justify-center shrink-0 aspect-square", className)}>
+      {isBrand(type) ? <BrandIcon name={type} className="size-full" /> : <Icon className="size-full" {...props} />}
     </span>
   );
 }

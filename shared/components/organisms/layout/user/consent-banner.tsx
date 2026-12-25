@@ -2,14 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Button } from "@/shared/components/ui/button";
-import { Switch } from "@/shared/components/ui/switch";
+import { Button } from "@/shared/components/rex/ui/button";
+import { Switch } from "@/shared/components/rex/ui/switch";
 import {
   Card,
   CardDescription,
   CardContent,
   CardFooter,
-} from "@/shared/components/ui/card";
+} from "@/shared/components/rex/ui/card";
 import {
   CONSENT_COOKIE_NAME,
   CONSENT_COOKIE_MAX_AGE,

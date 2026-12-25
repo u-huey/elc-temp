@@ -1,7 +1,9 @@
 "use client";
 
 import { toast } from "sonner";
-import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/lib/utils";
+import type { VariantProps } from "class-variance-authority";
+import { buttonVariants } from "@/shared/components/rex/ui/button";
 import { trackContactClick } from "@/modules/inquiry";
 import type { CtaPlacement, TrackingContext } from "@/modules/inquiry/domain";
 import { buildZaloServiceMessage, isMobileDevice } from "@/shared/lib/zalo-message";
@@ -22,8 +24,8 @@ interface ServiceZaloButtonProps {
   product?: { name: string; slug: string };
   // Overrides the line's default button label.
   label?: string;
-  variant?: React.ComponentProps<typeof Button>["variant"];
-  size?: React.ComponentProps<typeof Button>["size"];
+  variant?: VariantProps<typeof buttonVariants>["variant"];
+  size?: VariantProps<typeof buttonVariants>["size"];
   className?: string;
 }
 
@@ -80,10 +82,8 @@ export function ServiceZaloButton({
   };
 
   return (
-    <Button asChild variant={variant} size={size} className={className}>
-      <a href={zaloHref} target="_blank" rel="noopener noreferrer" onClick={handleClick}>
-        {label ?? info.ctaLabel}
-      </a>
-    </Button>
+    <a href={zaloHref} target="_blank" rel="noopener noreferrer" onClick={handleClick} className={cn(buttonVariants({ variant, size }), className)}>
+      {label ?? info.ctaLabel}
+    </a>
   );
 }

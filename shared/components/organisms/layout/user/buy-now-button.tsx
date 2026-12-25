@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/shared/components/ui/button";
+import { buttonVariants } from "@/shared/components/rex/ui/button";
 import { ZaloContactModal } from "@/shared/components/organisms/layout/user/zalo-contact-modal";
 import { cn } from "@/shared/lib/utils";
 import { buildZaloProductMessage, isMobileDevice, type ZaloProductInfo } from "@/shared/lib/zalo-message";
@@ -55,11 +55,9 @@ export function BuyNowButton({ productId, productName, productSlug, salePrice, c
 
   return (
     <>
-      <Button type="button" size="sm" className={cn(className)} asChild>
-        <a href={zaloContact.href} target="_blank" rel="noopener noreferrer" onClick={handleClick}>
-          Mua ngay
-        </a>
-      </Button>
+      <a href={zaloContact.href} target="_blank" rel="noopener noreferrer" onClick={handleClick} className={cn(buttonVariants({ size: "sm" }), className)}>
+        Mua ngay
+      </a>
 
       <ZaloContactModal
         open={modalOpen}

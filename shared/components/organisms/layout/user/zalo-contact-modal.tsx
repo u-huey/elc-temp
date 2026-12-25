@@ -7,11 +7,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from "@/shared/components/ui/dialog";
-import { Button } from "@/shared/components/ui/button";
+} from "@/shared/components/rex/ui/dialog";
+import { Button } from "@/shared/components/rex/ui/button";
 import { buildZaloProductsMessage, ZaloProductInfo } from "@/shared/lib/zalo-message";
-import { ZaloIcon } from "@/shared/components/ui/social-icons";
 import { toast } from "sonner";
+import { BrandIcon } from "@/shared/components/rex/patterns/brand-icon";
 import { trackContactClick } from "@/modules/inquiry";
 import type { LeadType, TrackingContext } from "@/modules/inquiry/domain";
 
@@ -57,9 +57,8 @@ export function ZaloContactModal(props: ZaloContactModalProps) {
       <DialogContent className="max-w-md p-0 overflow-hidden gap-0">
         <DialogHeader className="px-5 pt-5 pb-4 border-b border-border/50">
           <div className="flex items-center gap-3">
-            {/* #0068ff = đúng xanh brand Zalo, cố ý không dùng token app (xem docs/design-system.md §4) */}
-            <div className="w-9 h-9 rounded-full bg-[#0068ff] flex items-center justify-center shrink-0">
-              <ZaloIcon aria-hidden="true" size={16} className="text-white" />
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+              <BrandIcon name="zalo" className="size-5" />
             </div>
             <div className="min-w-0">
               <DialogTitle className="type-label">Gửi yêu cầu qua Zalo</DialogTitle>

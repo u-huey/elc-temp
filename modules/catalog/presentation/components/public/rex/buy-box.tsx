@@ -1,12 +1,12 @@
 "use client"
 
 // Ô giá và nút: chọn công suất (sang trang khác) và lựa chọn như điện áp (đổi giá tại chỗ); Zalo giữ đúng hành vi và sự kiện của bản cũ.
-import Image from "next/image"
 import Link from "next/link"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 
 import { toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
+import { BrandIcon } from "@/shared/components/rex/patterns/brand-icon"
 import { trackContactClick } from "@/modules/inquiry"
 import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
 import { SidePanel } from "@/shared/components/rex/patterns/side-panel"
@@ -128,7 +128,7 @@ function ZaloProductButton({ product, price, label = "Nhắn Zalo", className }:
             setOpen(true)
           }
         }}>
-        <Image src="/images/home/brand/zalo.png" alt="" width={16} height={16} unoptimized data-icon="inline-start" />
+        <BrandIcon name="zalo" data-icon="inline-start" className="size-5" />
         {label}
       </a>
       <SidePanel open={open} onOpenChange={setOpen} title="Gửi yêu cầu qua Zalo" description={product.name}>

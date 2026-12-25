@@ -1,9 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowSquareOut } from "@phosphor-icons/react";
-import { Skeleton } from "@/shared/components/ui/skeleton";
-import { Button } from "@/shared/components/ui/button";
+import { cn } from "@/shared/lib/utils";
+import { SquareArrowOutUpRight } from "lucide-react";
+import { Skeleton } from "@/shared/components/rex/ui/skeleton";
+import { buttonVariants } from "@/shared/components/rex/ui/button";
 
 interface LinkPreviewData {
   url?: string;
@@ -43,12 +44,10 @@ function CardShell({ href, children }: { href: string; children: React.ReactNode
   return (
     <div className="w-72 rounded-xl bg-muted p-2 text-popover-foreground shadow-inner ring-1 ring-foreground/10">
       {children}
-      <Button asChild variant="default" size="sm" className="mt-2 w-full">
-        <a href={href} target="_blank" rel="noopener noreferrer">
-          Truy cập
-          <ArrowSquareOut size={14} />
-        </a>
-      </Button>
+      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "sm" }), "mt-2 w-full")}>
+        Truy cập
+        <SquareArrowOutUpRight size={14} />
+      </a>
     </div>
   );
 }

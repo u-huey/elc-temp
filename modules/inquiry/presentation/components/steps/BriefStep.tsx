@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Check } from "lucide-react";
 
-import { Input } from "@/shared/components/ui/input";
+import { Input } from "@/shared/components/rex/ui/input";
 import { cn } from "@/shared/lib/utils";
 import type { BriefField } from "@/modules/service/domain/brief-fields";
 

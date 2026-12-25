@@ -50,12 +50,6 @@ const nextConfig: NextConfig = {
       dynamic: 0,
       static: 30,
     },
-    optimizePackageImports: [
-      "@phosphor-icons/react",
-      "@tabler/icons-react",
-      "@fortawesome/react-fontawesome",
-      "@fortawesome/free-solid-svg-icons",
-    ],
   },
   turbopack: {
     root: __dirname,

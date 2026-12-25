@@ -17,6 +17,7 @@ interface GoUserResponse {
   phone: string;
   avatar_url: string;
   role: string;
+  can_approve?: boolean;
   status: string;
   last_login_at: string | null;
 }
@@ -35,6 +36,7 @@ function mapGoUser(row: GoUserResponse): AdminUser {
     name: row.name,
     phone: row.phone,
     avatarUrl: row.avatar_url,
+    canApprove: row.can_approve,
     role: row.role as Role,
     status: row.status as AdminUser["status"],
     lastLoginAt: row.last_login_at,
@@ -112,5 +114,26 @@ export async function updateUserStatusAction(id: string, status: "active" | "dis
   } catch (error) {
     console.error("updateUserStatusAction error:", error);
     return { data: null, error: "Không thể cập nhật trạng thái" };
+  }
+}
+
+export async function setApproverAction(id: string, canApprove: boolean) {
+  if (!GO_API_URL) {
+    return { error: "GO_API_URL is not configured" };
+  }
+  try {
+    const res = await fetch(`${GO_API_URL}/admin/users/${id}/approver`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+      body: JSON.stringify({ can_approve: canApprove }),
+    });
+    if (!res.ok) {
+      return { error: await extractErrorMessage(res, "Không thể đổi quyền duyệt") };
+    }
+    revalidatePath("/admin/users");
+    return { error: null };
+  } catch (error) {
+    console.error("setApproverAction error:", error);
+    return { error: "Không thể đổi quyền duyệt" };
   }
 }

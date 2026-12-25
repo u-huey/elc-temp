@@ -16,6 +16,7 @@ export interface AuthUser {
   phone: string;
   avatarUrl: string;
   role: Role;
+  canApprove?: boolean;
   lastLoginAt: string | null;
 }
 

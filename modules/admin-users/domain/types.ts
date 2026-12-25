@@ -18,3 +18,8 @@ export const ROLE_LABELS: Record<Role, string> = {
   admin: "Quản trị viên",
   super_admin: "Quản trị cấp cao",
 };
+
+export function canToggleApprover(actorRole: Role, user: Pick<AdminUser, "role" | "status" | "canApprove">) {
+  if (actorRole !== "super_admin" || user.canApprove === undefined) return false;
+  return user.canApprove || (user.role !== "member" && user.status === "active");
+}

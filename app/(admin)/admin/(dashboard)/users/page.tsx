@@ -18,7 +18,7 @@ export default async function UsersPage({
 
   return (
     <Suspense fallback={<UsersRexSkeleton />}>
-      <UsersRex searchParams={searchParams} currentUserId={user.id} />
+      <UsersRex searchParams={searchParams} currentUserId={user.id} currentRole={user.role} />
     </Suspense>
   );
 }

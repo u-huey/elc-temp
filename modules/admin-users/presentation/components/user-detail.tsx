@@ -18,12 +18,13 @@ import {
 } from "@/shared/components/rex/ui/alert-dialog";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import { Button } from "@/shared/components/rex/ui/button";
-import { Field, FieldDescription, FieldLabel } from "@/shared/components/rex/ui/field";
+import { Switch } from "@/shared/components/rex/ui/switch";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@/shared/components/rex/ui/field";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { cn } from "@/shared/lib/utils";
 
 import { type AdminUser, ROLE_LABELS } from "../../domain/types";
-import { updateUserRoleAction, updateUserStatusAction } from "../actions";
+import { setApproverAction, updateUserRoleAction, updateUserStatusAction } from "../actions";
 import { loginDate, nameOf } from "./user-table";
 
 const FOCUS =
@@ -34,7 +35,17 @@ const ROLE_ITEMS = Object.entries(ROLE_LABELS).map(([value, label]) => ({ value,
  * Chi tiết một tài khoản, mở theo `?id=`: đổi vai trò (bấm Lưu vai trò mới có hiệu lực), khoá/mở khoá
  * (khoá có hộp xác nhận). Tài khoản của chính mình chỉ để xem. Go vẫn kiểm quyền từng lần gọi.
  */
-export function UserDetail({ user, isSelf, closeHref }: { user: AdminUser; isSelf: boolean; closeHref: string }) {
+export function UserDetail({
+  user,
+  isSelf,
+  canGrant,
+  closeHref,
+}: {
+  user: AdminUser;
+  isSelf: boolean;
+  canGrant: boolean;
+  closeHref: string;
+}) {
   const router = useRouter();
   const mobile = useIsMobile();
   const [busy, startBusy] = useTransition();
@@ -62,6 +73,14 @@ export function UserDetail({ user, isSelf, closeHref }: { user: AdminUser; isSel
       setConfirmLock(false);
       if (res.error) return void toast.error(res.error);
       toast.success(status === "disabled" ? "Đã khoá tài khoản" : "Đã mở khoá tài khoản");
+      router.refresh();
+    });
+
+  const setApprover = (canApprove: boolean) =>
+    startBusy(async () => {
+      const res = await setApproverAction(user.id, canApprove);
+      if (res.error) return void toast.error(res.error);
+      toast.success(canApprove ? "Đã cấp quyền duyệt" : "Đã gỡ quyền duyệt");
       router.refresh();
     });
 
@@ -98,6 +117,22 @@ export function UserDetail({ user, isSelf, closeHref }: { user: AdminUser; isSel
           <dt className="col-span-2 text-muted-foreground">Đăng nhập gần nhất</dt>
           <dd className="col-span-3">{loginDate(user.lastLoginAt)}</dd>
         </dl>
+
+        {canGrant && (
+          <Field orientation="horizontal">
+            <FieldContent>
+              <FieldLabel htmlFor="user-approver">Người duyệt</FieldLabel>
+              <FieldDescription>Được duyệt nội dung người khác gửi. Không tự duyệt bài của mình.</FieldDescription>
+            </FieldContent>
+            <Switch
+              id="user-approver"
+              checked={user.canApprove}
+              onCheckedChange={setApprover}
+              disabled={busy}
+              className={FOCUS}
+            />
+          </Field>
+        )}
 
         {isSelf ? (
           <p className="text-sm text-muted-foreground">Đây là tài khoản của bạn: không tự đổi vai trò hay tự khoá được.</p>

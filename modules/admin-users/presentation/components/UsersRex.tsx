@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+import type { Role } from "@/modules/auth";
+import { canToggleApprover } from "@/modules/admin-users/domain/types";
+
 import { buildUserList, PAGE_SIZE, parseUserListParams, userListHref } from "@/modules/admin-users/application/userList";
 import { getAdminUsersAction } from "@/modules/admin-users/presentation/actions";
 import { buttonVariants } from "@/shared/components/rex/ui/button";
@@ -21,9 +24,11 @@ const FOCUS =
 export async function UsersRex({
   searchParams,
   currentUserId,
+  currentRole,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
   currentUserId: string;
+  currentRole: Role;
 }) {
   const params = parseUserListParams(await searchParams);
   const { data, error } = await getAdminUsersAction();
@@ -84,7 +89,7 @@ export async function UsersRex({
       </section>
 
       {active && (
-        <UserDetail key={active.id} user={active} isSelf={active.id === currentUserId} closeHref={userListHref(params, { id: null })} />
+        <UserDetail key={active.id} user={active} isSelf={active.id === currentUserId} canGrant={canToggleApprover(currentRole, active)} closeHref={userListHref(params, { id: null })} />
       )}
     </>
   );

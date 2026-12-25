@@ -42,6 +42,33 @@ describe("check-design", () => {
     expect(result.stdout).toContain(`app/bad.tsx:1  ${rule}`);
   });
 
+  it.each(["data-[state=open]:", "group-hover:", "supports-[display:grid]:", "[&_a]:", "!"])(
+    "bắt giá trị tuỳ ý đứng sau %s",
+    (prefix) => {
+      put("app/bad.tsx", `<div className="${prefix}p-[3px]" />`);
+      expect(run().status).toBe(1);
+    },
+  );
+
+  it("shadow-none không phải bóng", () => {
+    put("app/flat.tsx", '<div className="shadow-none" />');
+    expect(run().status).toBe(0);
+  });
+
+  it("quét cả file js và jsx", () => {
+    put("app/bad.jsx", BAD.shadow);
+    expect(run().status).toBe(1);
+  });
+
+  it("mốc còn thừa thì đỏ, cập nhật xong thì xanh", () => {
+    put("app/old.tsx", BAD.shadow);
+    run("--update");
+    rmSync(join(root, "app/old.tsx"));
+    expect(run().status).toBe(1);
+    run("--update");
+    expect(run().status).toBe(0);
+  });
+
   it("vi phạm đã ghi mốc thì qua, thêm một cái thì đỏ", () => {
     put("app/old.tsx", BAD.shadow);
     run("--update");

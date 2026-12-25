@@ -148,8 +148,10 @@ export function ProductEditor({
   lines,
   definitions,
   revision,
+  rejectionReason,
 }: {
   revision: Revision | null;
+  rejectionReason: string | null;
   definitions: AttrDef[];
   product: ProductWithRelations;
   role: string;
@@ -565,10 +567,9 @@ export function ProductEditor({
             <p className="text-sm text-muted-foreground">
               {statusNote(product.status)}
             </p>
-            {/* Go giữ lý do tới khi được duyệt: nháp thì người sửa đọc, chờ duyệt thì người duyệt thấy lần trước trả về vì sao. */}
             {(product.status === PRODUCT_STATUS.DRAFT ||
               product.status === PRODUCT_STATUS.PROPOSED) &&
-              product.rejectionReason && (
+              rejectionReason && (
                 <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
                   <span className="font-medium">
                     {product.status === PRODUCT_STATUS.DRAFT
@@ -576,7 +577,7 @@ export function ProductEditor({
                       : "Lần trước bị trả về vì"}
                   </span>
                   <p className="text-pretty [overflow-wrap:anywhere]">
-                    {product.rejectionReason}
+                    {rejectionReason}
                   </p>
                 </div>
               )}

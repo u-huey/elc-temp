@@ -36,7 +36,6 @@ export interface Product {
     // create/update payloads. rejectionReason is set when an owner/admin
     // sends a proposed product back to draft.
     status: ProductStatus;
-    rejectionReason?: string | null;
     orderIndex: number;
     categoryId: string;
     brandId: string;

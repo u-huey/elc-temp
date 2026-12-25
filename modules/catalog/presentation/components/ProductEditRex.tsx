@@ -4,7 +4,7 @@ import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
-import { getProductByIdAction, getProductRevisionAction } from "@/modules/catalog/presentation/actions";
+import { getProductByIdAction, getProductRevisionAction, getRejectionReasonAction } from "@/modules/catalog/presentation/actions";
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
@@ -49,12 +49,15 @@ export async function ProductEditRex({ id }: { id: string }) {
     );
   }
   if (!product.data) notFound();
+  const { status } = product.data;
+  const rejectionReason = status === "draft" || status === "proposed" ? await getRejectionReasonAction(id) : null;
 
   return (
     <ProductEditor
       // Lưu hay đổi trạng thái xong, trang tải lại: dựng form mới theo dữ liệu vừa lưu.
       key={`${product.data.updatedAt}:${revision.data?.id}:${revision.data?.version}:${revision.data?.status}`}
       revision={revision.data}
+      rejectionReason={rejectionReason}
       product={product.data}
       role={user.role}
       canDelete={canDeleteContent(user.role)}

@@ -133,7 +133,7 @@ interface DocNode {
   content?: DocNode[];
 }
 
-const NAMED: Record<string, string> = { image: "Ảnh", contentVariable: "Số liệu tự động" };
+const NAMED: Record<string, string> = { contentVariable: "Số liệu tự động" };
 const shownAttrs = (attrs: Row | undefined, keys?: string[]) =>
   Object.entries(attrs ?? {})
     .filter(([k, v]) => (!keys || keys.includes(k)) && k !== "resolvedText" && !blank(v))
@@ -151,6 +151,7 @@ function textOf(node: DocNode | string | null | undefined): string {
     const inline = node.content.every((c) => INLINE.has(c.type ?? ""));
     return node.content.map(textOf).filter(Boolean).join(inline ? "" : "\n");
   }
+  if (node.type === "image") return `[Ảnh: ${shownAttrs(node.attrs, ["alt", "title", "caption", "href"]) || "không chú thích"}]`;
   const named = NAMED[node.type ?? ""];
   const attrs = shownAttrs(node.attrs, named ? undefined : ["src", "href", "url"]);
   return attrs ? `[${named ?? node.type}: ${attrs}]` : "";

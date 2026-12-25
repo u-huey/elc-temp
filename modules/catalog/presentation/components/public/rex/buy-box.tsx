@@ -128,7 +128,7 @@ function ZaloProductButton({ product, price, label = "Nhắn Zalo", className }:
             setOpen(true)
           }
         }}>
-        <BrandIcon name="zalo" data-icon="inline-start" />
+        <BrandIcon name="zalo" data-icon="inline-start" className="size-5" />
         {label}
       </a>
       <SidePanel open={open} onOpenChange={setOpen} title="Gửi yêu cầu qua Zalo" description={product.name}>

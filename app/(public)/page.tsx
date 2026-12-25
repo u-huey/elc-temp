@@ -1,28 +1,9 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { HomeRex } from "@/shared/components/rex/home/home-rex";
-import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
-import { HeroSection } from "@/shared/components/organisms/sections/hero";
-import {
-  HomeAbout,
-  HomeCapabilities,
-  HomeContact,
-  HomeFaq,
-  HomeIntentRouter,
-  HomeNews,
-  HomeProcess,
-  HomeTrust,
-  HomeProjects,
-} from "@/shared/components/organisms/sections/home-sections";
 
-import { getBrandsAction } from "@/modules/brand/presentation/actions";
-import { getNewsAction } from "@/modules/news/presentation/actions";
-import { getProjectsAction } from "@/modules/project/presentation/actions";
 
-import { unwrapActionResult } from "@/shared/lib/action-result";
-import { HOME_FAQS } from "@/shared/lib/home-content";
-import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
+import { BASE_URL } from "@/shared/lib/seo-schema";
 
 // Brand + contractor positioning only (RFC §2, §5): the homepage owns "Điện máy
 // ELC" and "nhà thầu thi công điều hòa & thông gió". Product intents ("máy lạnh",
@@ -65,46 +46,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Hero, then sections that state who ELC is and route each intent to the page
-// that owns it. No product grid and no prices: those would repeat /san-pham/* and
-// /dich-vu/* under an unrelated H1 (the cannibalization the 2026-10 commits fixed).
-export default async function Home() {
-  const [brands, projects, news] = await Promise.all([
-    getBrandsAction({ limit: 100 }).then(unwrapActionResult),
-    getProjectsAction({ isPublished: true, orderBy: "orderIndex", orderDirection: "asc" }).then(unwrapActionResult),
-    getNewsAction({ isPublished: true, limit: 3, sortBy: "created_at", sortOrder: "desc" }).then(unwrapActionResult),
-  ]);
-  const featured = [...projects]
-    .sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured))
-    .slice(0, 6);
-
-  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ (cùng công tắc với header/footer).
-  const useRex = isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value);
-  if (useRex) return <HomeRex />;
-
-  return (
-    <main className="w-full flex flex-col mt-0 mb-0">
-      {/* id read by useIsOverHero — the header (and sticky contact pill)
-          stay in their "floating over a dark hero" look for exactly this
-          region, not a fixed pixel guess. */}
-      <div id="hero-chat-region">
-        <HeroSection brands={brands || []} />
-      </div>
-      <HomeAbout projectCount={projects.length} />
-      <HomeCapabilities />
-      <HomeIntentRouter />
-      <HomeProcess />
-      <HomeTrust />
-      <HomeProjects projects={featured} />
-      <HomeFaq />
-      <HomeNews news={news} />
-      <HomeContact />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: toJsonLdHtml({ "@context": "https://schema.org", ...SEOSchema.getFAQPage(HOME_FAQS) }),
-        }}
-      />
-    </main>
-  );
+export default function Home() {
+  return <HomeRex />;
 }

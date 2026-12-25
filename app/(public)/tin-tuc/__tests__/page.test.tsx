@@ -1,8 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-const cookie = vi.hoisted(() => ({ value: undefined as string | undefined }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: (n: string) => (n === "public_ui" && cookie.value ? { value: cookie.value } : undefined) }) }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/" }));
 
@@ -30,11 +28,10 @@ vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () 
 import NewsHub from "../page";
 import NewsDetailPage from "../[slug]/page";
 
-beforeEach(() => { cookie.value = undefined; });
 const hub = async () => renderToStaticMarkup(await NewsHub());
 const detail = async (slug: string) => renderToStaticMarkup(await NewsDetailPage({ params: Promise.resolve({ slug }) }));
 
-describe("/tin-tuc (giao diện mới mặc định)", () => {
+describe("/tin-tuc", () => {
   it("một h1, một main, danh sách bài liên kết đúng, giữ JSON-LD ItemList, không còn lớp kiểu cũ", async () => {
     const html = await hub();
     expect(html.match(/<h1/g)).toHaveLength(1);
@@ -43,11 +40,6 @@ describe("/tin-tuc (giao diện mới mặc định)", () => {
     expect(html).toContain("application/ld+json");
     expect(html).toContain('"@type":"ItemList"');
     expect(html).not.toMatch(/type-(headline|title|heading)|animate-fade-in-up|Quay lại đầu trang/);
-  });
-
-  it("cookie public_ui=old: ra giao diện cũ", async () => {
-    cookie.value = "old";
-    expect(await hub()).toContain("type-");
   });
 
   it("chi tiết: h1 là tiêu đề bài, thân bài, bài liên quan, giữ JSON-LD Article, đường dẫn Tin tức", async () => {
@@ -66,10 +58,5 @@ describe("/tin-tuc (giao diện mới mặc định)", () => {
     news.list.push(news.mk("9", "nhap", "Nháp", { isPublished: false }));
     await expect(detail("khong-co")).rejects.toThrow("NEXT_NOT_FOUND");
     await expect(detail("nhap")).rejects.toThrow("NEXT_NOT_FOUND");
-  });
-
-  it("chi tiết cookie old: giao diện cũ", async () => {
-    cookie.value = "old";
-    expect(await detail("bai-mot")).toContain("type-headline");
   });
 });

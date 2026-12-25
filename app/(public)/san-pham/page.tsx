@@ -1,27 +1,19 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
-import { getCatalogPageAction, getProductsAction } from "@/modules/catalog/presentation/actions";
+import { getCatalogPageAction,getProductsAction } from "@/modules/catalog/presentation/actions";
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { slimProductForCard } from "@/modules/catalog/presentation/lib/slim-product-card";
 import { ProductListModule } from "@/modules/catalog/presentation/components/public/ProductListModule";
 import { searchEntity } from "@/modules/catalog/presentation/search-entity";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import {
-  CategorySectionsGrid,
-  type CategorySectionData,
+type CategorySectionData
 } from "@/shared/components/organisms/layout/user/category-sections-grid";
-import { Breadcrumbs } from "@/shared/components/organisms/layout/user/breadcrumbs";
-import { ProductDescription } from "@/shared/components/organisms/layout/user/product-description";
 import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
-import { ScrollToTop } from "@/shared/components/organisms/layout/user/scroll-to-top";
-import { RecentlyViewedSection } from "@/shared/components/organisms/layout/user/recently-viewed-section";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
-import { BASE_URL, toJsonLdHtml } from "@/shared/lib/seo-schema";
-import { cn } from "@/shared/lib/utils";
+import { BASE_URL,toJsonLdHtml } from "@/shared/lib/seo-schema";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { ProductHubRex } from "@/shared/components/rex/product-list/product-hub-rex";
-import { PUBLIC_UI_COOKIE, isPublicUiNew } from "@/shared/lib/admin-ui";
 
 const PAGE_URL = `${BASE_URL}/san-pham`;
 // Fallback copy for when admin hasn't filled in catalog-page SEO fields yet
@@ -82,16 +74,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
     },
   };
 }
-
-const STYLES = {
-  main: cn("w-full bg-background min-h-screen flex flex-col"),
-  footer: cn(
-    "w-full flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground",
-  ),
-  scrollToTop: cn(
-    "flex items-center gap-2 cursor-pointer hover:text-foreground transition-colors",
-  ),
-};
 
 async function getCachedCategories() {
   return getCategoriesAction().then(unwrapActionResult);
@@ -192,60 +174,16 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
     />
   );
 
-  // Giao diện mới (elc-temp#115): mặc định cho mọi khách; cookie public_ui=old về trang cũ.
-  if (isPublicUiNew((await cookies()).get(PUBLIC_UI_COOKIE)?.value)) {
-    return (
-      <>
-        {collectionPageScript}
-        <ProductHubRex sections={sections}>
-          {catalogPage?.content ? (
-            <Pane title="Tìm hiểu thêm về sản phẩm ELC">
-              <PreviewContent content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" size="sm" />
-            </Pane>
-          ) : null}
-        </ProductHubRex>
-      </>
-    );
-  }
-
-  return (
-    <main className={STYLES.main}>
-      <div className="flex flex-col gap-6 p-4 md:p-6 lg:p-8 w-full max-w-350 mx-auto">
-        <Breadcrumbs items={[{ label: "Sản phẩm", href: "/san-pham", active: true }]} />
-
-        {/* Recently Viewed Products */}
-        <RecentlyViewedSection />
-
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-border/40">
-          <h1 className="type-headline">Tất cả sản phẩm</h1>
-          <div className="flex items-center gap-2 shrink-0">
-            {/* Nút "Lọc" (facet/filter) sẽ vào đây khi filter theo thuộc tính được xây */}
-          </div>
-        </div>
-
-        <CategorySectionsGrid sections={sections} />
-
-        {/* Sau lưới sản phẩm, không phải trước — người xem cần thấy sản
-            phẩm trước tiên; nội dung này chỉ dành cho ai muốn tìm hiểu
-            thêm, không nên chắn đường trước danh mục. */}
-        {catalogPage?.content ? (
-          <ProductDescription variant="hero">
-            <PreviewContent content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" size="sm" className="typeset-hero" />
-          </ProductDescription>
-        ) : null}
-
-        {/* Footer rights & Back to top */}
-        <div className="w-full pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-6 text-muted-foreground">
-          <small className="type-caption">
-            &copy; {new Date().getFullYear()} Điện máy ELC.
-          </small>
-          <ScrollToTop className={STYLES.scrollToTop}>
-            <small className="type-caption">Quay lại đầu trang</small>
-          </ScrollToTop>
-        </div>
-      </div>
-
+return (
+    <>
       {collectionPageScript}
-    </main>
+      <ProductHubRex sections={sections}>
+        {catalogPage?.content ? (
+          <Pane title="Tìm hiểu thêm về sản phẩm ELC">
+            <PreviewContent content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" size="sm" />
+          </Pane>
+        ) : null}
+      </ProductHubRex>
+    </>
   );
 }

@@ -1,10 +1,10 @@
 import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const cookie = vi.hoisted(() => ({ value: undefined as string | undefined, admin: undefined as string | undefined }));
+const cookie = vi.hoisted(() => ({ admin: undefined as string | undefined }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (n: string) => {
-      const v = n === "public_ui" ? cookie.value : n === "admin_ui" ? cookie.admin : undefined;
+      const v = n === "admin_ui" ? cookie.admin : undefined;
       return v ? { value: v } : undefined;
     } }),
 }));
@@ -24,8 +24,6 @@ vi.mock("@/modules/settings", () => ({
   }),
 }));
 vi.mock("@/shared/lib/consent-server", () => ({ getStoredConsent: async () => null }));
-vi.mock("@/shared/components/organisms/layout/user/footer", () => ({ Footer: function OldFooter() { return null; } }));
-vi.mock("@/shared/components/organisms/layout/user/header", () => ({ Header: function OldHeader() { return null; } }));
 vi.mock("@/shared/components/organisms/layout/user/chunk-error-listener", () => ({ ChunkErrorListener: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/top-progress-bar", () => ({ TopProgressBar: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/consent-banner", () => ({ ConsentBanner: () => null }));
@@ -36,8 +34,6 @@ vi.mock("@/shared/providers/contact-provider", () => ({ ContactProvider: ({ chil
 
 import { SiteFooter } from "@/shared/components/rex/patterns/site-footer";
 import { SiteHeader } from "@/shared/components/rex/patterns/site-header";
-import { Footer } from "@/shared/components/organisms/layout/user/footer";
-import { Header } from "@/shared/components/organisms/layout/user/header";
 import PublicLayout from "../layout";
 
 // Đi hết cây phần tử React, không render: đủ để biết khung nào được chọn.
@@ -51,40 +47,20 @@ function types(node: ReactNode, out = new Set<unknown>()): Set<unknown> {
   return out;
 }
 
-describe("(public) chọn khung theo công tắc (elc-temp#115)", () => {
+describe("(public) dùng khung hiện hành", () => {
   beforeEach(() => {
-    cookie.value = undefined;
     cookie.admin = undefined;
   });
 
-  it("khách thường (không cookie): khung mới, mặc định cho mọi khách (13/12)", async () => {
+  it("header và footer", async () => {
     const t = types(await PublicLayout({ children: <p>trang</p> }));
     expect(t.has(SiteHeader)).toBe(true);
     expect(t.has(SiteFooter)).toBe(true);
-    expect(t.has(Header)).toBe(false);
-    expect(t.has(Footer)).toBe(false);
   });
 
-  it("public_ui=rex: vẫn khung mới", async () => {
-    cookie.value = "rex";
-    const t = types(await PublicLayout({ children: <p>trang</p> }));
-    expect(t.has(SiteHeader)).toBe(true);
-    expect(t.has(Header)).toBe(false);
-  });
-
-  it("public_ui=old (đường lui): khung cũ, không có khung mới", async () => {
-    cookie.value = "old";
-    const t = types(await PublicLayout({ children: <p>trang</p> }));
-    expect(t.has(Header)).toBe(true);
-    expect(t.has(Footer)).toBe(true);
-    expect(t.has(SiteHeader)).toBe(false);
-    expect(t.has(SiteFooter)).toBe(false);
-  });
-
-  it("admin_ui=old một mình KHÔNG đổi trang công khai (cookie tách riêng)", async () => {
+  it("admin_ui=old một mình KHÔNG đổi trang công khai", async () => {
     cookie.admin = "old";
     const t = types(await PublicLayout({ children: <p>trang</p> }));
     expect(t.has(SiteHeader)).toBe(true);
-    expect(t.has(Header)).toBe(false);
   });
 });

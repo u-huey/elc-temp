@@ -1,6 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/inquiry", () => ({ InquiryManagement: () => null }));
 vi.mock("@/modules/inquiry/presentation/components/InquiriesRex", () => ({
   InquiriesRex: () => null,
   InquiriesRexSkeleton: () => null,

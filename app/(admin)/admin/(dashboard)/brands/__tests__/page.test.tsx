@@ -5,7 +5,6 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${to}`);
   },
 }));
-vi.mock("@/modules/brand", () => ({ BrandManagement: () => null }));
 vi.mock("@/modules/brand/presentation/components/BrandsRex", () => ({
   BrandsRex: () => null,
   BrandsRexSkeleton: () => null,

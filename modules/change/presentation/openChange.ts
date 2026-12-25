@@ -8,6 +8,7 @@ interface GoChangeSummary {
   action: ChangeAction;
   requested_by_name: string;
   reason: string;
+  authors: string[];
 }
 
 export async function getOpenChange(entityType: string, entityId: string): Promise<OpenChange | null> {
@@ -19,7 +20,7 @@ export async function getOpenChange(entityType: string, entityId: string): Promi
     if (!res.ok) return null;
     const [row] = ((await res.json()) as { items?: GoChangeSummary[] }).items ?? [];
     if (row?.status !== "pending" && row?.status !== "rejected") return null;
-    return { id: row.id, status: row.status, action: row.action, requestedByName: row.requested_by_name, reason: row.reason };
+    return { id: row.id, status: row.status, action: row.action, requestedByName: row.requested_by_name, authors: row.authors, reason: row.reason };
   } catch (error) {
     console.error("getOpenChange error:", error);
     return null;

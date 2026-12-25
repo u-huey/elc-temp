@@ -1,6 +1,7 @@
 "use client";
 
 import { ClockIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
@@ -45,6 +46,7 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 const LABEL = "font-normal text-muted-foreground";
 const NO_CATEGORY = "none";
+const REQUEST_LABEL = { create: "thêm", update: "sửa", delete: "xoá", restore: "khôi phục" };
 
 /**
  * Xem và sửa một dòng sản phẩm (thêm mới khi `line` rỗng) trong khung `RowDetail`.
@@ -58,6 +60,7 @@ export function ProductLineDetail({
   canDelete,
   openChange = null,
   resubmit,
+  changeHref,
 }: {
   line: ProductLine | null;
   brands: { id: string; name: string }[];
@@ -66,6 +69,7 @@ export function ProductLineDetail({
   canDelete: boolean;
   openChange?: OpenChange | null;
   resubmit?: { isCreate: boolean; send: (input: object) => Promise<{ error: string | null }> };
+  changeHref?: string;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -153,7 +157,7 @@ export function ProductLineDetail({
           <Button
             variant="ghost"
             onClick={() => setConfirmDelete(true)}
-            disabled={saving}
+            disabled={saving || !!openChange}
             className={cn("mr-auto text-destructive hover:text-destructive", FOCUS)}
           >
             Xoá dòng
@@ -185,7 +189,7 @@ export function ProductLineDetail({
       </Button>
       <Button
         onClick={() => save(close)}
-        disabled={!dirty || saving}
+        disabled={!dirty || saving || !!openChange}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
         {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : isNew ? "Thêm dòng" : "Lưu thay đổi"}
@@ -229,12 +233,17 @@ export function ProductLineDetail({
         <Alert className="shrink-0">
           <ClockIcon aria-hidden />
           <AlertTitle>
-            {openChange.status === "rejected" ? "Yêu cầu bị trả về" : "Đang có yêu cầu chờ duyệt"}
+            {openChange.status === "rejected" ? "Yêu cầu bị trả về" : "Dòng này đang chờ duyệt"}
           </AlertTitle>
           <AlertDescription>
             {openChange.reason && <span className="block break-words">Lý do: {openChange.reason}</span>}
-            {openChange.requestedByName} đã gửi. Gửi lại từ đây sẽ thay nội dung yêu cầu đó, và bạn
-            không được duyệt nó.
+            {openChange.requestedByName} đã gửi yêu cầu {REQUEST_LABEL[openChange.action]}. Yêu cầu còn
+            mở nên chưa sửa hay xoá được dòng này. Người soạn sửa tiếp ở “Yêu cầu của tôi”.
+            {changeHref && (
+              <Link href={changeHref} className="block">
+                Xem yêu cầu
+              </Link>
+            )}
           </AlertDescription>
         </Alert>
       )}

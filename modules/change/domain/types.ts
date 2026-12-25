@@ -7,6 +7,7 @@ export interface OpenChange {
   action: ChangeAction;
   requestedByName: string;
   reason: string;
+  authors: string[];
 }
 
 export interface ChangeSummary {

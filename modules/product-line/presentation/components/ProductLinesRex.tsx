@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
+import { viewableChangeHref } from "@/modules/change/application/access";
 import { getOpenChange } from "@/modules/change/presentation/openChange";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
@@ -133,6 +134,7 @@ export async function ProductLinesRex({
           key={active.id}
           line={active}
           openChange={openChange}
+          changeHref={viewableChangeHref(openChange, user)}
           canDelete={canDeleteContent(user?.role ?? "")}
           {...detail}
         />

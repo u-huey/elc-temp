@@ -57,6 +57,7 @@ describe("ConsentBanner", () => {
     click("Tùy chọn");
     expect(switches()).toEqual(["true", "true"]);
     expect(button("Lưu lựa chọn")).toBeTruthy();
+    expect(document.activeElement).toBe(host.querySelector('[role="dialog"]'));
   });
 
   it("mở lại từ footer thì hiện lựa chọn đã lưu, không bấm nhầm thành đồng ý", () => {

@@ -148,9 +148,9 @@ export function ConsentBanner({ initialConsent }: ConsentBannerProps) {
             </div>
           )}
         </CardContent>
-        <CardFooter className="flex gap-2 px-3">
+        <CardFooter className={`flex gap-2 pl-3 ${aboveDock ? "pr-3" : "pr-18 sm:pr-3"}`}>
           {!expanded && (
-            <Button variant="ghost" onClick={() => setExpanded(true)}>
+            <Button variant="ghost" onClick={() => { setExpanded(true); rootRef.current?.focus(); }}>
               Tùy chọn
             </Button>
           )}

@@ -7,10 +7,12 @@
 Token (màu, bo góc, thang chữ, z-index, bóng `shadow-float`, trạng thái màu, chuyển động); Pane, TwoTone, Label, Row/ChoiceRow, StepList, QuoteTable, InView, SiteHeader/SkipLink/SiteFooter; trạng thái LoadingBlock/EmptyState/ErrorState/Busy/FieldMessage/StatusDot; Media (ảnh); Prose (rich-text); Link (liên kết nội tuyến); IntakeForm (mẫu nhận hồ sơ); các component shadcn: button, card, input, badge, separator, toggle(-group), table, select, checkbox, dropdown-menu, tabs, dialog, skeleton.
 
 ## Còn thiếu từ đợt nền (kiểm lại 2026-12-25)
-Field, phân trang, bảng dữ liệu admin, toast, tooltip, breadcrumbs, điều hướng điện thoại, trang 404 và lỗi, banner cookie đã có trong code. Còn lại:
+Field, phân trang, bảng dữ liệu admin (có phân trang và bấm hàng để mở), toast, tooltip, breadcrumbs, điều hướng điện thoại, trang 404, trang lỗi cho phần công khai, banner cookie đã có trong code. Còn lại:
 
 | Thiếu | Ghi chú |
 |---|---|
+| Header dính, chọn dòng và cột hành động cho bảng admin | `patterns/data-table.tsx` chưa có |
+| Trang lỗi cho admin, đăng nhập, form và `global-error` | mới chỉ có `app/(public)/error.tsx` |
 | Trang riêng cho 403, hết phiên, mất mạng | giọng văn theo `rules/voice.md` |
 | Kích thước icon Lucide theo bậc chữ | chưa thành luật |
 | Nhịp khoảng cách giữa các khối và chiều rộng nội dung tối đa | chưa thành luật |

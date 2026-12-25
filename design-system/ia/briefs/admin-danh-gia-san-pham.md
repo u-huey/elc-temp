@@ -1,5 +1,5 @@
 # IA brief: admin "Đánh giá sản phẩm" (danh sách chỉ đọc + chi tiết)
-Trạng thái: **nháp, chờ chủ dự án duyệt trước khi dựng** · 2026-12-12 · người viết: Claude · issue elc-temp#232 (thuộc #171). Nhãn: **[API]** hợp đồng elc-go · **[app cũ]** mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần quyết.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: nháp, chờ chủ dự án duyệt trước khi dựng · 2026-12-12 · người viết: Claude · issue elc-temp#232 (thuộc #171). Nhãn: **[API]** hợp đồng elc-go · **[app cũ]** mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần quyết.
 
 ## 1. Loại trang, ai vào
 Admin, khuôn **Danh sách** (thanh lọc · bảng · chi tiết), như Kênh liên hệ và Yêu cầu tư vấn. Route giữ `/admin/reviews` (không đổi URL). Nhân viên vào từ mục "Đánh giá sản phẩm" nhóm Yêu cầu. Trang chỉ đọc **[app cũ]**: không có nút ẩn/hiện hay xoá.

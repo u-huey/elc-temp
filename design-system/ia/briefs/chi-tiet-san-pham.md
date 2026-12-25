@@ -1,5 +1,5 @@
 # IA brief: Chi tiết sản phẩm (`/san-pham/[slug]`)
-Trạng thái: **bản nháp chờ chủ dự án duyệt** · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật · **[chat]** từ 22 ảnh chat khách · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: bản nháp chờ chủ dự án duyệt · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật · **[chat]** từ 22 ảnh chat khách · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết.
 Chưa audit trang hiện tại (HTML thật); brief này viết từ dữ liệu, chưa so với bố cục đang chạy.
 
 ## 1. Loại trang, ai vào, từ đâu

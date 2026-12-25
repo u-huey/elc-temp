@@ -1,5 +1,5 @@
 # IA brief: admin "Tổng quan" (/admin) [đề xuất]
-Trạng thái: **bản nháp, chờ chủ dự án duyệt** · 2026-12-15 · rút từ `ia/page-types.md` và mã hiện tại (`DashboardRex.tsx`). Nhãn: **[app]** mã hiện tại · **[đề xuất]** chưa duyệt.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: bản nháp, chờ chủ dự án duyệt · 2026-12-15 · rút từ `ia/page-types.md` và mã hiện tại (`DashboardRex.tsx`). Nhãn: **[app]** mã hiện tại · **[đề xuất]** chưa duyệt.
 
 ## 1. Loại trang, ai vào
 Admin, trang **tổng quan** (bảng điều khiển, chỉ đọc). Là trang đầu sau đăng nhập. Một `<h1>` "Tổng quan" **[app]**.

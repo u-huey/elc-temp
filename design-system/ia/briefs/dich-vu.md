@@ -1,5 +1,5 @@
 # IA brief: Dịch vụ (`/dich-vu` và `/dich-vu/[slug]`)
-Trạng thái: **bản nháp ngắn, chờ chủ dự án duyệt** · 2026-12-15 · người viết: Claude (worker S, #115). Nhãn: **[code]** rút từ mã hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho trang dịch vụ.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: bản nháp ngắn, chờ chủ dự án duyệt · 2026-12-15 · người viết: Claude (worker S, #115). Nhãn: **[code]** rút từ mã hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho trang dịch vụ.
 
 ## 1. Loại trang
 - **Hub `/dich-vu`**: trang điều hướng, chia **hai mảng** theo `SERVICE_LINES`: "Thi công hệ thống" (điều hòa trung tâm VRV, cấp gió tươi, lắp máy lạnh) và "Dịch vụ máy lạnh" (vệ sinh, sửa chữa, thu cũ đổi mới, cho thuê). Mỗi mảng một khối, mỗi dịch vụ một thẻ. **[code]**

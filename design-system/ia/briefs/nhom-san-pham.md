@@ -1,5 +1,5 @@
 # IA brief: nhóm sản phẩm (hub, nhóm, danh mục, thương hiệu)
-Trạng thái: **hồ sơ trang nháp, chờ ngồi bàn với chủ dự án** · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật (DB chỉ đọc) · **[app cũ]** lấy từ mã app hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho nhóm này: đo ở buổi bàn nếu cần.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: hồ sơ trang nháp, chờ ngồi bàn với chủ dự án · 2026-12-07 · người viết: Claude. Nhãn: **[đo]** số liệu thật (DB chỉ đọc) · **[app cũ]** lấy từ mã app hiện tại · **[đề xuất]** Claude đặt, chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho nhóm này: đo ở buổi bàn nếu cần.
 
 ## 1. Loại trang, ai vào, từ đâu
 App cũ phục vụ **bốn loại trang trong cùng một đường dẫn `/san-pham/[slug]`** **[app cũ]**: slug được tra trong bảng URL rồi ra một trong: **sản phẩm** (đã làm), **nhóm** (4), **danh mục** (16), **thương hiệu** (12). Cộng trang **hub `/san-pham`** (lưới các nhóm). Nhóm, danh mục và thương hiệu cùng một khuôn **danh sách** có lọc; hub là trang điều hướng.

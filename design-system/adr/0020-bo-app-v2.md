@@ -1,5 +1,5 @@
 # ADR-0020: bỏ app `v2/`, chỉ còn một app
-- **Trạng thái:** Proposed · **Ngày:** 2026-12-25 · **Người quyết:** chủ dự án (duyệt bằng việc merge PR)
+- **Trạng thái:** Accepted (2026-12-25) · **Ngày:** 2026-12-25 · **Người quyết:** chủ dự án (duyệt bằng việc merge PR)
 
 ## Bối cảnh
 Giao diện mới đã nằm trong app gốc và là mặc định (admin 12/12, khách 13/12). `v2/` đóng băng từ 2026-12-08.

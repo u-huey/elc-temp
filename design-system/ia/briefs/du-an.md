@@ -1,5 +1,5 @@
 # IA brief: dự án (danh sách `/du-an`, phân khúc `/du-an/[loại]`, chi tiết `/du-an/[slug]`)
-Trạng thái: **bản nháp [đề xuất], chờ chủ dự án duyệt** · 2026-12-15. Nhãn: **[app cũ]** lấy từ mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho nhóm trang này.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: bản nháp [đề xuất], chờ chủ dự án duyệt · 2026-12-15. Nhãn: **[app cũ]** lấy từ mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho nhóm trang này.
 
 ## 1. Loại trang, ai vào
 Cùng đường dẫn `/du-an/[slug]`, slug tra bằng bảng URL ra một trong hai **[app cũ]**: **phân khúc** (loại công trình, dùng lại khuôn danh sách) hoặc **dự án** (trang chi tiết). `/du-an` là danh sách tất cả.

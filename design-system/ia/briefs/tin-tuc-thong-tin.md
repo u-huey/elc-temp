@@ -1,5 +1,5 @@
 # IA brief: tin tức, thông tin, trang tĩnh (bài viết)
-Trạng thái: **bản nháp [đề xuất], chờ ngồi bàn với chủ dự án** · 2026-12-15 · người viết: Claude (worker N). Nhãn: **[app cũ]** lấy từ mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho nhóm này.
+Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án chốt 2026-12-25, elc-temp#168)**; trạng thái cũ: bản nháp [đề xuất], chờ ngồi bàn với chủ dự án · 2026-12-15 · người viết: Claude (worker N). Nhãn: **[app cũ]** lấy từ mã hiện tại · **[đề xuất]** chưa duyệt · **[hỏi]** cần chủ dự án quyết. Chưa đo GA4/GSC riêng cho nhóm này.
 
 ## 1. Năm route, ba khuôn
 | Route | Dữ liệu | Khuôn |

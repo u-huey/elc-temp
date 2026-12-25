@@ -23,7 +23,7 @@ ALIASES = ("/about", "/contact", "/privacy")
 PROBE = "/elc-ma-tran-khong-co"  # in no table, in no build: the answer for a path nobody knows
 MARKDOWN = "text/markdown"
 DEFAULT_SPECIAL = {"/robots.txt": 200, "/sitemap.xml": 200, "/llms.txt": 200, "/llms-full.txt": 200,
-                   "/.well-known/security.txt": 200}
+                   "/.well-known/apple-app-site-association": 200}
 MISSING_ROW = "(không có dòng trong bảng)"
 
 Table = namedtuple("Table", "redirects live gone")

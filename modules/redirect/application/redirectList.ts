@@ -7,7 +7,7 @@ export const NEW_ID = "moi";
 
 const SOURCES = ["manual", "auto", "import"] as const;
 
-export type RedirectTab = "list" | "versions";
+type RedirectTab = "list" | "versions";
 
 export interface RedirectListParams {
   source: RedirectSource | null;

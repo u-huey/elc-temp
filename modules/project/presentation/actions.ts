@@ -299,10 +299,6 @@ async function fetchProjects(options: ProjectFilter | undefined, headers: Record
 
 type CountOptions = Pick<ProjectFilter, "projectTypeId" | "categorySlug" | "categorySlugs" | "serviceSlug" | "serviceSlugs" | "isPublished" | "isFeatured" | "search" | "includeDeleted">;
 
-export async function countProjectsAction(options?: CountOptions) {
-  return fetchProjectCount(options, {});
-}
-
 // Staff-only: counts drafts too (dashboard).
 export async function countProjectsAdminAction(options?: CountOptions) {
   return fetchProjectCount(options, await authHeaders());

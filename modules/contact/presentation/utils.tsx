@@ -16,7 +16,7 @@ import { cn } from "@/shared/lib/utils";
 
 import * as React from "react";
 
-export const getContactIcon = (type: string) => {
+const getContactIcon = (type: string) => {
   const icons: Record<string, React.ElementType> = {
     phone: PhoneIcon,
     email: EnvelopeSimpleIcon,
@@ -64,4 +64,3 @@ export function ContactIcon({ type, className, ...props }: ContactIconProps) {
     </span>
   );
 }
-

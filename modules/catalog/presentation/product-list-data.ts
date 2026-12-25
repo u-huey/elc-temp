@@ -5,7 +5,7 @@ import { resolveProductDisplayPrice } from "@/modules/catalog/domain/price";
 import type { ProductWithRelations } from "@/modules/catalog/domain";
 import { ResolvedEntity } from "@/modules/catalog/presentation/resolveProductPath";
 import type { SearchEntity } from "@/modules/catalog/presentation/search-entity";
-import { MERCHANT_RETURN_POLICY, MERCHANT_SHIPPING_DETAILS } from "@/modules/catalog/presentation/components/public/ProductDetailModule";
+import { MERCHANT_RETURN_POLICY, MERCHANT_SHIPPING_DETAILS } from "@/modules/catalog/presentation/product-detail-data";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { CategoryWithGroup } from "@/modules/category/domain/types";
 import { HpPage } from "@/modules/hp-page/domain/types";
@@ -18,7 +18,7 @@ import { AVAILABILITY_SCHEMA, BASE_URL, BRAND_SAME_AS } from "@/shared/lib/seo-s
 // No pagination/infinite-scroll — renders the full matching catalog for the
 // category/brand/group in one shot (small catalog, largest single category
 // ~59 products).
-export const LIST_LIMIT = 1000;
+const LIST_LIMIT = 1000;
 
 // group/brand pages can aggregate well beyond any single category's real
 // scale (the "Máy lạnh" group: 130 products across 6 categories; Daikin
@@ -33,7 +33,7 @@ export const LIST_LIMIT = 1000;
 // reach: group/brand pages already link to every real child category
 // (`childCategories` quick-nav below), which list their full products with
 // full schema, and sitemap.xml lists every product URL directly regardless.
-export const PREVIEW_LIMIT = 48;
+const PREVIEW_LIMIT = 48;
 
 export type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -41,7 +41,6 @@ function firstParam(sp: SearchParams, key: string): string | undefined {
   const v = sp[key];
   return Array.isArray(v) ? v[0] : v;
 }
-
 
 export async function loadProductListData(entity: ResolvedEntity | SearchEntity, sp: SearchParams) {
   if (!entity) {

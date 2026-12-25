@@ -11,7 +11,6 @@ vi.mock("@/shared/lib/content-variables", () => ({ resolveContentVariablesInDoc:
 vi.mock("@/modules/catalog/presentation/components/public/ProductFilterDialogButton", () => ({ ProductFilterDialogButton: () => null }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSearchBox", () => ({ ProductSearchBox: () => null }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSortSelect", () => ({ ProductSortSelect: () => null }));
-vi.mock("@/modules/catalog/presentation/components/public/ProductDetailModule", () => ({ MERCHANT_RETURN_POLICY: {}, MERCHANT_SHIPPING_DETAILS: {} }));
 vi.mock("@/modules/event/presentation/components/TrackSearch", () => ({ TrackSearch: (p: { term: string; results: number }) => <i data-track={p.term} data-results={p.results} /> }));
 
 import { ProductListModule } from "../ProductListModule";

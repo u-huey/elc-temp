@@ -2,7 +2,7 @@
 // each publish is a numbered version that can be restored.
 import type { RedirectSource } from "./types";
 
-export type DraftAction = "upsert" | "delete";
+type DraftAction = "upsert" | "delete";
 
 export interface RedirectDraft {
   fromPath: string;

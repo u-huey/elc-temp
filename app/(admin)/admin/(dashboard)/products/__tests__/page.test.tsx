@@ -7,7 +7,6 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/modules/auth/server", () => ({ getCurrentUser: async () => ({ role: "admin" }) }));
 vi.mock("@/modules/auth/infrastructure/authRepo", () => ({ authRepo: {} }));
-vi.mock("@/modules/catalog", () => ({ ProductManagement: () => null }));
 vi.mock("@/modules/catalog/presentation/components/ProductsRex", () => ({
   ProductsRex: () => null,
   ProductsRexSkeleton: () => null,

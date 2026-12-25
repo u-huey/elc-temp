@@ -76,14 +76,14 @@ export const PRODUCT_URGENCY_OPTIONS: ChoiceOption[] = [
   { value: "trong-tuan", label: "Trong tuần này" },
   { value: "tham-khao", label: "Chỉ tham khảo" },
 ];
-export const SERVICE_SUPPORT_TYPE_OPTIONS: ChoiceOption[] = [
+const SERVICE_SUPPORT_TYPE_OPTIONS: ChoiceOption[] = [
   { value: "maintenance", label: "Bảo dưỡng - vệ sinh định kỳ" },
   { value: "repair", label: "Sửa chữa - có sự cố" },
   { value: "tradein", label: "Thu cũ đổi máy mới" },
   { value: "install", label: "Lắp đặt máy mới" },
   { value: "rental", label: "Thuê máy" },
 ];
-export const RENTAL_DURATION_OPTIONS: ChoiceOption[] = [
+const RENTAL_DURATION_OPTIONS: ChoiceOption[] = [
   { value: "ngan-han", label: "Ngắn hạn (theo ngày/tuần)" },
   { value: "theo-thang", label: "Theo tháng" },
   { value: "dai-han", label: "Theo mùa / dài hạn" },
@@ -93,7 +93,7 @@ export const DEVICE_COUNT_OPTIONS: ChoiceOption[] = [
   { value: "2-3", label: "2 - 3 thiết bị" },
   { value: ">3", label: "Trên 3 thiết bị" },
 ];
-export const SYMPTOM_OPTIONS: ChoiceOption[] = [
+const SYMPTOM_OPTIONS: ChoiceOption[] = [
   { value: "khong-lanh", label: "Không lạnh / không mát" },
   { value: "chay-nuoc", label: "Chảy nước" },
   { value: "mat-nguon", label: "Mất nguồn / không lên" },
@@ -106,7 +106,7 @@ export const CONDITION_OPTIONS: ChoiceOption[] = [
   { value: "loi-nhe", label: "Có lỗi nhỏ" },
   { value: "hong", label: "Đã hỏng hẳn" },
 ];
-export const ACCESS_DIFFICULTY_OPTIONS: ChoiceOption[] = [
+const ACCESS_DIFFICULTY_OPTIONS: ChoiceOption[] = [
   { value: "tang-tret", label: "Tầng trệt / ban công dễ vào" },
   { value: "thang-thuong", label: "Trên cao, cần thang thường" },
   { value: "chung-cu-cao-tang", label: "Chung cư cao tầng, cần thiết bị chuyên dụng" },

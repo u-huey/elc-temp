@@ -23,7 +23,7 @@ const lineLabel = (line: unknown): string | null =>
   typeof line === "string" && line in SERVICE_LINES ? SERVICE_LINES[line as ServiceLine].label : null;
 
 // `description` is a plain string today but is jsonb upstream: accept either.
-export function descriptionText(d: unknown): string {
+function descriptionText(d: unknown): string {
   if (d === null || d === undefined) return "";
   if (typeof d === "string") {
     const s = d.trim();

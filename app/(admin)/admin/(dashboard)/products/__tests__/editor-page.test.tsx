@@ -10,10 +10,6 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/modules/auth/server", () => ({ getCurrentUser: async () => ({ role: "admin" }) }));
 vi.mock("@/modules/auth/infrastructure/authRepo", () => ({ authRepo: {} }));
-vi.mock("@/modules/catalog", () => ({
-  ProductForm: () => null,
-  getProductByIdAction: async () => ({ data: { id: "p1" }, error: null }),
-}));
 vi.mock("@/modules/catalog/presentation/components/ProductEditRex", () => ({
   ProductEditRex: () => null,
   productEditTitle: async () => "Sửa",

@@ -6,9 +6,9 @@ import type { AttributeValue } from "./types";
 // admin-picked select attribute (cong_suat_lam_lanh_hp), never computed.
 const BTU_PER_KW = 3412.14;
 
-export const CAPACITY_BTU_ATTRIBUTE_CODE = "cong_suat_lam_lanh_btu";
+const CAPACITY_BTU_ATTRIBUTE_CODE = "cong_suat_lam_lanh_btu";
 
-export function btuToKw(btu: number): string {
+function btuToKw(btu: number): string {
   return (btu / BTU_PER_KW).toFixed(2);
 }
 

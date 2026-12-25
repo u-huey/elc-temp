@@ -5,8 +5,8 @@ import type { ProjectWithCategory } from "../domain/types";
 /** Trang Dự án (khuôn Danh sách CRUD): mọi trạng thái lọc nằm trên URL. Dữ liệu ít nên tải hết rồi lọc ở server Next. */
 export const PAGE_SIZE = 20;
 
-export type ProjectStatusFilter = "shown" | "hidden";
-export type ProjectCondition = "new" | "used";
+type ProjectStatusFilter = "shown" | "hidden";
+type ProjectCondition = "new" | "used";
 
 export interface ProjectListParams {
   status: ProjectStatusFilter | null;

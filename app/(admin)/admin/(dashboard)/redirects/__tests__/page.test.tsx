@@ -1,8 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/redirect/presentation/components/RedirectManagement", () => ({
-  RedirectManagement: () => null,
-}));
 vi.mock("@/modules/redirect/presentation/components/RedirectsRex", () => ({
   RedirectsRex: () => null,
   RedirectsRexSkeleton: () => null,

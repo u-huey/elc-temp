@@ -11,12 +11,12 @@ export const ORGANIZATION_DESCRIPTION =
 
 // Cách khách gọi và tên kỹ thuật của cùng một thứ. Một nguồn cho llms.txt và
 // JSON-LD Organization (knowsAbout) để AI nối "máy lạnh trung tâm" với VRV/VRF.
-export const HVAC_TERM_GROUPS = [
+const HVAC_TERM_GROUPS = [
   { names: ["Điều hòa trung tâm VRV/VRF", "Máy lạnh trung tâm", "Điều hòa trung tâm", "VRV", "VRF"] },
   { names: ["Hệ thống cấp khí tươi thu hồi nhiệt ERV/HRV", "Thông gió thu hồi nhiệt", "Khí tươi", "ERV", "HRV"] },
 ] as const;
 
-export const HVAC_KNOWS_ABOUT: string[] = HVAC_TERM_GROUPS.flatMap((g) => [...g.names]);
+const HVAC_KNOWS_ABOUT: string[] = HVAC_TERM_GROUPS.flatMap((g) => [...g.names]);
 
 // sameAs is pure entity disambiguation ("this Brand named X is the same
 // entity as the one described at this URL") — NOT an authorized-dealer or

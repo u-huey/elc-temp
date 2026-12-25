@@ -85,7 +85,7 @@ async function getCachedProductDetailData() {
   };
 }
 
-export function groupAttributes(product: ProductWithRelations) {
+function groupAttributes(product: ProductWithRelations) {
     const rows = (product.attributeValues || []).filter(
       (av) =>
         av.valueText ||

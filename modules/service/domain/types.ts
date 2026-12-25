@@ -3,7 +3,6 @@ export type { ImageAsset };
 import type { TitleAlign } from "@/shared/lib/title-align";
 import type { ServiceLine } from "./line";
 import type { BriefField } from "./brief-fields";
-export type { BriefField };
 
 type Json =
   | string

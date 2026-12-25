@@ -1,8 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/redirect/presentation/components/UrlLedger", () => ({
-  UrlLedger: () => null,
-}));
 vi.mock("@/modules/redirect/presentation/components/UrlsRex", () => ({
   UrlsRex: () => null,
   UrlsRexSkeleton: () => null,

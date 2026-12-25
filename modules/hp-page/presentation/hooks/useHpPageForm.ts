@@ -15,7 +15,7 @@ import { createHpPageAction, updateHpPageAction } from "../actions";
 export type HpPageFormValues = z.infer<typeof createHpPageSchema>;
 
 /** Giá trị đầu của form: theo trang đang sửa, rỗng khi thêm mới. */
-export function hpPageFormValues(page: HpPage | "new" | null): HpPageFormValues {
+function hpPageFormValues(page: HpPage | "new" | null): HpPageFormValues {
   const p = page && page !== "new" ? page : null;
   return {
     name: p?.name ?? "",

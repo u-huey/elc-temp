@@ -4,7 +4,7 @@
  * và từ chối thiếu thuộc tính bắt buộc, nên giao diện phải lọc, nhắc và bỏ giá trị thừa trước khi Lưu.
  */
 
-export type AttrDataType =
+type AttrDataType =
   "number" | "text" | "boolean" | "select" | "multiselect";
 
 export type AttrDef = {
@@ -28,7 +28,7 @@ export type AttrValue = {
   valueOptions?: string[] | null;
 };
 
-export const COMMON_GROUP = "Chung";
+const COMMON_GROUP = "Chung";
 
 export function applicableDefinitions<T extends AttrDef>(
   defs: T[],

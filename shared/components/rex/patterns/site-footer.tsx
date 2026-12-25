@@ -2,7 +2,7 @@
 // Đổi theo cỡ màn như Rex: dưới 640px logo ở hàng trên (không đường kẻ); 640-1279px logo + đường kẻ ở hàng trên, câu xuống hàng dưới; từ 1280px một hàng, câu nằm bên phải.
 import { Logo } from "@/shared/components/rex/patterns/logo"
 
-export const FOOTER_ABOUT =
+const FOOTER_ABOUT =
   "Điện máy ELC là nhà thầu thiết kế và thi công điều hòa VRV/VRF (máy lạnh trung tâm), máy lạnh dân dụng, thông gió thu hồi nhiệt ERV/HRV và cấp khí tươi, từ bản vẽ đến bàn giao, trên toàn quốc."
 
 export function SiteFooter() {

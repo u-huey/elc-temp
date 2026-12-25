@@ -1,10 +1,28 @@
 {
   "$schema": "https://unpkg.com/knip@latest/schema.json",
   "ignoreIssues": {
-    "shared/components/ui/**": ["exports", "types"]
+    "shared/components/ui/**": [
+      "exports",
+      "types"
+    ],
+    "shared/components/rex/ui/**": [
+      "exports",
+      "types",
+      "files"
+    ],
+    "shared/lib/format.ts": [
+      "files",
+      "exports"
+    ]
   },
   "ignoreDependencies": [
     "sharp",
     "@types/google.accounts"
-  ]
+  ],
+  "vitest": {
+    "config": [
+      "vitest.config.*",
+      "vitest.standalone.config.ts"
+    ]
+  }
 }

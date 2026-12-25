@@ -14,11 +14,11 @@ import { richTextToMarkdown } from "./richtext-to-markdown";
 export const PRODUCT_LIST_CAP = 500;
 const LIST_CONTENT_MAX_CHARS = 3000;
 
-export const SAN_PHAM_URL = `${BASE_URL}/san-pham`;
+const SAN_PHAM_URL = `${BASE_URL}/san-pham`;
 const productUrl = (slug: string) => `${SAN_PHAM_URL}/${slug}`;
 
 const vnd = new Intl.NumberFormat("vi-VN");
-export function formatVnd(n: number): string {
+function formatVnd(n: number): string {
   return `${vnd.format(n)} VND`;
 }
 
@@ -56,7 +56,7 @@ export interface ProductExtras {
   services?: ProductServiceLink[];
 }
 
-export interface ProductServiceLink {
+interface ProductServiceLink {
   title: string;
   slug: string;
   description?: string | null;
@@ -270,7 +270,7 @@ export function buildProductListMarkdown(input: {
   return out.join("\n");
 }
 
-export interface IndexProductItem extends ProductListItem {
+interface IndexProductItem extends ProductListItem {
   /** Default variant's original (compare-at) price. */
   compareAtPrice?: number | null;
 }

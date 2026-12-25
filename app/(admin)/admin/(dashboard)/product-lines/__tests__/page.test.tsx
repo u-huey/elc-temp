@@ -1,6 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/product-line", () => ({ ProductLineManagement: () => null }));
 vi.mock("@/modules/product-line/presentation/components/ProductLinesRex", () => ({
   ProductLinesRex: () => null,
   ProductLinesRexSkeleton: () => null,

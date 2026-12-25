@@ -6,7 +6,7 @@ import type { Service } from "../domain/types";
 /** Trang Dịch vụ (khuôn Danh sách CRUD): mọi trạng thái lọc nằm trên URL. Dữ liệu ít nên tải hết rồi lọc ở server Next. */
 export const PAGE_SIZE = 20;
 
-export type ServiceStatusFilter = "shown" | "hidden";
+type ServiceStatusFilter = "shown" | "hidden";
 
 export interface ServiceListParams {
   status: ServiceStatusFilter | null;

@@ -16,7 +16,7 @@ export const COMPANY = {
   founded: "25/11/2021",
 } as const;
 
-export interface HomeLink {
+interface HomeLink {
   label: string;
   href: string;
 }

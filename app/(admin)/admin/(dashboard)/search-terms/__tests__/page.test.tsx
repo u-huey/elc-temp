@@ -1,8 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/event/presentation/components/SearchTerms", () => ({
-  SearchTerms: () => null,
-}));
 vi.mock("@/modules/event/presentation/components/SearchTermsRex", () => ({
   SearchTermsRex: () => null,
   SearchTermsRexSkeleton: () => null,

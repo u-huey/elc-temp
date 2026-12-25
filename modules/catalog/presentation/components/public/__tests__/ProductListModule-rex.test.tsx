@@ -17,14 +17,8 @@ vi.mock("next/image", () => ({ default: (p: { alt: string; src: string }) => <sp
 vi.mock("@/modules/catalog/presentation/components/public/ProductFilterDialogButton", () => ({ ProductFilterDialogButton: () => <button data-control="filter">Lọc</button> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSearchBox", () => ({ ProductSearchBox: () => <form data-control="search" /> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSortSelect", () => ({ ProductSortSelect: () => <span data-control="sort" /> }));
-vi.mock("@/modules/catalog/presentation/components/public/ProductDetailModule", () => ({ MERCHANT_RETURN_POLICY: {}, MERCHANT_SHIPPING_DETAILS: {} }));
 vi.mock("@/modules/event/presentation/components/TrackSearch", () => ({ TrackSearch: (p: { term: string; results: number }) => <i data-track={p.term} data-results={p.results} /> }));
 vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: (p: { productSlug: string }) => <button data-buy={p.productSlug}>Mua ngay</button> }));
-vi.mock("@/shared/components/organisms/layout/user/breadcrumbs", () => ({ Breadcrumbs: () => <nav data-old="crumbs" /> }));
-vi.mock("@/shared/components/organisms/layout/user/recently-viewed-section", () => ({ RecentlyViewedSection: () => <i data-old="recent" /> }));
-vi.mock("@/shared/components/organisms/layout/user/scroll-to-top", () => ({ ScrollToTop: () => <i data-old="top" /> }));
-vi.mock("@/shared/components/organisms/layout/user/product-description", () => ({ ProductDescription: ({ children }: { children: React.ReactNode }) => <div data-old="desc">{children}</div> }));
-vi.mock("@/modules/catalog/presentation/components/ProductGrid", () => ({ ProductGrid: () => <ul data-old="grid" /> }));
 
 import { ProductListModule } from "../ProductListModule";
 import { searchEntity } from "../../../search-entity";

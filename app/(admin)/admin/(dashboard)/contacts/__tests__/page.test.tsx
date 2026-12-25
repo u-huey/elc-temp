@@ -1,8 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/contact/presentation/components/ContactManagement", () => ({
-  ContactManagement: () => null,
-}));
 vi.mock("@/modules/contact/presentation/components/ContactsRex", () => ({
   ContactsRex: () => null,
   ContactsRexSkeleton: () => null,

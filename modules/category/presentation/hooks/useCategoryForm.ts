@@ -25,7 +25,7 @@ export type CategoryFormValues = {
 };
 
 /** Giá trị đầu của form: theo danh mục đang sửa, rỗng khi thêm mới. */
-export function categoryFormValues(category: Category | "new" | null): CategoryFormValues {
+function categoryFormValues(category: Category | "new" | null): CategoryFormValues {
   const c = category && category !== "new" ? category : null;
   return {
     name: c?.name ?? "",

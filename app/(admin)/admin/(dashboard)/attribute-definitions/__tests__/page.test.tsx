@@ -1,6 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/attribute-definition", () => ({ AttributeDefinitionManagement: () => null }));
 vi.mock("@/modules/attribute-definition/presentation/components/AttributesRex", () => ({
   AttributesRex: () => null,
   AttributesRexSkeleton: () => null,

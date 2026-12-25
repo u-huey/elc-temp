@@ -6,10 +6,6 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${to}`);
   },
 }));
-vi.mock("@/modules/service", () => ({
-  ServiceManagement: () => null,
-  getServicesAction: async () => ({ data: [] }),
-}));
 vi.mock("@/modules/category/presentation/actions", () => ({
   getCategoriesAction: async () => ({ data: [] }),
 }));

@@ -8,7 +8,6 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/modules/auth/server", () => ({ getCurrentUser: async () => state.user }));
 vi.mock("@/modules/auth/infrastructure/authRepo", () => ({ authRepo: {} }));
-vi.mock("@/modules/admin-users", () => ({ UsersManagement: () => null }));
 vi.mock("@/modules/admin-users/presentation/components/UsersRex", () => ({
   UsersRex: () => null,
   UsersRexSkeleton: () => null,

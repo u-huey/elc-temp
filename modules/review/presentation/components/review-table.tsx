@@ -10,7 +10,7 @@ import { reviewListHref, type ReviewListParams } from "../../application/reviewL
 import type { AdminReview } from "../../domain";
 import { ReviewStars } from "./review-stars";
 
-export const reviewDate = (iso: string) =>
+const reviewDate = (iso: string) =>
   new Date(iso).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", day: "2-digit", month: "2-digit", year: "numeric" });
 
 function StatusBadge({ published }: { published: boolean }) {

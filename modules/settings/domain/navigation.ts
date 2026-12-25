@@ -24,7 +24,7 @@ export interface NavGroup {
   columns?: NavColumn[];
 }
 
-export interface BrandNavRef {
+interface BrandNavRef {
   id: string;
   name: string;
   slug: string;
@@ -32,7 +32,7 @@ export interface BrandNavRef {
   orderIndex?: number;
 }
 
-export interface NamedSlugRef {
+interface NamedSlugRef {
   id: string;
   name: string;
   slug: string;

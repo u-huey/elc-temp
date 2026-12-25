@@ -8,7 +8,7 @@ import { createPageAction, updatePageAction } from "../actions";
 import type { PageFormValues } from "./usePageForm";
 
 /** Giá trị đầu của form: theo trang đang sửa, rỗng khi thêm mới. */
-export function pageFormValues(p: Page | null): PageFormValues {
+function pageFormValues(p: Page | null): PageFormValues {
   return {
     title: p?.title ?? "",
     titleAlign: p?.titleAlign ?? "center",

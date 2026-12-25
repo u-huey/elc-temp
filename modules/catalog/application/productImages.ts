@@ -3,7 +3,7 @@ import type { ImageAsset } from "@/shared/lib/image-asset";
 /** Tối đa ảnh trên một sản phẩm: đủ cho bộ ảnh đầy đủ, chặn tải nhầm cả thư mục. */
 export const MAX_IMAGES = 20;
 /** Ảnh gốc quá lớn thì trình duyệt xử lý chậm; ảnh được thu nhỏ trước khi gửi nên giới hạn thoáng. */
-export const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
+const MAX_SOURCE_BYTES = 25 * 1024 * 1024;
 
 /** Đổi chỗ ảnh từ `from` sang `to`. Ra ngoài biên thì giữ nguyên. */
 export function moveImage<T>(list: T[], from: number, to: number): T[] {

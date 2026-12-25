@@ -16,12 +16,10 @@ vi.mock("@/modules/news/presentation/actions", () => ({
   getNewsBySlugAction: async (slug: string) => ({ data: news.list.find((n) => n.slug === slug) ?? null, error: null }),
 }));
 vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [], totalCount: 0 }) }));
-vi.mock("@/modules/catalog/presentation/components/ProductCard", () => ({ ProductCard: () => null }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Thân bài giả</p> }));
-vi.mock("@/shared/components/organisms/layout/user/share-button", () => ({ ShareButton: () => <button type="button">Chia sẻ</button> }));
 vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Thân bài giả</p> }));
 vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () => <button type="button">Chia sẻ</button> }));
 

@@ -5,7 +5,6 @@ vi.mock("next/navigation", () => ({
     throw new Error(`redirect:${to}`);
   },
 }));
-vi.mock("@/modules/page/presentation/components/PageManagement", () => ({ PageManagement: () => null }));
 vi.mock("@/modules/page/presentation/components/PagesRex", () => ({
   PagesRex: () => null,
   PagesRexSkeleton: () => null,

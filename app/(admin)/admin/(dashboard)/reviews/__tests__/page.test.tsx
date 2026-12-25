@@ -1,8 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/review/presentation/components/ReviewManagement", () => ({
-  ReviewManagement: () => null,
-}));
 vi.mock("@/modules/review/presentation/components/ReviewsRex", () => ({
   ReviewsRex: () => null,
   ReviewsRexSkeleton: () => null,

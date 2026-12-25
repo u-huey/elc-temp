@@ -1,11 +1,4 @@
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import type { Resolver } from "react-hook-form";
-import { toast } from "sonner";
-
-import { Page, createPageSchema, Json, TitleAlign } from "../../domain";
-import { createPageAction, updatePageAction } from "../actions";
+import { TitleAlign } from "../../domain";
 
 export type PageFormValues = {
   title: string;
@@ -17,59 +10,3 @@ export type PageFormValues = {
   metaTitle: string;
   metaDescription: string;
 };
-
-export function usePageForm(
-  editingPage: Page | null,
-  onClose: () => void
-) {
-  const queryClient = useQueryClient();
-
-  const form = useForm<PageFormValues>({
-    resolver: standardSchemaResolver(createPageSchema) as unknown as Resolver<PageFormValues>,
-    defaultValues: {
-      title: "",
-      titleAlign: "center",
-      slug: "",
-      content: "",
-      isPublished: true,
-      orderIndex: 0,
-      metaTitle: "",
-      metaDescription: "",
-    },
-  });
-
-  const handleContentChange = (value: unknown) => {
-    form.setValue("content", value, { shouldDirty: true, shouldValidate: true });
-  };
-
-  const saveMutation = useMutation({
-    mutationFn: async (values: PageFormValues) => {
-      const payload = {
-        ...values,
-        content: JSON.parse(JSON.stringify(values.content)) as Json,
-      };
-      if (editingPage) {
-        return updatePageAction({
-          ...payload,
-          id: editingPage.id,
-        });
-      }
-      return createPageAction(payload);
-    },
-    onSuccess: (res) => {
-      if (res.error) {
-        toast.error(res.error);
-        return;
-      }
-      toast.success(editingPage ? "Đã cập nhật trang" : "Đã tạo trang");
-      onClose();
-      queryClient.invalidateQueries({ queryKey: ["pages"] });
-    },
-  });
-
-  return {
-    form,
-    saveMutation,
-    handleContentChange,
-  };
-}

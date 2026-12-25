@@ -1,8 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/dashboard/presentation/components/DashboardOverview", () => ({
-  DashboardOverview: () => null,
-}));
 vi.mock("@/modules/dashboard/presentation/components/DashboardRex", () => ({
   DashboardRex: () => null,
 }));

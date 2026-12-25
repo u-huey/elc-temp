@@ -8,9 +8,9 @@ import type { Inquiry } from "./types";
 // so the content (columns, labels, ordering) is testable without parsing an
 // .xlsx. The workbook itself is assembled in infrastructure/export-workbook.ts.
 
-export type ExportCell = string | number | Date | null;
+type ExportCell = string | number | Date | null;
 
-export interface ExportColumn {
+interface ExportColumn {
   header: string;
   /** Column width in characters. */
   width: number;

@@ -8,7 +8,7 @@ import { createNewsAction, updateNewsAction } from "../actions";
 import type { NewsFormValues } from "./useNewsForm";
 
 /** Giá trị đầu của form: theo bài đang sửa, rỗng khi thêm mới. */
-export function newsFormValues(n: News | null): NewsFormValues {
+function newsFormValues(n: News | null): NewsFormValues {
   return {
     title: n?.title ?? "",
     titleAlign: n?.titleAlign ?? "center",

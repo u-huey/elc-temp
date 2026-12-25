@@ -97,7 +97,7 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
   )
 }
 
-export function ZaloProductButton({ product, price, label = "Nhắn Zalo", className }: { product: ProductWithRelations; price: number; label?: string; className?: string }) {
+function ZaloProductButton({ product, price, label = "Nhắn Zalo", className }: { product: ProductWithRelations; price: number; label?: string; className?: string }) {
   const contacts = useContacts()
   const zalo = contacts.find((c) => c.type === "zalo" && c.isActive) ?? contacts.find((c) => c.type === "zalo")
   const phone = contacts.find((c) => c.type === "phone" && c.isActive)

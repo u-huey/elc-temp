@@ -1,8 +1,5 @@
 import { describe,expect,it,vi } from "vitest";
 
-vi.mock("@/modules/catalog/presentation/components/CatalogPageManagement", () => ({
-  CatalogPageManagement: () => null,
-}));
 vi.mock("@/modules/catalog/presentation/components/CatalogPageEditRex", () => ({
   CatalogPageEditRex: () => null,
 }));

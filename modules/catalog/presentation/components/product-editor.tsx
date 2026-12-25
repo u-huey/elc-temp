@@ -67,7 +67,7 @@ import { ProductImagesPane } from "./product-images-pane";
 import { ProductRevisionPane } from "./product-revision-pane";
 import { ProductSeoPane } from "./product-seo-pane";
 import { mapProductToFormValues } from "../../application/productFormValues";
-import { type Revision, revisionChanges } from "../../application/productRevision";
+import { needsReview, type Revision, revisionChanges } from "../../application/productRevision";
 import { ProductSpecsPane } from "./product-specs-pane";
 import { ProductVariantsPane } from "./product-variants-pane";
 import {
@@ -176,7 +176,8 @@ export function ProductEditor({
     optionsFields,
     appendOption,
     removeOption,
-  } = useProductForm(product, () => router.refresh());
+  } = useProductForm(product, () => router.refresh(), role === "user" ? revision?.payload : undefined);
+  const reviewed = needsReview(product.status, role);
   const { control, formState, handleSubmit, reset, setValue } = form;
   const dirty = formState.isDirty;
   const saving = saveMutation.isPending;
@@ -339,7 +340,7 @@ export function ProductEditor({
         disabled={!dirty || busy}
         className={cn("flex-1", FOCUS)}
       >
-        {saving ? "Đang lưu…" : "Lưu thay đổi"}
+        {saving ? "Đang lưu…" : reviewed ? "Gửi duyệt" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -627,7 +628,7 @@ export function ProductEditor({
           <div className="hidden flex-col gap-4 rounded-xl bg-card p-6 lg:flex">
             {/* Giữ sẵn 3 dòng (câu dài nhất) để nút Lưu không nhảy khi vừa sửa. */}
             <p className="min-h-15 text-sm text-muted-foreground" aria-live="polite">
-              {saveNote(dirty, product.status)}
+              {saveNote(dirty, product.status, role)}
             </p>
             <div className="flex gap-2">{saveButtons}</div>
             {SECTIONS.length > 1 && (
@@ -656,7 +657,7 @@ export function ProductEditor({
       {/* Điện thoại: thanh Lưu dính dưới, luôn ở đó (không nhảy bố cục khi vừa sửa). */}
       <div className="sticky bottom-0 z-10 -mx-1.5 -mb-1.5 flex flex-col gap-2 bg-background p-3 lg:hidden">
         <p className="text-xs text-muted-foreground" aria-live="polite">
-          {saveNote(dirty, product.status)}
+          {saveNote(dirty, product.status, role)}
         </p>
         <div className="flex gap-2">{saveButtons}</div>
       </div>

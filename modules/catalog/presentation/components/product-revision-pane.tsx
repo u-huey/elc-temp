@@ -20,7 +20,7 @@ import { Field, FieldLabel } from "@/shared/components/rex/ui/field";
 import { Textarea } from "@/shared/components/rex/ui/textarea";
 
 import type { Revision, RevisionChange } from "../../application/productRevision";
-import { approveRevisionAction, rejectRevisionAction } from "../actions";
+import { approveRevisionAction, discardRevisionAction, rejectRevisionAction } from "../actions";
 
 const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
@@ -66,14 +66,16 @@ export function ProductRevisionPane({
   const [pending, startPending] = useTransition();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
+  const [discarding, setDiscarding] = useState(false);
   const waiting = revision.status === "pending";
 
-  function decide(action: () => ReturnType<typeof approveRevisionAction>, done: string) {
+  function decide(action: () => Promise<{ error: string | null }>, done: string) {
     startPending(async () => {
       const res = await action();
-      if (res.error) return void toast.error(res.error);
       setRejecting(false);
-      toast.success(done);
+      setDiscarding(false);
+      if (res.error) toast.error(res.error);
+      else toast.success(done);
       router.refresh();
     });
   }
@@ -81,7 +83,11 @@ export function ProductRevisionPane({
   return (
     <Pane
       title={waiting ? "Bản sửa chờ duyệt" : "Bản sửa bị trả về"}
-      description="Khách vẫn thấy bản đang hiện, chưa thấy các thay đổi dưới đây."
+      description={
+        canDecide
+          ? "Khách vẫn thấy bản đang hiện, chưa thấy các thay đổi dưới đây."
+          : "Khách vẫn thấy bản đang hiện. Ô nhập bên dưới đang giữ bản sửa này."
+      }
     >
       {!waiting && revision.reason && (
         <p className="text-sm text-pretty [overflow-wrap:anywhere]">Lý do: {revision.reason}</p>
@@ -121,6 +127,34 @@ export function ProductRevisionPane({
           </Button>
         </div>
       )}
+
+      {!canDecide && (
+        <Button variant="secondary" disabled={pending} onClick={() => setDiscarding(true)} className={`w-fit ${FOCUS}`}>
+          Huỷ bản sửa
+        </Button>
+      )}
+
+      <AlertDialog open={discarding} onOpenChange={setDiscarding}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Huỷ bản sửa này?</AlertDialogTitle>
+            <AlertDialogDescription>Các thay đổi chưa duyệt và phần đang nhập chưa gửi sẽ bỏ, sản phẩm giữ bản đang hiện.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="secondary" className={FOCUS}>
+              Giữ lại
+            </AlertDialogCancel>
+            <Button
+              variant="destructive"
+              disabled={pending}
+              onClick={() => decide(() => discardRevisionAction(productId), "Đã huỷ bản sửa.")}
+              className={FOCUS}
+            >
+              Huỷ bản sửa
+            </Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog open={rejecting} onOpenChange={setRejecting}>
         <AlertDialogContent size="sm">

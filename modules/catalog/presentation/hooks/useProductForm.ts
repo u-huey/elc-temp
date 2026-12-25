@@ -10,6 +10,7 @@ import { generateSlug } from "@/shared/lib/helpers";
 
 import { createProductSchema, ProductWithRelations, VARIANT_STOCK_STATUS, CreateProductInput, UpdateProductInput } from "../../domain";
 import { mapProductToFormValues, type ProductFormValues } from "../../application/productFormValues";
+import { withRevision } from "../../application/productRevision";
 import { createProductAction, updateProductAction } from "../actions";
 
 export type { ProductFormValues };
@@ -57,8 +58,10 @@ const EMPTY_DEFAULTS: ProductFormValues = {
 
 export function useProductForm(
   activeProduct: ProductWithRelations | "new" | null,
-  onClose: () => void
+  onClose: () => void,
+  pendingPayload?: Record<string, unknown>
 ) {
+  const saved = activeProduct && activeProduct !== "new" ? mapProductToFormValues(activeProduct) : EMPTY_DEFAULTS;
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
 
@@ -69,8 +72,7 @@ export function useProductForm(
   // correct and avoids a flash of empty fields on the edit route.
   const form = useForm<ProductFormValues>({
     resolver: standardSchemaResolver(createProductSchema) as unknown as Resolver<ProductFormValues>,
-    defaultValues:
-      activeProduct && activeProduct !== "new" ? mapProductToFormValues(activeProduct) : EMPTY_DEFAULTS,
+    defaultValues: pendingPayload ? withRevision(saved, pendingPayload) : saved,
   });
 
   // options/variants — nested manipulation (option values, variant
@@ -121,9 +123,8 @@ export function useProductForm(
         toast.error(res.error);
         return;
       }
-      toast.success(
-        activeProduct === "new" ? "Đã tạo sản phẩm" : "Đã cập nhật sản phẩm"
-      );
+      const done = activeProduct === "new" ? "Đã tạo sản phẩm" : "Đã cập nhật sản phẩm";
+      toast.success("sentForReview" in res ? "Đã gửi duyệt. Khách vẫn thấy bản cũ." : done);
       onClose();
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },

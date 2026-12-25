@@ -12,4 +12,9 @@ describe("saveNote", () => {
     expect(saveNote(true, PRODUCT_STATUS.PUBLISHED)).toMatch(/khách thấy ngay/);
     expect(saveNote(false, PRODUCT_STATUS.PUBLISHED)).toMatch(/đang hiện/i);
   });
+  it("nhân viên sửa sản phẩm đang hiện: nói rõ phải chờ duyệt", () => {
+    expect(saveNote(true, PRODUCT_STATUS.PUBLISHED, "user")).toMatch(/chờ quản trị viên duyệt/);
+    expect(saveNote(false, PRODUCT_STATUS.ARCHIVED, "user")).toMatch(/duyệt/);
+    expect(saveNote(true, PRODUCT_STATUS.DRAFT, "user")).toMatch(/Lưu xong mới đổi trạng thái/);
+  });
 });

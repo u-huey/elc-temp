@@ -69,6 +69,41 @@ describe("check-design", () => {
     expect(run().status).toBe(0);
   });
 
+  it.each([
+    ['const a = "x // y"; const b = "shadow-md";', "shadow"],
+    ['<p className="a //b shadow-md" />', "shadow"],
+    ['const a = "{/*"; const b = "shadow-md"; const c = "*/}";', "shadow"],
+    ["<div style={{ width: 120 }} />", "inline-px"],
+    ["<div style={{ minHeight: 40 }} />", "inline-px"],
+    ['<div className="shadow" />', "shadow"],
+    ['<div className="p-4 shadow rounded-md" />', "shadow"],
+    ['<div style={{ border: "1px solid #abc" }} />', "literal-color"],
+  ])("không lách được bằng %s", (code, rule) => {
+    put("app/bad.tsx", code);
+    expect(run().stdout).toContain(`app/bad.tsx:1  ${rule}`);
+  });
+
+  it.each([
+    '<a href="#add">x</a>',
+    'const link = { href: "#bad" };',
+    "<p>xem #307, #abc</p>",
+    "const shadow = 1;",
+    "<div style={{ width: 0, height: \"100%\" }} />",
+    "const x = 1; /* shadow-md */",
+  ])("không báo nhầm %s", (code) => {
+    put("app/ok.tsx", code);
+    expect(run().status).toBe(0);
+  });
+
+  it("quét mọi thư mục mã, trừ thư viện, script và test", () => {
+    for (const dir of ["components", "node_modules/pkg", "tests"]) mkdirSync(join(root, dir), { recursive: true });
+    put("node_modules/pkg/a.jsx", BAD.shadow);
+    put("tests/a.tsx", BAD.shadow);
+    expect(run().status).toBe(0);
+    put("components/a.tsx", BAD.shadow);
+    expect(run().stdout).toContain("components/a.tsx:1  shadow");
+  });
+
   it("vi phạm đã ghi mốc thì qua, thêm một cái thì đỏ", () => {
     put("app/old.tsx", BAD.shadow);
     run("--update");

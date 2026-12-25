@@ -1,21 +1,21 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const ROOTS = ["app", "shared", "modules"];
+const OUTSIDE = /^(node_modules|scripts|public|design-system|tests|e2e|coverage)$|^\./;
 const SKIP = /(^|\/)__tests__\/|^shared\/components\/rex\/ui\/|^shared\/styles\/|^app\/(typeset|globals)\.css$/;
 const BASELINE = "scripts/check-design.baseline.json";
 
 const RULES = {
   "tailwind-arbitrary": /(?<![^\s"'`:!])-?(?!(?:has|data|aria|in|group|peer|supports|nth)-)[a-z]+(?:-[a-z0-9]+)*-\[[^\]\s]+\]/gm,
-  "literal-color": /["'`]#[0-9a-fA-F]{3,8}["'`]|#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{3,4}\b|(?:color|background|fill|stroke|border)\s*[:=]\s*["']?#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl|oklch|oklab)a?\(/g,
+  "literal-color": /(?<!href\s*[:=]\s*\{?\s*)["'`]#[0-9a-fA-F]{3,8}["'`]|#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|(?<=(?:[:=(]\s*|gradient\([^\n]*,\s*|px\s+|solid\s+|dashed\s+|dotted\s+))(?<!href\s*[:=]\s*)#(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{3,4}\b|\b(?:rgb|hsl|oklch|oklab)a?\(/g,
   "icon-library": /from ["'](?:@fortawesome|@phosphor-icons|@tabler|react-icons|@heroicons)/g,
   "ios-zoom-input": /<Input\b[^>]*className="[^"]*(?<![:\w-])text-(?:sm|xs)\b/g,
   "z-index": /(?:^|[\s"'`:!\[])-?z-(?:\d+|\[|\()/gm,
-  shadow: /(?:^|[\s"'`:!])shadow-(?!(?:float|lift|surface|none)\b)[a-z0-9]+/gm,
+  shadow: /(?:^|[\s"'`:!])shadow-(?!(?:float|lift|surface|none)\b)[a-z0-9]+|(?<=["'`](?:[a-z0-9:_/.\[\]()!-]+ )*(?:[a-z0-9-]+:)*)shadow(?=[ "'`])/gm,
   motion: /(?:^|[\s"'`:!])(?:duration-\d+|delay-\d+|ease-(?:linear|in|out|in-out)\b)/gm,
-  "inline-px": /style=\{\{[^}]*(?:width|height|margin|padding)\s*:\s*["']?\d+px/g,
+  "inline-px": /style=\{\{[^}]*?\b(?:width|height|(?:min|max)(?:Width|Height)|(?:margin|padding)[A-Za-z]*)\s*:\s*(?:["']\d+(?:\.\d+)?px|[1-9]\d*(?![\w%.]))/g,
 };
-const COMMENTS = /\{\/\*[\s\S]*?\*\/\}|^[ \t]*\/\*[\s\S]*?\*\/|(?:^|[ \t])\/\/[^\n]*/gm;
+const STRING_OR_COMMENT = /("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\{\/\*[\s\S]*?\*\/\}|\/\*[\s\S]*?\*\/|(?<![^ \t\n;{}(),])\/\/[^\n]*/g;
 
 const walk = (dir) =>
   readdirSync(dir).flatMap((name) => {
@@ -24,8 +24,9 @@ const walk = (dir) =>
     return /\.([jt]sx?|css)$/.test(name) ? [path] : [];
   });
 
-const files = ROOTS.filter(existsSync)
-  .flatMap(walk)
+const files = readdirSync(".")
+  .filter((name) => !OUTSIDE.test(name))
+  .flatMap((name) => (statSync(name).isDirectory() ? walk(name) : /\.([jt]sx?|css)$/.test(name) ? [name] : []))
   .map((path) => relative(".", path))
   .filter((path) => !SKIP.test(path))
   .sort();
@@ -36,7 +37,7 @@ if (files.length === 0) {
 
 const found = {};
 for (const file of files) {
-  const code = readFileSync(file, "utf8").replace(COMMENTS, (match) => match.replace(/[^\n]/g, " "));
+  const code = readFileSync(file, "utf8").replace(STRING_OR_COMMENT, (match, text) => text ?? match.replace(/[^\n]/g, " "));
   const lines = code.split("\n");
   for (const [rule, pattern] of Object.entries(RULES)) {
     for (const match of code.matchAll(pattern)) {

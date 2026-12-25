@@ -114,8 +114,10 @@ describe("khớp cách Go áp bản sửa", () => {
   });
   it("biến thể thiếu is_active là bị tắt", () => {
     const { is_active: _, ...off } = samePayload.variants[0];
-    const [change] = revisionChanges(base, { variants: [off] }, names);
-    expect(change.after[0]).toContain("đang tắt");
+    for (const sent of [off, { ...off, is_active: null }]) {
+      const [change] = revisionChanges(base, { variants: [sent] }, names);
+      expect(change.after[0]).toContain("đang tắt");
+    }
   });
   it("giá vốn gửi kèm thì hiện", () => {
     const [change] = revisionChanges(base, { variants: [{ ...samePayload.variants[0], cost_price: 5000000 }] }, names);

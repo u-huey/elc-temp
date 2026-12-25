@@ -71,7 +71,7 @@ export function withRevision(base: ProductFormValues, payload: Row): ProductForm
     next.options ??= [];
     next.variants = rows(next.variants).map((v) => ({
       ...VARIANT_DEFAULTS,
-      ...v,
+      ...Object.fromEntries(Object.entries(v).filter(([, value]) => value !== null)),
       optionSelections: rows(v.optionSelections),
       components: rows(v.components).map((c) => ({ role: "", ...c })),
     }));

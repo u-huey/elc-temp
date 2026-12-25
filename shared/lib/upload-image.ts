@@ -1,11 +1,5 @@
 import { uploadImageAction } from "@/shared/lib/upload-actions";
 
-/**
- * Uploads an already-processed (WebP) image file/blob under a folder prefix
- * — mirrors the old Supabase Storage folder-per-entity convention — and
- * returns its public URL. Throws on failure so existing call sites'
- * try/catch + toast.error blocks keep working unchanged.
- */
 export async function uploadImageFile(file: Blob, folderPath: string, filename = "upload.webp"): Promise<string> {
   const { url } = await uploadImageFileWithVariants(file, folderPath, filename);
   return url;

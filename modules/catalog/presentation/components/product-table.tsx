@@ -140,7 +140,10 @@ export function ProductTable({
           </ItemContent>
           {(p.status !== PRODUCT_STATUS.PUBLISHED || p.hasPendingRevision) && (
             <ItemActions>
-              {p.hasPendingRevision ? <RevisionBadge /> : <StatusBadge status={p.status} />}
+              <span className="flex flex-col items-end gap-1">
+                {p.status !== PRODUCT_STATUS.PUBLISHED && <StatusBadge status={p.status} />}
+                {p.hasPendingRevision && <RevisionBadge />}
+              </span>
             </ItemActions>
           )}
         </>

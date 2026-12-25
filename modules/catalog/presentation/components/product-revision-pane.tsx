@@ -26,25 +26,24 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 
 function Side({ label, lines, images }: { label: string; lines: string[]; images?: string[] }) {
-  const empty = images ? images.length === 0 : lines.length === 0;
+  const empty = !images?.length && lines.length === 0;
   return (
     <div className="flex min-w-0 flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
       <span className="text-muted-foreground">{label}</span>
       {empty && <span>Để trống</span>}
-      {images ? (
+      {lines.map((line, i) => (
+        <p key={i} className="text-pretty [overflow-wrap:anywhere]">
+          {line}
+        </p>
+      ))}
+      {!!images?.length && (
         <ul className="flex flex-wrap gap-2">
           {images.map((src, i) => (
             <li key={`${src}:${i}`}>
-              <Image src={src} alt={`Ảnh ${i + 1}`} width={64} height={64} sizes="64px" className="size-16 rounded-sm object-cover" />
+              <Image unoptimized src={src} alt={`Ảnh ${i + 1}`} width={64} height={64} sizes="64px" className="size-16 rounded-sm object-cover" />
             </li>
           ))}
         </ul>
-      ) : (
-        lines.map((line, i) => (
-          <p key={i} className="text-pretty [overflow-wrap:anywhere]">
-            {line}
-          </p>
-        ))
       )}
     </div>
   );

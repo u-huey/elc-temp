@@ -72,7 +72,7 @@ describe("withRevision", () => {
     expect(next.name).toBe("Máy lạnh B");
     expect(next.categoryId).toBe("c2");
     expect(next.slug).toBe("may-lanh-a");
-    expect(next.variants[0]).toMatchObject({ mpn: "FTKB35", isComponentOnly: true, isActive: true, optionSelections: [{ optionName: "Màu", value: "Trắng" }], components: [{ componentIndex: 0, quantity: 2 }] });
+    expect(next.variants[0]).toMatchObject({ mpn: "FTKB35", isComponentOnly: true, isActive: false, optionSelections: [{ optionName: "Màu", value: "Trắng" }], components: [{ componentIndex: 0, quantity: 2 }] });
   });
 });
 
@@ -92,13 +92,58 @@ describe("revisionChanges", () => {
     expect(change).toMatchObject({ label: "Thông số", before: ["Gas: R32"], after: ["Gas: R410A"] });
   });
   it("mô tả đổi định dạng mà chữ giữ nguyên thì vẫn báo", () => {
-    const description = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Cũ", marks: [{ type: "link", attrs: { href: "https://x" } }] }] }] };
+    const description = { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "Cũ", marks: [{ type: "bold" }] }] }] };
     const [change] = revisionChanges(base, { description }, names);
-    expect(change.note).toMatch(/định dạng hoặc liên kết/);
+    expect(change.note).toMatch(/Chỉ đổi định dạng/);
   });
   it("ảnh trả đường dẫn để hiện hình", () => {
     const [change] = revisionChanges(base, { images: [{ url: "https://x/2.webp" }] }, names);
     expect(change.images).toEqual({ before: ["https://x/1.webp"], after: ["https://x/2.webp"] });
+  });
+});
+
+describe("khớp cách Go áp bản sửa", () => {
+  it("null là giữ nguyên, riêng mô tả thì xoá thật", () => {
+    const payload = { name: null, product_line_id: null, category_id: null, variants: null, images: null };
+    expect(revisionChanges({ ...base, productLineId: "l1" }, payload, names)).toEqual([]);
+    expect(revisionChanges(base, { description: null }, names).map((c) => c.label)).toEqual(["Mô tả"]);
+  });
+  it("gửi biến thể mà không gửi tuỳ chọn thì tuỳ chọn bị xoá", () => {
+    const [change] = revisionChanges({ ...base, options: [{ name: "Màu", values: ["Trắng"] }] }, { variants: samePayload.variants }, names);
+    expect(change).toMatchObject({ label: "Tuỳ chọn", before: ["Màu: Trắng"], after: [] });
+  });
+  it("biến thể thiếu is_active là bị tắt", () => {
+    const { is_active: _, ...off } = samePayload.variants[0];
+    const [change] = revisionChanges(base, { variants: [off] }, names);
+    expect(change.after[0]).toContain("đang tắt");
+  });
+  it("giá vốn gửi kèm thì hiện", () => {
+    const [change] = revisionChanges(base, { variants: [{ ...samePayload.variants[0], cost_price: 5000000 }] }, names);
+    expect(change.after[0]).toContain("giá vốn 5.000.000");
+  });
+});
+
+describe("không giấu nội dung", () => {
+  const doc = (...content: object[]) => ({ type: "doc", content });
+  const paragraph = (...content: object[]) => ({ type: "paragraph", content });
+  const old = { type: "text", text: "Cũ" };
+
+  it("ảnh, liên kết và số liệu tự động trong mô tả", () => {
+    const description = doc(
+      paragraph({ ...old, marks: [{ type: "link", attrs: { href: "https://x/link" } }] }),
+      { type: "image", attrs: { src: "https://x/quang-cao.webp", alt: "Gọi ngay" } },
+      paragraph({ type: "contentVariable", attrs: { metric: "priceMin", brandSlug: "daikin", resolvedText: null } }),
+    );
+    const [change] = revisionChanges(base, { description }, names);
+    expect(change.after.join("\n")).toContain("https://x/link");
+    expect(change.after.join("\n")).toContain("Gọi ngay");
+    expect(change.after.join("\n")).toContain("priceMin daikin");
+    expect(change.images?.after).toEqual(["https://x/quang-cao.webp"]);
+  });
+  it("chú thích, alt và ảnh cắt của bộ ảnh", () => {
+    const [change] = revisionChanges(base, { images: [{ url: "https://x/1.webp", caption: "Giá rẻ", cropVariants: { "1:1": "https://x/khac.webp" } }] }, names);
+    expect(change.after).toEqual(["Ảnh 1: Giá rẻ"]);
+    expect(change.images?.after).toEqual(["https://x/1.webp", "https://x/khac.webp"]);
   });
 });
 

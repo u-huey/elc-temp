@@ -252,7 +252,7 @@ def fake(role, stage):
             if key.endswith(".md"):
                 key = key[:-3]
             if key in table.live or key in ("/", "/dich-vu", "/gioi-thieu", "/logo.png", "/robots.txt", "/sitemap.xml",
-                                            "/llms.txt", "/llms-full.txt", "/.well-known/security.txt"):
+                                            "/llms.txt", "/llms-full.txt", "/.well-known/apple-app-site-association"):
                 return self.send(200, {})
             if nginx and stage != "after":
                 return self.send(410, {})

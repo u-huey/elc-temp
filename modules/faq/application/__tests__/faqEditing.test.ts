@@ -6,7 +6,7 @@ import {
   faqIssue,
   isFaqDirty,
   nextOrderIndex,
-  swapOrder,
+  swapIds,
 } from "../faqEditing";
 
 const faq = (id: string, orderIndex: number) => ({ id, orderIndex });
@@ -56,26 +56,14 @@ describe("nextOrderIndex", () => {
   });
 });
 
-describe("swapOrder", () => {
-  const list = [faq("a", 0), faq("b", 1), faq("c", 2)];
-  it("đổi chỗ hai mục kề nhau bằng cách trao order_index", () => {
-    expect(swapOrder(list, 1, -1)).toEqual([
-      { id: "b", orderIndex: 0 },
-      { id: "a", orderIndex: 1 },
-    ]);
-    expect(swapOrder(list, 1, 1)).toEqual([
-      { id: "b", orderIndex: 2 },
-      { id: "c", orderIndex: 1 },
-    ]);
-  });
-  it("hai mục trùng order_index vẫn đổi được (dữ liệu cũ toàn 0)", () => {
-    const same = [faq("a", 0), faq("b", 0), faq("c", 0)];
-    const r = swapOrder(same, 2, -1)!;
-    const idx = Object.fromEntries(r.map((u) => [u.id, u.orderIndex]));
-    expect(idx.c).toBeLessThan(idx.b);
+describe("swapIds", () => {
+  const list = [faq("a", 0), faq("b", 0), faq("c", 0)];
+  it("trả về cả danh sách id theo thứ tự mới", () => {
+    expect(swapIds(list, 1, -1)).toEqual(["b", "a", "c"]);
+    expect(swapIds(list, 1, 1)).toEqual(["a", "c", "b"]);
   });
   it("ra ngoài biên thì không làm gì", () => {
-    expect(swapOrder(list, 0, -1)).toBeNull();
-    expect(swapOrder(list, 2, 1)).toBeNull();
+    expect(swapIds(list, 0, -1)).toBeNull();
+    expect(swapIds(list, 2, 1)).toBeNull();
   });
 });

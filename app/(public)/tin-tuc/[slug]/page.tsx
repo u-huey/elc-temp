@@ -245,6 +245,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
             <FaqPane faqs={faqs} />
             {relatedProducts.length > 0 && (
               <Pane
+                className="@container"
                 title="Sản phẩm liên quan"
                 action={
                   relatedProductsEntity && relatedProductsTotal > relatedProducts.length ? (

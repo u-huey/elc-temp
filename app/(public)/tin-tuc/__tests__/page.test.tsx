@@ -19,8 +19,10 @@ vi.mock("@/modules/news/presentation/actions", () => ({
   getNewsAction: async () => ({ data: news.list, error: null }),
   getNewsBySlugAction: async (slug: string) => ({ data: news.list.find((n) => n.slug === slug) ?? null, error: null }),
 }));
-vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [], totalCount: 0 }) }));
-vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [{ id: "sp", name: "Máy", slug: "may" }], totalCount: 1 }) }));
+vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [{ id: "c1", name: "Bài", slug: "danh-muc" }], error: null }) }));
+vi.mock("@/shared/components/rex/product-list/product-card-rex", () => ({ ProductCardRex: () => <p>Thẻ sản phẩm</p> }));
+vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: () => null }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Thân bài giả</p> }));
@@ -59,6 +61,12 @@ describe("/tin-tuc", () => {
     expect(html).toContain('href="#muc-mot"');
     expect(html).toContain('aria-current="page"');
     expect(html).not.toMatch(/type-(headline|title|heading)|animate-fade-in-up/);
+  });
+
+  it("chi tiết: sản phẩm liên quan chia cột theo bề rộng khung, không theo màn hình", async () => {
+    const html = await detail("bai-mot");
+    expect(html).toContain("Sản phẩm liên quan");
+    expect(html.match(/<section[^>]*class="[^"]*@container/g)).toHaveLength(1);
   });
 
   it("chi tiết: bài không tồn tại hoặc chưa đăng thì 404", async () => {

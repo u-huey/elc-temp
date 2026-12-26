@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -74,6 +75,7 @@ export function ProjectEditor({
   services,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
   project: ProjectWithCategory | null;
   canDelete: boolean;
@@ -82,20 +84,25 @@ export function ProjectEditor({
   services: ServiceOption[];
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
   const [confirm, setConfirm] = useState(false);
   const { form, saveMutation, handleContentChange } = useProjectForm(
     project ?? "new",
-    // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    () => (project ? router.refresh() : router.push("/admin/projects")),
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (project) router.refresh();
+      else router.push("/admin/projects");
+    },
+    resubmit?.send,
   );
   const { control, formState, handleSubmit, reset, setValue, watch } = form;
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing;
-  const isNew = !project;
+  const isNew = resubmit ? resubmit.isCreate : !project;
 
   const save = handleSubmit(
     (values) => {
@@ -134,7 +141,7 @@ export function ProjectEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : project ? "Lưu thay đổi" : "Thêm dự án"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : project ? "Lưu thay đổi" : "Thêm dự án"}
       </Button>
     </>
   );
@@ -145,14 +152,14 @@ export function ProjectEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/projects"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/projects"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Dự án
+          {resubmit ? "Yêu cầu" : "Dự án"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {project?.title ?? "Thêm dự án"}
+          {resubmit ? "Sửa yêu cầu" : (project?.title ?? "Thêm dự án")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Dự án" href={changeHref} />}
       </div>
@@ -352,7 +359,7 @@ export function ProjectEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {project && (
+          {project && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/du-an/${slug}`}

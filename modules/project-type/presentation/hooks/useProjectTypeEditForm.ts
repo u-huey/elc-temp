@@ -25,7 +25,7 @@ function projectTypeFormValues(t: ProjectTypeWithCategories | null): ProjectType
 }
 
 /** Form trang sửa loại công trình (giao diện mới): cùng schema và cùng action với hộp thoại cũ. */
-export function useProjectTypeEditForm(t: ProjectTypeWithCategories | null, onSaved: () => void) {
+export function useProjectTypeEditForm(t: ProjectTypeWithCategories | null, onSaved: () => void, send?: (input: object) => Promise<{ error: string | null }>) {
   const form = useForm<ProjectTypeFormValues>({
     resolver: standardSchemaResolver(createProjectTypeSchema) as unknown as Resolver<ProjectTypeFormValues>,
     defaultValues: projectTypeFormValues(t),
@@ -46,6 +46,7 @@ export function useProjectTypeEditForm(t: ProjectTypeWithCategories | null, onSa
         content: values.content ? (JSON.parse(JSON.stringify(values.content)) as Json) : null,
         categoryIds: values.categoryIds ?? [],
       };
+      if (send) return { ...(await send(payload)), resent: true };
       return t ? updateProjectTypeAction({ id: t.id, ...payload }) : createProjectTypeAction(payload);
     },
     onSuccess: (res) => {

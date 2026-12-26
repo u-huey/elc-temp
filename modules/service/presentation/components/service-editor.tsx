@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
@@ -71,24 +72,31 @@ export function ServiceEditor({
   categories,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
   service: ServiceWithRelations | null;
   canDelete: boolean;
   categories: CategoryOption[];
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
   const [confirm, setConfirm] = useState(false);
   const [labelInput, setLabelInput] = useState("");
-  const isNew = !service;
-  const { form, saveMutation } = useServiceEditForm(service, () =>
-    // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    service ? router.refresh() : router.push("/admin/services"),
+  const isNew = resubmit ? resubmit.isCreate : !service;
+  const { form, saveMutation } = useServiceEditForm(
+    service,
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (service) router.refresh();
+      else router.push("/admin/services");
+    },
+    resubmit?.send,
   );
   const { control, formState, handleSubmit, reset, setValue, watch } = form;
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing;
   const slug = watch("slug");
@@ -138,7 +146,7 @@ export function ServiceEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : service ? "Lưu thay đổi" : "Thêm dịch vụ"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : service ? "Lưu thay đổi" : "Thêm dịch vụ"}
       </Button>
     </>
   );
@@ -147,14 +155,14 @@ export function ServiceEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/services"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/services"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Dịch vụ
+          {resubmit ? "Yêu cầu" : "Dịch vụ"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {service?.title ?? "Thêm dịch vụ"}
+          {resubmit ? "Sửa yêu cầu" : (service?.title ?? "Thêm dịch vụ")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Dịch vụ" href={changeHref} />}
       </div>
@@ -441,7 +449,7 @@ export function ServiceEditor({
           </form>
 
           {/* FAQ lưu riêng ở API của nó nên cần id thật: chỉ có khi sửa dịch vụ đã tồn tại. */}
-          {service && (
+          {service && !resubmit && (
             <ProductFaqPane
               productId={service.id}
               ownerType="service"
@@ -460,7 +468,7 @@ export function ServiceEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {service && (
+          {service && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/dich-vu/${slug}`}

@@ -2,13 +2,15 @@ import type { ChangeAction, ChangeStatus } from "../domain/types";
 
 export const PAGE_SIZE = 20;
 
-export const ENTITY_LABEL: Record<string, string> = { product_line: "Dòng sản phẩm" };
+export const ENTITY_LABEL: Record<string, string> = { product_line: "Dòng sản phẩm", product: "Sản phẩm" };
 
 export const ACTION_LABEL: Record<ChangeAction, string> = {
   create: "Thêm",
   update: "Sửa",
   delete: "Xoá",
   restore: "Khôi phục",
+  archive: "Ngừng bán",
+  unarchive: "Mở bán",
 };
 
 export const STATUS_LABEL: Record<ChangeStatus, string> = {

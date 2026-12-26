@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+const revalidatePath = vi.hoisted(() => vi.fn());
+vi.mock("next/cache", () => ({ revalidatePath, revalidateTag: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/shared/lib/go-api", async (original) => ({
   ...(await original<typeof import("@/shared/lib/go-api")>()),
   authHeaders: async () => ({}),
@@ -50,6 +51,13 @@ describe("actions của pool duyệt", () => {
       "http://go/changes/c1/approve",
       expect.objectContaining({ method: "POST", body: '{"version":2}' }),
     );
+  });
+
+  it("duyệt sản phẩm thì làm mới trang công khai", async () => {
+    revalidatePath.mockClear();
+    const { a } = await setup(200, { ...row, entity_type: "product" });
+    expect(await a.approveChangeAction("c1", 2)).toEqual({ error: null });
+    expect(revalidatePath.mock.calls.map((c) => c[0])).toEqual(["/admin", "/san-pham", "/"]);
   });
 
   it("trả về kèm lý do, lỗi 409 giữ thông báo của Go", async () => {

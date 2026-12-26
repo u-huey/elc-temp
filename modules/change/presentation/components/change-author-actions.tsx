@@ -37,7 +37,7 @@ export function ChangeAuthorActions({
   const router = useRouter();
   const [busy, startBusy] = useTransition();
   const [confirming, setConfirming] = useState(false);
-  const removing = action === "delete" || action === "restore";
+  const bodyless = action !== "create" && action !== "update";
 
   const run = (call: () => Promise<{ error: string | null }>, done: string) =>
     startBusy(async () => {
@@ -58,7 +58,7 @@ export function ChangeAuthorActions({
       >
         Rút yêu cầu
       </Button>
-      {removing ? (
+      {bodyless ? (
         <Button
           variant="secondary"
           disabled={busy}

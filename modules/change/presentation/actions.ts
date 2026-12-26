@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 
+import { getProductByIdAction } from "@/modules/catalog/presentation/actions";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { submitToIndexNow } from "@/shared/lib/indexnow";
+import { BASE_URL } from "@/shared/lib/seo-schema";
 
 import { PAGE_SIZE, type ChangeListParams } from "../application/changeList";
 import type { ChangeDetail, ChangeSummary } from "../domain/types";
@@ -107,26 +110,43 @@ export async function getChangeAction(id: string) {
 }
 
 async function write(id: string, path: string, method: string, body?: object) {
-  const { error } = await request(`/changes/${encodeURIComponent(id)}${path}`, {
+  const { res, error } = await request(`/changes/${encodeURIComponent(id)}${path}`, {
     method,
     body: body && JSON.stringify(body),
   });
   if (!error) revalidatePath("/admin", "layout");
-  return { error };
+  return { res, error };
+}
+
+async function publishProduct(id: string) {
+  revalidatePath("/san-pham", "layout");
+  revalidatePath("/", "layout");
+  const { data } = await getProductByIdAction(id);
+  if (data?.slug) {
+    submitToIndexNow([`${BASE_URL}/san-pham/${data.slug}`]).catch((err) => console.error("IndexNow product error:", err));
+  }
 }
 
 export async function approveChangeAction(id: string, version: number) {
-  return write(id, "/approve", "POST", { version });
+  const { res, error } = await write(id, "/approve", "POST", { version });
+  if (!error) {
+    const change = (await res?.json().catch(() => null)) as GoChange | null;
+    if (change?.entity_type === "product") await publishProduct(change.entity_id);
+  }
+  return { error };
 }
 
 export async function rejectChangeAction(id: string, version: number, reason: string) {
-  return write(id, "/reject", "POST", { version, reason });
+  const { error } = await write(id, "/reject", "POST", { version, reason });
+  return { error };
 }
 
 export async function editChangeAction(id: string, version: number, payload: object | null) {
-  return write(id, "", "PUT", { version, payload: payload && toSnakeCaseBody(payload) });
+  const { error } = await write(id, "", "PUT", { version, payload: payload && toSnakeCaseBody(payload) });
+  return { error };
 }
 
 export async function withdrawChangeAction(id: string) {
-  return write(id, "/withdraw", "POST");
+  const { error } = await write(id, "/withdraw", "POST");
+  return { error };
 }

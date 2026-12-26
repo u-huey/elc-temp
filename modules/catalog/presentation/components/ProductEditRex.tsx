@@ -4,6 +4,8 @@ import { getCurrentUser } from "@/modules/auth/server";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
+import { viewableChangeHref } from "@/modules/change/application/access";
+import { getOpenChange } from "@/modules/change/presentation/openChange";
 import { getProductByIdAction, getProductRevisionAction, getRejectionReasonAction } from "@/modules/catalog/presentation/actions";
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
@@ -26,16 +28,17 @@ export async function productEditTitle(id: string) {
 
 /** Sửa sản phẩm (khuôn Biểu mẫu chi tiết). ⌘K và danh sách Sản phẩm trỏ tới đây. */
 export async function ProductEditRex({ id }: { id: string }) {
-  const [user, product, categories, brands, lines, defs, revision] = await Promise.all([
+  const [user, product, categories, brands, lines, defs] = await Promise.all([
     getCurrentUser(authRepo),
     getProductByIdAction(id, { withAuth: true }),
     getCategoriesAction(),
     getBrandsAction(),
     getProductLinesAction(),
     getAttributeDefinitionsAction({ includeGlobal: true }),
-    getProductRevisionAction(id),
   ]);
   if (!user) redirect("/login");
+  const pool = !!product.data && product.data.hasPendingRevision === undefined;
+  const revision = pool ? { data: null, error: null } : await getProductRevisionAction(id);
   if (product.error || revision.error) {
     return (
       <Empty>
@@ -50,12 +53,16 @@ export async function ProductEditRex({ id }: { id: string }) {
   }
   if (!product.data) notFound();
   const { status } = product.data;
-  const rejectionReason = status === "draft" || status === "proposed" ? await getRejectionReasonAction(id) : null;
+  const rejectionReason =
+    !pool && (status === "draft" || status === "proposed") ? await getRejectionReasonAction(id) : null;
+  const openChange = pool ? await getOpenChange("product", id) : null;
 
   return (
     <ProductEditor
       // Lưu hay đổi trạng thái xong, trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={`${product.data.updatedAt}:${revision.data?.id}:${revision.data?.version}:${revision.data?.status}`}
+      key={`${product.data.updatedAt}:${revision.data?.id}:${revision.data?.version}:${revision.data?.status}:${openChange?.id}:${openChange?.status}`}
+      openChange={openChange}
+      changeHref={viewableChangeHref(openChange, user)}
       revision={revision.data}
       rejectionReason={rejectionReason}
       product={product.data}

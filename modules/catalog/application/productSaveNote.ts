@@ -1,7 +1,12 @@
 import { PRODUCT_STATUS, type ProductStatus } from "../domain/constants";
 import { needsReview } from "./productRevision";
 
-export function saveNote(dirty: boolean, status: ProductStatus, role = "admin"): string {
+export function saveNote(dirty: boolean, status: ProductStatus, role = "admin", pool = false): string {
+  if (pool) {
+    return dirty
+      ? "Có thay đổi chưa gửi. Gửi xong phải chờ duyệt, khách chưa thấy gì."
+      : "Mọi thay đổi ở đây phải qua người duyệt.";
+  }
   if (needsReview(status, role)) {
     return dirty
       ? "Có thay đổi chưa gửi. Gửi xong phải chờ quản trị viên duyệt, khách vẫn thấy bản cũ."

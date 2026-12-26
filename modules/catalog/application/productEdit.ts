@@ -17,7 +17,12 @@ export interface StatusAction {
 const canWrite = (role: string) => role === "user" || role === "admin" || role === "super_admin";
 const canPublish = (role: string) => role === "admin" || role === "super_admin";
 
-export function statusActions(status: ProductStatus, role: string): StatusAction[] {
+export function statusActions(status: ProductStatus, role: string, pool = false): StatusAction[] {
+  if (pool) {
+    if (!canWrite(role)) return [];
+    if (status === PRODUCT_STATUS.PUBLISHED) return [{ kind: "archive", label: "Ngừng bán", primary: false }];
+    return status === PRODUCT_STATUS.ARCHIVED ? [{ kind: "unarchive", label: "Mở bán lại", primary: true }] : [];
+  }
   switch (status) {
     case PRODUCT_STATUS.DRAFT:
       return canWrite(role) ? [{ kind: "submit", label: "Gửi duyệt", primary: true }] : [];
@@ -38,7 +43,8 @@ export function statusActions(status: ProductStatus, role: string): StatusAction
 }
 
 /** Một câu cho nhân viên biết khách có đang thấy sản phẩm không. */
-export function statusNote(status: ProductStatus): string {
+export function statusNote(status: ProductStatus, pool = false): string {
+  if (pool && status === PRODUCT_STATUS.DRAFT) return "Chưa hiện trên website.";
   switch (status) {
     case PRODUCT_STATUS.DRAFT:
       return "Chưa hiện trên website. Điền xong thì gửi duyệt.";

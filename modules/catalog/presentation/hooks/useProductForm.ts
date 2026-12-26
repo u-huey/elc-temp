@@ -59,7 +59,7 @@ const EMPTY_DEFAULTS: ProductFormValues = {
 
 export function useProductForm(
   activeProduct: ProductWithRelations | "new" | null,
-  onClose: () => void,
+  onClose: (result: { changeId?: string; data?: unknown }) => void,
   pendingPayload?: Record<string, unknown>
 ) {
   const saved = activeProduct && activeProduct !== "new" ? mapProductToFormValues(activeProduct) : EMPTY_DEFAULTS;
@@ -128,7 +128,7 @@ export function useProductForm(
       const done = activeProduct === "new" ? "Đã tạo sản phẩm" : "Đã cập nhật sản phẩm";
       const sent = "changeId" in res && res.changeId;
       toast.success(sent ? "Đã gửi, chờ duyệt." : "sentForReview" in res ? "Đã gửi duyệt. Khách vẫn thấy bản cũ." : done);
-      onClose();
+      onClose(res as { changeId?: string; data?: unknown });
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },
   });

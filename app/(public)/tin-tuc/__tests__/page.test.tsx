@@ -76,10 +76,13 @@ describe("/tin-tuc", () => {
     expect(html.match(/<section[^>]*class="[^"]*@container/g)).toHaveLength(1);
   });
 
-  it("chi tiết: hỏi đáp, sản phẩm, bài liên quan nằm phẳng; thẻ duy nhất là mục lục bên phải", async () => {
+  it("chi tiết: hỏi đáp, sản phẩm, bài liên quan nằm phẳng; card mục lục gốc là tên bài", async () => {
     const html = await detail("bai-mot");
     for (const heading of ["Câu hỏi thường gặp", "Sản phẩm liên quan", "Bài viết liên quan"]) expect(html).toContain(heading);
-    expect(html.match(/bg-card/g)).toHaveLength(1);
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    for (const heading of host.querySelectorAll("h2.detail-h2")) expect(heading.closest("section")!.outerHTML).not.toContain("bg-card");
+    expect(host.querySelector('article [data-slot="collapsible"] a[href="#noi-dung"]')!.textContent).toBe("Bài một");
     expect(html.match(/<h2 [^>]*class="detail-h2/g)).toHaveLength(3);
   });
 

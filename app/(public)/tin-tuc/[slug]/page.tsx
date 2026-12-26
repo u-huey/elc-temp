@@ -286,7 +286,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
           </>
         }
       >
-        <DocBody html={body.html} toc={body.toc} />
+        <DocBody title={title} html={body.html} toc={body.toc} />
       </DetailShell>
     </>
   );

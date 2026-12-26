@@ -1,3 +1,4 @@
+import { ArchiveRestoreIcon } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
@@ -11,6 +12,7 @@ import { ProductChangeList } from "@/modules/catalog/presentation/components/pro
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/components/rex/ui/alert";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import {
   Breadcrumb,
@@ -76,8 +78,10 @@ export async function ChangeDetailRex({
         attributes: byId(definitions.data.map((d) => ({ id: d.id, name: [d.groupLabel, d.name].filter(Boolean).join(" · ") }))),
       })
     : [];
+  const revives = change.action === "create" && !!change.before?.deleted_at;
+  const shownAs = revives ? "update" : change.action;
   const rows = CATALOG_ENTITIES.has(change.entityType)
-    ? catalogRows(change.action, change.before, change.payload, await catalogNames())
+    ? catalogRows(shownAs, change.before, change.payload, await catalogNames())
     : diffFields(change.action, change.before, change.payload, {
         brand_id: byId(brands.data),
         category_id: byId(categories.data),
@@ -143,6 +147,16 @@ export async function ChangeDetailRex({
         </div>
       </div>
 
+      {revives && (
+        <Alert>
+          <ArchiveRestoreIcon aria-hidden />
+          <AlertTitle>Khôi phục mục đã xoá</AlertTitle>
+          <AlertDescription>
+            Đường dẫn này thuộc một mục đã xoá. Duyệt là khôi phục mục đó và ghi đè các trường bên dưới.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {change.status === "rejected" && change.reason && (
         <Card>
           <CardHeader>
@@ -154,11 +168,11 @@ export async function ChangeDetailRex({
 
       <Card>
         <CardHeader>
-          <CardTitle>{change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
+          <CardTitle>{revives ? "Trường bị ghi đè" : change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
         </CardHeader>
         <CardContent>
           {(isProduct ? productRows : rows).length === 0 ? (
-            <p className="text-sm text-muted-foreground">Không có trường nào đổi.</p>
+            <p className="text-sm text-muted-foreground">{revives ? "Không trường nào bị ghi đè." : "Không có trường nào đổi."}</p>
           ) : isProduct ? (
             <ProductChangeList changes={productRows} labels={change.action === "update" ? ["Trước", "Sau"] : undefined} />
           ) : (
@@ -166,7 +180,7 @@ export async function ChangeDetailRex({
               {rows.map((row) => (
                 <div key={row.key} className="grid min-w-0 gap-1 @xl:grid-cols-4 @xl:gap-4">
                   <dt className="text-sm text-muted-foreground">{row.label}</dt>
-                  {change.action === "update" ? (
+                  {shownAs === "update" ? (
                     <>
                       <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3 @3xl:col-span-1">
                         <span className="block text-xs text-muted-foreground">Trước</span>

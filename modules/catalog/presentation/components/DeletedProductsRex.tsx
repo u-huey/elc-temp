@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
-import { getDeletedProductsAction } from "@/modules/catalog/presentation/actions";
+import { getOpenChange } from "@/modules/change/presentation/openChange";
+import { getDeletedProductsAction, usesReviewPoolAction } from "@/modules/catalog/presentation/actions";
 import { DeletedProductsList } from "@/modules/catalog/presentation/components/deleted-products-list";
 import { buttonVariants } from "@/shared/components/rex/ui/button";
 import {
@@ -13,16 +14,22 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/shared/components/rex/ui/empty";
-import { canDeleteContent } from "@/shared/lib/admin-nav";
+import { canDeleteContent, canWriteContent } from "@/shared/lib/admin-nav";
 import { cn } from "@/shared/lib/utils";
 
 const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 
 export async function DeletedProductsRex() {
-  const [user, list] = await Promise.all([getCurrentUser(authRepo), getDeletedProductsAction()]);
+  const [user, list, pool] = await Promise.all([
+    getCurrentUser(authRepo),
+    getDeletedProductsAction(),
+    usesReviewPoolAction(),
+  ]);
   if (!user) redirect("/login");
-  if (!canDeleteContent(user.role)) redirect("/admin/products");
+  if (!(pool ? canWriteContent : canDeleteContent)(user.role)) redirect("/admin/products");
+  const open = pool ? await Promise.all(list.data.map((p) => getOpenChange("product", p.id))) : [];
+  const waiting = list.data.filter((_, i) => open[i]).map((p) => p.id);
 
   return (
     <>
@@ -40,7 +47,8 @@ export async function DeletedProductsRex() {
         </Link>
         <h1 className="text-3xl font-normal tracking-tight">Sản phẩm đã xoá</h1>
         <p className="text-sm text-muted-foreground">
-          Khôi phục thì sản phẩm về lại đúng trạng thái trước khi xoá (đang hiện thì hiện lại trên website).
+          {pool && "Khôi phục phải được duyệt. "}Khôi phục thì sản phẩm về lại đúng trạng thái trước khi xoá (đang
+          hiện thì hiện lại trên website).
         </p>
       </div>
       <section
@@ -62,7 +70,7 @@ export async function DeletedProductsRex() {
             </EmptyHeader>
           </Empty>
         ) : (
-          <DeletedProductsList rows={list.data} />
+          <DeletedProductsList rows={list.data} waiting={waiting} />
         )}
       </section>
     </>

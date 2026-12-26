@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
+import { editLock } from "@/modules/change/presentation/editLock";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
@@ -41,13 +43,19 @@ export async function ProjectTypeEditRex({ id }: { id: string | null }) {
     );
   }
   if (id && !found?.data) notFound();
+  const listError = categories.error;
+  if (listError) return <FormLoadError error={listError} />;
   const projectCount = id ? (projects?.data ?? []).filter((p) => p.projectTypeId === id).length : 0;
+
+  const { openChange, changeHref, lockKey } = await editLock("project_type", id, user);
 
   return (
     <ProjectTypeEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={found?.data?.updatedAt ?? "moi"}
+      key={`${found?.data?.updatedAt ?? "moi"}:${lockKey}`}
       projectType={found?.data ?? null}
+      openChange={openChange}
+      changeHref={changeHref}
       canDelete={!!id && canDeleteContent(user.role)}
       categories={categories.data ?? []}
       projectCount={projectCount}

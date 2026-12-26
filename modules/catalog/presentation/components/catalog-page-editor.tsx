@@ -6,6 +6,8 @@ import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { savedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -35,7 +37,11 @@ interface Values {
  * Trang "Tất cả sản phẩm" (khuôn Biểu mẫu chi tiết, chỉ có sửa vì trang là duy nhất): SEO và đoạn giới thiệu đầu trang.
  * Máy tính: cột phải dính (Lưu, xem trên web). Điện thoại: một cột, thanh Lưu dính dưới.
  */
-export function CatalogPageEditor({ page }: { page: CatalogPage | null }) {
+export function CatalogPageEditor({ page, openChange = null, changeHref }: {
+  page: CatalogPage | null;
+  openChange?: OpenChange | null;
+  changeHref?: string;
+}) {
   const router = useRouter();
   const [saving, startSaving] = useTransition();
   const { control, formState, handleSubmit, reset } = useForm<Values>({
@@ -61,7 +67,11 @@ export function CatalogPageEditor({ page }: { page: CatalogPage | null }) {
     }),
   );
 
-  const note = dirty ? "Có thay đổi chưa lưu. Lưu là lên website ngay." : "Chưa có thay đổi.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : dirty
+      ? "Có thay đổi chưa lưu."
+      : "Chưa có thay đổi.";
 
   const saveButtons = (
     <>
@@ -73,7 +83,7 @@ export function CatalogPageEditor({ page }: { page: CatalogPage | null }) {
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || saving} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || saving || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : "Lưu thay đổi"}
       </Button>
     </>
@@ -83,6 +93,7 @@ export function CatalogPageEditor({ page }: { page: CatalogPage | null }) {
     <>
       <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Tất cả sản phẩm</h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Trang" href={changeHref} />}
         <p className="max-w-prose text-sm text-muted-foreground">
           Đoạn giới thiệu và SEO của trang liệt kê toàn bộ sản phẩm. Chỉ có một trang này.
         </p>

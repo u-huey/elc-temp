@@ -1,5 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
+import { editLock } from "@/modules/change/presentation/editLock";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
@@ -48,12 +50,18 @@ export async function ProjectEditRex({ id }: { id: string | null }) {
     );
   }
   if (id && !project?.data) notFound();
+  const listError = types.error ?? categories.error ?? services.error;
+  if (listError) return <FormLoadError error={listError} />;
+
+  const { openChange, changeHref, lockKey } = await editLock("project", id, user);
 
   return (
     <ProjectEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={project?.data?.updatedAt ?? "moi"}
+      key={`${project?.data?.updatedAt ?? "moi"}:${lockKey}`}
       project={project?.data ?? null}
+      openChange={openChange}
+      changeHref={changeHref}
       canDelete={!!id && canDeleteContent(user.role)}
       projectTypes={types.data ?? []}
       categories={categories.data ?? []}

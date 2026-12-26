@@ -8,6 +8,8 @@ import { useRef, useState, useTransition } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { FilterSelect } from "@/shared/components/rex/patterns/filter-select";
@@ -108,10 +110,14 @@ export function HpPageEditor({
   page,
   options,
   canDelete,
+  openChange = null,
+  changeHref,
 }: {
   page: HpPage | null;
   options: HpPageOptions;
   canDelete: boolean;
+  openChange?: OpenChange | null;
+  changeHref?: string;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -132,7 +138,9 @@ export function HpPageEditor({
   const attribute = options.attributes.find((a) => a.code === attributeCode);
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(
         `Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`,
@@ -149,11 +157,13 @@ export function HpPageEditor({
     });
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : page
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Thêm xong là lên website ngay.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : page
+        ? "Có thay đổi chưa lưu."
+        : "Chưa lưu.";
 
   const saveButtons = (
     <>
@@ -165,7 +175,7 @@ export function HpPageEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : page ? "Lưu thay đổi" : "Thêm trang"}
       </Button>
     </>
@@ -189,6 +199,7 @@ export function HpPageEditor({
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {page?.name ?? "Thêm trang công suất"}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Trang" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -494,7 +505,7 @@ export function HpPageEditor({
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá trang
@@ -517,7 +528,7 @@ export function HpPageEditor({
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá trang “{page?.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>Trang biến mất khỏi website ngay.</AlertDialogDescription>
+            <AlertDialogDescription>Trang biến mất khỏi website.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>

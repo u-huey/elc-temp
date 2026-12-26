@@ -1,7 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 
+import { editLock } from "@/modules/change/presentation/editLock";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import {
   Empty,
@@ -38,12 +40,17 @@ export async function NewsEditRex({ id }: { id: string | null }) {
     );
   }
   if (id && !found?.data) notFound();
+  if (categories.error) return <FormLoadError error={categories.error} />;
+
+  const { openChange, changeHref, lockKey } = await editLock("news", id, user);
 
   return (
     <NewsEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={found?.data?.updatedAt ?? "moi"}
+      key={`${found?.data?.updatedAt ?? "moi"}:${lockKey}`}
       news={found?.data ?? null}
+      openChange={openChange}
+      changeHref={changeHref}
       canDelete={!!id && canDeleteContent(user.role)}
       categories={categories.data ?? []}
     />

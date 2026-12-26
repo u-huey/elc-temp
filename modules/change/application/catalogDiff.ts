@@ -6,8 +6,6 @@ import type { FieldDiff, FieldNames } from "./diff";
 
 const LABELS: Record<string, string> = {
   title: "Tiêu đề",
-  question: "Câu hỏi",
-  answer: "Câu trả lời",
   name: "Tên",
   code: "Mã thuộc tính",
   data_type: "Kiểu dữ liệu",
@@ -52,6 +50,8 @@ const LABELS: Record<string, string> = {
   facts: "Số liệu công trình",
   project_ids: "Dự án bị gỡ loại",
   owner_id: "Thuộc trang",
+  question: "Câu hỏi",
+  answer: "Câu trả lời",
 };
 
 const ENUMS: Record<string, Record<string, string>> = {

@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { editLock } from "@/modules/change/presentation/editLock";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import {
@@ -37,10 +38,14 @@ export async function BranchEditRex({ id }: { id: string | null }) {
   }
   if (id && !found?.data) notFound();
 
+  const { openChange, changeHref, lockKey } = await editLock("branch", id, user);
+
   return (
     <BranchEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={found?.data?.updatedAt ?? "moi"}
+      key={`${found?.data?.updatedAt ?? "moi"}:${lockKey}`}
+      openChange={openChange}
+      changeHref={changeHref}
       branch={found?.data ?? null}
       canDelete={!!id && canDeleteContent(user.role)}
     />

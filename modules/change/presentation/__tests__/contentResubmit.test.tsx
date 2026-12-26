@@ -10,6 +10,16 @@ vi.mock("@/modules/project/presentation/actions", () => ({}));
 vi.mock("@/modules/project-type/presentation/actions", () => ({}));
 vi.mock("@/modules/faq/presentation/actions", () => ({}));
 vi.mock("@/modules/faq/presentation/pendingFaqs", () => ({}));
+vi.mock("@/modules/branch/presentation/actions", () => ({}));
+vi.mock("@/modules/contact/presentation/actions", () => ({}));
+vi.mock("@/shared/components/rex/patterns/row-detail", () => ({
+  RowDetail: ({ actions, children }: { actions: (close: () => void) => React.ReactNode; children: React.ReactNode }) => (
+    <div>
+      {children}
+      {actions(() => {})}
+    </div>
+  ),
+}));
 vi.mock("@/shared/lib/go-api", () => ({
   toSnakeCaseBody: (v: object) => Object.fromEntries(Object.entries(v).map(([k, x]) => [k.replace(/[A-Z]/g, (l) => `_${l.toLowerCase()}`), x])),
 }));
@@ -105,5 +115,22 @@ describe("Sửa lại dịch vụ, dự án, loại công trình, câu hỏi", (
     const before = { owner_type: "service", owner_id: "s1", question: "Cũ?", answer: "Đáp", order_index: 2, is_published: true };
     const [, , body] = await resend("faq", before, { question: "Mới?" }, isCreate);
     expect(body).toEqual(expected);
+  });
+});
+
+describe("sửa lại chi nhánh và kênh liên hệ", () => {
+  it("chi nhánh: gửi cả form, giữ phần đang chờ", async () => {
+    const [id, version, input] = await resend(
+      "branch",
+      { name: "Cũ", name_align: "left", slug: "cu", address: "1 A", email: "a@elc.vn", maps_url: "https://maps.google.com/x", maps_embed: "<iframe></iframe>", province_name: null, images: [], order_index: 0, is_published: true },
+      { name: "Mới", phone: "0909000000" },
+    );
+    expect([id, version]).toEqual(["c1", 2]);
+    expect(input).toMatchObject({ name: "Mới", address: "1 A", phone: "0909000000", provinceName: null });
+  });
+
+  it("kênh liên hệ: gửi cả form, giữ phần đang chờ", async () => {
+    const [, , input] = await resend("contact", { type: "phone", value: "1", label: null, is_active: true, order_index: 2 }, { value: "2" });
+    expect(input).toMatchObject({ type: "phone", value: "2", label: null, isActive: true, orderIndex: 2 });
   });
 });

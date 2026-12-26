@@ -5,6 +5,10 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { removedMessage, savedMessage } from "@/modules/change/application/doneMessage";
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import { resend, type Resubmit } from "@/modules/change/presentation/resubmit";
 import { RowDetail } from "@/shared/components/rex/patterns/row-detail";
 import {
   AlertDialog,
@@ -71,11 +75,17 @@ export function ContactDetail({
   contact,
   closeHref,
   canDelete,
+  openChange = null,
+  changeHref,
+  resubmit,
 }: {
   contact: Contact | null;
   closeHref: string;
   /** Có quyền xoá (content:delete). Không có thì ẩn nút; tắt "Hiện trên website" thay thế. */
   canDelete: boolean;
+  openChange?: OpenChange | null;
+  changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -89,9 +99,10 @@ export function ContactDetail({
   const [confirmDelete, setConfirmDelete] = useState(false);
   const valueRef = useRef<HTMLInputElement>(null);
 
-  const isNew = !contact;
+  const isNew = resubmit ? resubmit.isCreate : !contact;
   const dirty =
-    isNew ||
+    !!resubmit ||
+    !contact ||
     type !== contact.type ||
     label !== (contact.label ?? "") ||
     value !== contact.value ||
@@ -104,6 +115,7 @@ export function ContactDetail({
     : [{ value: type, label: type }, ...CONTACT_TYPES];
 
   function save(close: () => void) {
+    if (openChange) return;
     setTouched(true);
     if (valueMissing) {
       valueRef.current?.focus();
@@ -117,15 +129,18 @@ export function ContactDetail({
         isActive: active,
         orderIndex: Number(order) || 0,
       };
-      const res = contact
-        ? await updateContactAction({ id: contact.id, ...input })
-        : await createContactAction(input);
+      const res = resubmit
+        ? await resend(resubmit, input)
+        : contact
+          ? await updateContactAction({ id: contact.id, ...input })
+          : await createContactAction(input);
       if (res.error) {
         toast.error(res.error);
         return;
       }
-      toast.success(isNew ? "Đã thêm kênh liên hệ." : "Đã lưu kênh liên hệ.");
-      if (isNew) close();
+      toast.success(savedMessage(res, isNew ? "Đã thêm kênh liên hệ." : "Đã lưu kênh liên hệ."));
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (isNew) close();
       else router.refresh();
     });
   }
@@ -139,19 +154,23 @@ export function ContactDetail({
         return;
       }
       setConfirmDelete(false);
-      toast.success("Đã xoá kênh liên hệ.");
+      toast.success(removedMessage(res, "Đã xoá kênh liên hệ."));
       // Danh sách tải lại làm khung này bị gỡ trước khi kịp đóng, nên tự bỏ `?id=`.
       router.replace(closeHref, { scroll: false });
     });
   }
 
-  const title = isNew ? "Thêm kênh liên hệ" : contact.label || typeLabel(contact.type);
-  const description = isNew
+  const title = resubmit
+    ? "Sửa yêu cầu"
+    : !contact
+      ? "Thêm kênh liên hệ"
+      : contact.label || typeLabel(contact.type);
+  const description = resubmit || !contact
     ? undefined
     : `${typeLabel(contact.type)} · ${contact.isActive ? "đang hiện trên website" : "đang ẩn"}`;
 
   // Đầu khung: thử ngay đường dẫn khách sẽ bấm (gọi, mở Zalo...).
-  const header = contact?.href ? (
+  const header = !resubmit && contact?.href ? (
     <div className="pt-4">
       <a
         href={contact.href}
@@ -172,7 +191,7 @@ export function ContactDetail({
           <Button
             variant="ghost"
             onClick={() => setConfirmDelete(true)}
-            disabled={saving}
+            disabled={saving || !!openChange}
             className={cn("mr-auto text-destructive hover:text-destructive", FOCUS)}
           >
             Xoá kênh
@@ -181,7 +200,7 @@ export function ContactDetail({
             <AlertDialogHeader>
               <AlertDialogTitle>Xoá kênh “{title}”?</AlertDialogTitle>
               <AlertDialogDescription>
-                Kênh biến mất khỏi website ngay. Muốn tạm giấu thì tắt “Hiện trên website” thay vì
+                Kênh biến mất khỏi website. Muốn tạm giấu thì tắt “Hiện trên website” thay vì
                 xoá.
               </AlertDialogDescription>
             </AlertDialogHeader>
@@ -210,10 +229,10 @@ export function ContactDetail({
       </Button>
       <Button
         onClick={() => save(close)}
-        disabled={!dirty || saving}
+        disabled={!dirty || saving || !!openChange}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
-        {saving ? "Đang lưu…" : isNew ? "Thêm kênh" : "Lưu thay đổi"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : isNew ? "Thêm kênh" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -226,6 +245,7 @@ export function ContactDetail({
       actions={actions}
       closeHref={closeHref}
     >
+      {openChange && <OpenChangeAlert change={openChange} noun="Kênh" href={changeHref} />}
       <FieldSet className="gap-0">
         <FieldLegend variant="label">Nội dung kênh</FieldLegend>
         <FieldGroup className="gap-5">

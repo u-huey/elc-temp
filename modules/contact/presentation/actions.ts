@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { Contact, CreateContactInput, UpdateContactInput, ContactFilter } from "../domain";
+import { isPending } from "@/modules/change/presentation/pending";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -82,6 +83,7 @@ export async function createContactAction(input: CreateContactInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoContactResponse;
     revalidatePath("/admin/contacts");
@@ -109,6 +111,7 @@ export async function updateContactAction(input: UpdateContactInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoContactResponse;
     revalidatePath("/admin/contacts");
@@ -131,6 +134,7 @@ export async function deleteContactAction(id: string) {
     if (!res.ok) {
       return { success: false, error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { success: true, error: null, pending: true };
 
     revalidatePath("/admin/contacts");
     return { success: true, error: null };

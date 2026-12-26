@@ -10,10 +10,10 @@ Trạng thái: chủ dự án duyệt 2026-12-27 (elc-temp#395, ADR-0022). Áp t
 3. Đi tiếp sang dịch vụ, công trình, bài khác hoặc cơ sở.
 
 ## 3. Thứ tự khối
-Đường dẫn; tiêu đề h1 (nhãn, câu dẫn, ngày, hành động, ảnh bìa nếu có); đoạn mở đầu; mục lục gập (màn hẹp); thân bài; phần sau bài (hỏi đáp, sản phẩm, bài liên quan). Sidebar trái và thẻ mục lục theo ADR-0022.
+Tiêu đề "Phần cha › h1" (câu dẫn, ảnh bìa nếu có); đoạn mở đầu; mục lục gập (màn hẹp); thân bài; ngày và chia sẻ; phần sau bài (hỏi đáp, sản phẩm, bài liên quan). Sidebar trái và thẻ mục lục theo ADR-0022.
 
 ## 4. Trạng thái
-Không có tiêu đề H2/H3: không vẽ mục lục. Một nhóm trong sidebar lỗi tải hoặc rỗng: bỏ nhóm đó, bài vẫn đọc được. Bài không tồn tại hoặc chưa đăng: 404.
+Dưới 2 tiêu đề H2/H3: không vẽ mục lục. Một nhóm trong sidebar lỗi tải hoặc rỗng: bỏ nhóm đó, bài vẫn đọc được. Bài không tồn tại hoặc chưa đăng: 404.
 
 ## 5. SEO
 Một h1; `BreadcrumbList` bắt đầu từ "Trang chủ"; JSON-LD, metadata, URL của từng loại không đổi; mọi H2, H3 có id.

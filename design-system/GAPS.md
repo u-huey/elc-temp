@@ -23,8 +23,8 @@ Field, phân trang, bảng dữ liệu admin (có phân trang và bấm hàng đ
 ## Đã tạo cho trang chi tiết (ADR-0022, elc-temp#395)
 | Mẫu | Ghi chú |
 |---|---|
-| Mục lục trang đọc (`patterns/doc-toc.tsx`) | thẻ dính từ `pane3`; `Collapsible` mặc định đóng khi hẹp hơn; không tô theo đoạn đang đọc |
-| Khung trang chi tiết (`patterns/detail-shell.tsx`, `patterns/site-directory.tsx`) | sidebar danh sách trang từ `pane2`; điện thoại là khối gập sau bài |
+| Mục lục trang đọc (`patterns/doc-toc.tsx`) | thẻ dính từ `pane3`; `Collapsible` phẳng mặc định đóng khi hẹp hơn; không tô theo đoạn đang đọc |
+| Khung trang chi tiết (`patterns/detail-shell.tsx`, `patterns/site-directory.tsx`) | sidebar chỉ chữ từ `docs`; điện thoại là khối gập sau bài |
 
 ## Chờ IA hoặc chờ chủ dự án (ngồi lại mới tạo)
 Bố cục từng loại trang (xem `ia/page-types.md`); thư viện ảnh/thông số kỹ thuật cho trang sản phẩm; luồng báo giá và hồ sơ nhiều bước; mẫu JSON-LD và metadata theo loại trang; bộ lọc nội dung rich-text (tự thêm `th scope`, chặn thiếu caption); cách hiển thị công trình đã làm (cần ảnh và số liệu thật); trang đồng hành Zalo/Messenger; kiểm trên webview Zalo; dùng GA4 events đã có; hình ảnh minh họa dịch vụ; logo; email/thông báo.

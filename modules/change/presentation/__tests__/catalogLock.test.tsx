@@ -10,9 +10,13 @@ vi.mock("@tanstack/react-query", () => ({
 vi.mock("@/shared/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/shared/components/rex/patterns/rich-text-field", () => ({ RichTextField: () => null }));
 vi.mock("@/modules/brand/presentation/actions", () => ({}));
+vi.mock("@/modules/category/presentation/actions", () => ({}));
+vi.mock("@/modules/group/presentation/actions", () => ({}));
 
 import { BrandEditor } from "@/modules/brand/presentation/components/brand-editor";
+import { CategoryEditor } from "@/modules/category/presentation/components/category-editor";
 import type { OpenChange } from "@/modules/change/domain/types";
+import { GroupEditor } from "@/modules/group/presentation/components/group-editor";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -56,6 +60,8 @@ afterEach(() => {
 
 describe.each([
   ["thương hiệu", "Xoá thương hiệu", (change: OpenChange | null) => <BrandEditor brand={entity} canDelete openChange={change} changeHref="/admin/changes/c1" />],
+  ["danh mục", "Xoá danh mục", (change: OpenChange | null) => <CategoryEditor category={entity} groups={[]} linked={null} canDelete openChange={change} changeHref="/admin/changes/c1" />],
+  ["nhóm", "Xoá nhóm", (change: OpenChange | null) => <GroupEditor group={entity} childCategories={0} canDelete openChange={change} changeHref="/admin/changes/c1" />],
 ] as const)("%s đang có yêu cầu mở", (_, remove, editor) => {
   it("không có yêu cầu thì lưu và xoá được", () => {
     const { buttons } = render(editor(null));

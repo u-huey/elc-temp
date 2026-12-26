@@ -87,9 +87,8 @@ export function useGroupForm(
         toast.error(res.error);
         return;
       }
-      toast.success(
-        activeGroup === "new" ? "Đã tạo nhóm danh mục" : "Đã cập nhật nhóm danh mục"
-      );
+      if (res.pending) toast.success("Đã gửi, chờ duyệt.");
+      else toast.success(activeGroup === "new" ? "Đã tạo nhóm danh mục" : "Đã cập nhật nhóm danh mục");
       onClose();
       queryClient.invalidateQueries({ queryKey: ["groups"] });
       queryClient.invalidateQueries({ queryKey: ["categories-new"] });

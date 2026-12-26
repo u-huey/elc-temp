@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { Group, GroupFilter, CreateGroupInput, UpdateGroupInput } from "../domain";
+import { isPending } from "@/modules/change/presentation/pending";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -115,6 +116,7 @@ export async function createGroupAction(input: CreateGroupInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create group") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoGroupResponse;
     revalidatePath("/admin/group-categories");
@@ -144,6 +146,7 @@ export async function updateGroupAction(input: UpdateGroupInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update group") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoGroupResponse;
     revalidatePath("/admin/group-categories");
@@ -168,6 +171,7 @@ export async function deleteGroupAction(id: string) {
     if (!res.ok) {
       return { error: await extractErrorMessage(res, "Failed to delete group") };
     }
+    if (await isPending(res)) return { error: null, pending: true };
 
     revalidatePath("/admin/group-categories");
     revalidateTag("categories", { expire: 0 });

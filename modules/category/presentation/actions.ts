@@ -8,6 +8,7 @@ import {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from "../domain/types";
+import { isPending } from "@/modules/change/presentation/pending";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -179,6 +180,7 @@ export async function createCategoryAction(input: CreateCategoryInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create category") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoCategoryResponse;
     revalidatePath("/admin/categories");
@@ -208,6 +210,7 @@ export async function updateCategoryAction(input: UpdateCategoryInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update category") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoCategoryResponse;
     revalidatePath("/admin/categories");
@@ -232,6 +235,7 @@ export async function deleteCategoryAction(id: string) {
     if (!res.ok) {
       return { error: await extractErrorMessage(res, "Failed to delete category") };
     }
+    if (await isPending(res)) return { error: null, pending: true };
 
     revalidatePath("/admin/categories");
     revalidateTag("categories", { expire: 0 });

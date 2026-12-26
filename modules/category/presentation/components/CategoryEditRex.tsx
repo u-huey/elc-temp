@@ -2,9 +2,12 @@ import { notFound, redirect } from "next/navigation";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import { getCategoryByIdAction } from "@/modules/category/presentation/actions";
 import { CategoryEditor } from "@/modules/category/presentation/components/category-editor";
+import { viewableChangeHref } from "@/modules/change/application/access";
+import { getOpenChange } from "@/modules/change/presentation/openChange";
 import { getGroupsAction } from "@/modules/group/presentation/actions";
 import { getProjectsAction } from "@/modules/project/presentation/actions";
 import {
@@ -52,13 +55,17 @@ export async function CategoryEditRex({ id }: { id: string | null }) {
     );
   }
   if (id && !category?.data) notFound();
+  if (groups.error) return <FormLoadError error={groups.error} />;
+  const openChange = id ? await getOpenChange("category", id) : null;
   const canDelete = !!id && canDeleteContent(user.role);
 
   return (
     <CategoryEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={category?.data?.updatedAt ?? "moi"}
+      key={`${category?.data?.updatedAt ?? "moi"}:${openChange?.id}:${openChange?.status}`}
       category={category?.data ?? null}
+      openChange={openChange}
+      changeHref={viewableChangeHref(openChange, user)}
       groups={groups.data.map((g) => ({ value: g.id, label: g.name }))}
       canDelete={canDelete}
       linked={id && canDelete ? await linkedCounts(id) : null}

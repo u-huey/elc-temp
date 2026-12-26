@@ -23,7 +23,7 @@ import { getFAQsAction } from "@/modules/faq";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { Pane } from "@/shared/components/rex/patterns/pane";
+import { DetailSection } from "@/shared/components/rex/patterns/detail-section";
 import { FaqPane } from "@/shared/components/rex/article/faq-pane";
 import { formatArticleDate } from "@/shared/components/rex/article/format";
 import { RelatedNews } from "@/shared/components/rex/article/related-news";
@@ -230,7 +230,6 @@ export default async function NewsDetailPage({ params }: PageProps) {
       <DetailShell
         crumbs={[{ label: "Tin tức", href: "/tin-tuc" }, { label: title }]}
         title={title}
-        titleAlign={newsItem.titleAlign}
         meta={
           formattedDate ? (
             <time dateTime={createdAt} className="font-mono text-xs text-muted-foreground uppercase">
@@ -238,15 +237,15 @@ export default async function NewsDetailPage({ params }: PageProps) {
             </time>
           ) : undefined
         }
-        actions={<ShareButtonRex url={`${BASE_URL}${path}`} title={title} />}
+        actions={<ShareButtonRex url={`${BASE_URL}${path}`} title={title} className="border-transparent bg-transparent" />}
         toc={body.toc}
         directory={directory}
         current={path}
         after={
           <>
-            <FaqPane faqs={faqs} />
+            <FaqPane faqs={faqs} flat />
             {relatedProducts.length > 0 && (
-              <Pane
+              <DetailSection
                 className="@container"
                 title="Sản phẩm liên quan"
                 action={
@@ -269,7 +268,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
                     </li>
                   ))}
                 </ul>
-              </Pane>
+              </DetailSection>
             )}
             <RelatedNews
               items={relatedNews.map((n) => {

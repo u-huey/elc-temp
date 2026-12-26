@@ -43,7 +43,8 @@ function categoryFormValues(category: Category | "new" | null): CategoryFormValu
 
 export function useCategoryForm(
   activeCategory: Category | "new" | null,
-  onClose: () => void
+  onClose: () => void,
+  send?: (input: object) => Promise<{ error: string | null }>
 ) {
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
@@ -77,6 +78,7 @@ export function useCategoryForm(
         content: values.content ? JSON.parse(JSON.stringify(values.content)) : null,
       };
 
+      if (send) return { ...(await send(payload)), pending: true };
       if (activeCategory && activeCategory !== "new") {
         return updateCategoryAction({
           id: activeCategory.id,
@@ -90,7 +92,7 @@ export function useCategoryForm(
         toast.error(res.error);
         return;
       }
-      if (res.pending) toast.success("Đã gửi, chờ duyệt.");
+      if (res.pending) toast.success(send ? "Đã gửi lại, chờ duyệt." : "Đã gửi, chờ duyệt.");
       else toast.success(activeCategory === "new" ? "Đã tạo danh mục mới" : "Đã cập nhật danh mục");
       onClose();
       queryClient.invalidateQueries({ queryKey: ["categories-new"] });

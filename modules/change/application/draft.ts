@@ -19,3 +19,11 @@ export function productLineDraft(before: ChangeData, payload: ChangeData): Produ
     deletedAt: null,
   };
 }
+
+export function catalogDraft(id: string, before: ChangeData, payload: ChangeData) {
+  const data = Object.entries({ ...before, ...payload }).map(([key, value]) => [
+    key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase()),
+    value,
+  ]);
+  return { ...Object.fromEntries(data), id } as Record<string, unknown> & { id: string };
+}

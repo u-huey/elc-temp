@@ -41,7 +41,8 @@ function groupFormValues(group: Group | "new" | null): GroupFormValues {
 
 export function useGroupForm(
   activeGroup: Group | "new" | null,
-  onClose: () => void
+  onClose: () => void,
+  send?: (input: object) => Promise<{ error: string | null }>
 ) {
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
@@ -74,6 +75,7 @@ export function useGroupForm(
         content: values.content ? JSON.parse(JSON.stringify(values.content)) : null,
       };
 
+      if (send) return { ...(await send(payload)), pending: true };
       if (activeGroup && activeGroup !== "new") {
         return updateGroupAction({
           id: activeGroup.id,
@@ -87,7 +89,7 @@ export function useGroupForm(
         toast.error(res.error);
         return;
       }
-      if (res.pending) toast.success("Đã gửi, chờ duyệt.");
+      if (res.pending) toast.success(send ? "Đã gửi lại, chờ duyệt." : "Đã gửi, chờ duyệt.");
       else toast.success(activeGroup === "new" ? "Đã tạo nhóm danh mục" : "Đã cập nhật nhóm danh mục");
       onClose();
       queryClient.invalidateQueries({ queryKey: ["groups"] });

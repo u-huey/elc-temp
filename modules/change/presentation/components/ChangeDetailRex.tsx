@@ -12,6 +12,7 @@ import { ProductChangeList } from "@/modules/catalog/presentation/components/pro
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
+import { getGroupsAction } from "@/modules/group/presentation/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/rex/ui/alert";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import {
@@ -30,9 +31,10 @@ import { formatDateTime } from "@/shared/lib/format";
 import { catalogRows } from "../../application/catalogDiff";
 import { ACTION_LABEL, CATALOG_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
-import { productLineDraft } from "../../application/draft";
+import { catalogDraft, productLineDraft } from "../../application/draft";
 import { getChangeAction } from "../actions";
 import { catalogNames } from "../catalogNames";
+import { CatalogResubmit } from "./catalog-resubmit";
 import { ChangeAuthorActions } from "./change-author-actions";
 import { ChangeDecision } from "./change-decision";
 import { ProductLineResubmit } from "./product-line-resubmit";
@@ -88,8 +90,10 @@ export async function ChangeDetailRex({
       });
   const isAuthor = change.authors.includes(user.id);
   const open = change.status === "pending" || change.status === "rejected";
+  const isCatalog = CATALOG_ENTITIES.has(change.entityType);
   const editable =
-    (isProduct || change.entityType === "product_line") && (change.action === "create" || change.action === "update");
+    (isProduct || isCatalog || change.entityType === "product_line") &&
+    (change.action === "create" || change.action === "update");
 
   if (isProduct && isAuthor && open && editable && sua) {
     const listError = categories.error ?? brands.error ?? lines.error ?? definitions.error;
@@ -120,6 +124,28 @@ export async function ChangeDetailRex({
         rejectionReason={null}
       />
     );
+  }
+
+  let catalogForm = null;
+  if (isCatalog && isAuthor && open && editable && sua) {
+    const groups = change.entityType === "category" ? await getGroupsAction() : { data: [], error: null };
+    const listError =
+      groups.error ?? (change.entityType === "attribute_definition" ? categories.error : null);
+    catalogForm = listError ? (
+      <FormLoadError error={listError} />
+    ) : (
+      <CatalogResubmit
+        key={change.version}
+        entityType={change.entityType}
+        changeId={change.id}
+        version={change.version}
+        isCreate={change.action === "create"}
+        draft={catalogDraft(change.entityId, change.before, change.payload)}
+        groups={groups.data.map((g) => ({ value: g.id, label: g.name }))}
+        categories={categories.data.map(({ id, name }) => ({ id, name }))}
+      />
+    );
+    if (change.entityType !== "attribute_definition") return catalogForm;
   }
 
   return (
@@ -233,7 +259,8 @@ export async function ChangeDetailRex({
       {isAuthor && open && (
         <ChangeAuthorActions id={change.id} version={change.version} action={change.action} editable={editable} />
       )}
-      {isAuthor && open && editable && !isProduct && sua && (
+      {catalogForm}
+      {isAuthor && open && change.entityType === "product_line" && editable && sua && (
         <ProductLineResubmit
           id={change.id}
           version={change.version}

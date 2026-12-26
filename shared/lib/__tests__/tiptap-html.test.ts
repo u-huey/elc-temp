@@ -35,7 +35,7 @@ describe("enhanceTiptapHtml: images", () => {
 
   it("survives a > inside an attribute value", () => {
     const out = enhanceTiptapHtml('<img src="/a.webp" alt="a > b">');
-    expect(out).toContain('alt="a > b"');
+    expect(out).toContain('alt="a &gt; b"');
     expect(out).toContain('loading="lazy"');
   });
 });

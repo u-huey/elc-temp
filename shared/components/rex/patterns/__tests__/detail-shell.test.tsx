@@ -37,7 +37,7 @@ describe("khung trang chi tiết", () => {
   });
 
   it("các slot: câu dẫn, thông tin, hành động, ảnh bìa, phần sau bài, mục lục", () => {
-    const html = render({ lead: "Câu dẫn", meta: "Ngày", actions: <button type="button">Chia sẻ</button>, cover: <img alt="Bìa" src="/x" />, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }] });
+    const html = render({ lead: "Câu dẫn", meta: "Ngày", actions: <button type="button">Chia sẻ</button>, cover: <p>Bìa</p>, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }] });
     for (const piece of ["Câu dẫn", "Ngày", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
     expect(render()).not.toContain('aria-label="Mục lục"');
   });

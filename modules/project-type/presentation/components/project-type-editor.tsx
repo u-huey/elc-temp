@@ -346,7 +346,7 @@ export function ProjectTypeEditor({
               {projectCount > 0
                 ? `${projectCount} dự án đang thuộc loại này sẽ chuyển về không có loại. `
                 : ""}
-              Trang phân khúc biến mất khỏi website ngay.
+              Trang phân khúc biến mất khỏi website.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

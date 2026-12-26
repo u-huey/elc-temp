@@ -69,7 +69,7 @@ describe.each([
   ["Tất cả sản phẩm", "#seo-tieu-de", null, (c: OpenChange | null) => <CatalogPageEditor page={entity} openChange={c} changeHref="/admin/changes/c1" />],
   ["dịch vụ", "#ten", "Xoá dịch vụ", (c: OpenChange | null) => <ServiceEditor service={entity} categories={[]} canDelete openChange={c} changeHref="/admin/changes/c1" />],
   ["dự án", "#ten", "Xoá dự án", (c: OpenChange | null) => <ProjectEditor project={entity} projectTypes={[]} categories={[]} services={[]} canDelete openChange={c} changeHref="/admin/changes/c1" />],
-  ["loại công trình", "#ten", "Xoá loại", (c: OpenChange | null) => <ProjectTypeEditor projectType={entity} categories={[]} projectCount={0} canDelete openChange={c} changeHref="/admin/changes/c1" />],
+  ["loại công trình", "#ten", "Xoá loại công trình", (c: OpenChange | null) => <ProjectTypeEditor projectType={entity} categories={[]} projectCount={0} canDelete openChange={c} changeHref="/admin/changes/c1" />],
 ] as const)("%s đang có yêu cầu mở", (_, field, remove, editor) => {
   it("không có yêu cầu thì lưu và xoá được", () => {
     const { buttons } = render(editor(null), field);

@@ -39,8 +39,10 @@ const mpnOf = (p: ProductWithRelations) =>
 /** Danh sách sản phẩm đã xoá, mỗi dòng có "Khôi phục". Khôi phục xong dòng biến mất và có link mở lại sản phẩm. */
 export function DeletedProductsList({
   rows,
+  waiting = [],
 }: {
   rows: ProductWithRelations[];
+  waiting?: string[];
 }) {
   const router = useRouter();
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -53,6 +55,10 @@ export function DeletedProductsList({
       setBusyId(null);
       if (res.error)
         return void toast.error(`Chưa khôi phục được: ${res.error}`);
+      if (res.changeId) {
+        toast.success("Đã gửi yêu cầu khôi phục, chờ duyệt.");
+        return router.refresh();
+      }
       toast.success(`Đã khôi phục “${p.name}”`, {
         action: {
           label: "Mở",
@@ -99,10 +105,10 @@ export function DeletedProductsList({
                 variant="secondary"
                 size="sm"
                 className={FOCUS}
-                disabled={busyId !== null}
+                disabled={busyId !== null || waiting.includes(p.id)}
                 onClick={() => restore(p)}
               >
-                {busyId === p.id ? "Đang khôi phục…" : "Khôi phục"}
+                {busyId === p.id ? "Đang khôi phục…" : waiting.includes(p.id) ? "Đang chờ duyệt" : "Khôi phục"}
               </Button>
             </ItemActions>
           </Item>

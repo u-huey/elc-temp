@@ -112,6 +112,11 @@ export function ProductCreateForm({
           }),
         ) as CreateProductInput;
         const res = await createProductAction(payload);
+        if ("changeId" in res && res.changeId) {
+          toast.success("Đã gửi, chờ duyệt.");
+          router.push(`/admin/changes/${res.changeId}`);
+          return;
+        }
         if (res.error || !res.data) {
           toast.error(`Chưa tạo được: ${res.error ?? "lỗi không rõ"}`);
           return;

@@ -264,7 +264,7 @@ function isPrerenderError(error: unknown): boolean {
 function mapGoProduct(row: GoProductResponse): ProductWithRelations {
   return {
     id: row.id,
-    hasPendingRevision: row.has_pending_revision ?? false,
+    hasPendingRevision: row.has_pending_revision,
     name: row.name,
     nameAlign: normalizeTitleAlign(row.name_align),
     slug: row.slug || "",
@@ -563,6 +563,12 @@ function toGoAttributeValuesPayload(values: AttributeValueInput[] | undefined) {
     }));
 }
 
+async function changeIdOf(res: Response): Promise<string | undefined> {
+  if (res.status !== 202) return undefined;
+  const body = (await res.clone().json().catch(() => null)) as { change_id?: string } | null;
+  return body?.change_id;
+}
+
 export async function createProductAction(input: CreateProductInput) {
   if (!GO_API_URL) {
     return { data: null, error: "GO_API_URL is not configured" };
@@ -584,6 +590,11 @@ export async function createProductAction(input: CreateProductInput) {
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể tạo sản phẩm") };
+    }
+    const changeId = await changeIdOf(res);
+    if (changeId) {
+      revalidatePath("/admin/products");
+      return { data: null, error: null, changeId };
     }
 
     const row = (await res.json()) as GoProductResponse;
@@ -632,7 +643,7 @@ export async function updateProductAction(input: UpdateProductInput) {
     if (res.status === 202) {
       revalidatePath("/admin/products");
       revalidatePath(`/admin/products/${id}`);
-      return { data: null, error: null, sentForReview: true };
+      return { data: null, error: null, sentForReview: true, changeId: await changeIdOf(res) };
     }
 
     const row = (await res.json()) as GoProductResponse;
@@ -666,7 +677,7 @@ async function postProductTransition(
   path: string,
   successError: string,
   body?: Record<string, unknown>
-): Promise<{ data: Product | null; error: string | null }> {
+): Promise<{ data: Product | null; error: string | null; changeId?: string }> {
   if (!GO_API_URL) {
     return { data: null, error: "GO_API_URL is not configured" };
   }
@@ -678,6 +689,11 @@ async function postProductTransition(
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, successError) };
+    }
+    const changeId = await changeIdOf(res);
+    if (changeId) {
+      revalidatePath("/admin/products");
+      return { data: null, error: null, changeId };
     }
 
     const row = (await res.json()) as GoProductResponse;
@@ -727,6 +743,11 @@ export async function unarchiveProductAction(id: string) {
   return postProductTransition(`${id}/unarchive`, "Không thể mở bán lại sản phẩm");
 }
 
+export async function usesReviewPoolAction(): Promise<boolean> {
+  const { data, error } = await getProductsAction({ limit: 1 }, { withAuth: true });
+  return !error && (data.length === 0 || data[0].hasPendingRevision === undefined);
+}
+
 /** Sản phẩm đã xoá (mềm), xoá gần nhất lên đầu. Go chỉ có `include_deleted`, nên lấy hết rồi lọc. */
 export async function getDeletedProductsAction() {
   const res = await getProductsAction(
@@ -749,6 +770,11 @@ export async function restoreProductAction(id: string) {
     if (!res.ok) {
       return { error: await extractErrorMessage(res, "Không thể khôi phục sản phẩm") };
     }
+    const changeId = await changeIdOf(res);
+    if (changeId) {
+      revalidatePath("/admin/products");
+      return { error: null, changeId };
+    }
     revalidatePath("/admin/products");
     revalidatePath("/san-pham", "layout");
     revalidatePath("/", "layout");
@@ -768,6 +794,11 @@ export async function deleteProductAction(id: string) {
     const res = await fetch(`${GO_API_URL}/products/${id}`, { method: "DELETE", headers: await authHeaders() });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể xóa sản phẩm") };
+    }
+    const changeId = await changeIdOf(res);
+    if (changeId) {
+      revalidatePath("/admin/products");
+      return { data: true, error: null, changeId };
     }
 
     revalidatePath("/admin/products");

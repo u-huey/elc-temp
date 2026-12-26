@@ -41,7 +41,7 @@ export function ProductFilters({
 }: {
   params: ProductListParams;
   counts: Record<ProductStatus | "all", number | null>;
-  revisionCount: number | null;
+  revisionCount?: number | null;
   categories: Option[];
   brands: Option[];
 }) {
@@ -73,7 +73,7 @@ export function ProductFilters({
   const pills = [
     { value: ALL, label: "Tất cả", count: counts.all },
     ...STATUS_ORDER.map((s) => ({ value: s, label: PRODUCT_STATUS_MAP[s], count: counts[s] })),
-    { value: REVISION, label: "Bản sửa chờ duyệt", count: revisionCount },
+    ...(revisionCount === undefined ? [] : [{ value: REVISION, label: "Bản sửa chờ duyệt", count: revisionCount }]),
   ];
 
   return (

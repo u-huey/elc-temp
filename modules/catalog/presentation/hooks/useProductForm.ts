@@ -11,6 +11,7 @@ import { generateSlug } from "@/shared/lib/helpers";
 import { createProductSchema, ProductWithRelations, VARIANT_STOCK_STATUS, CreateProductInput, UpdateProductInput } from "../../domain";
 import { mapProductToFormValues, type ProductFormValues } from "../../application/productFormValues";
 import { withRevision } from "../../application/productRevision";
+import { withoutUnchangedTree } from "../../application/productTree";
 import { createProductAction, updateProductAction } from "../actions";
 
 export type { ProductFormValues };
@@ -111,8 +112,9 @@ export function useProductForm(
       // Server Action boundary intact.
       const plainValues = JSON.parse(JSON.stringify(values)) as ProductFormValues;
       if (activeProduct && activeProduct !== "new") {
+        const pool = activeProduct.hasPendingRevision === undefined;
         return updateProductAction({
-          ...plainValues,
+          ...(pool ? withoutUnchangedTree(saved, plainValues) : plainValues),
           id: activeProduct.id,
         } as unknown as UpdateProductInput);
       }
@@ -124,7 +126,8 @@ export function useProductForm(
         return;
       }
       const done = activeProduct === "new" ? "Đã tạo sản phẩm" : "Đã cập nhật sản phẩm";
-      toast.success("sentForReview" in res ? "Đã gửi duyệt. Khách vẫn thấy bản cũ." : done);
+      const sent = "changeId" in res && res.changeId;
+      toast.success(sent ? "Đã gửi, chờ duyệt." : "sentForReview" in res ? "Đã gửi duyệt. Khách vẫn thấy bản cũ." : done);
       onClose();
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },

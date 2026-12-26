@@ -13,7 +13,7 @@ import {
   toProductFilter,
 } from "@/modules/catalog/application/productList";
 import type { ProductStatus } from "@/modules/catalog/domain/constants";
-import { countProductsAction, getProductsAction } from "@/modules/catalog/presentation/actions";
+import { countProductsAction, getProductsAction, usesReviewPoolAction } from "@/modules/catalog/presentation/actions";
 import { ProductFilters } from "@/modules/catalog/presentation/components/product-filters";
 import { ProductTable } from "@/modules/catalog/presentation/components/product-table";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
@@ -51,12 +51,15 @@ export async function ProductsRex({
   delete scope.offset;
   delete scope.sortBy;
 
+  const pool = await usesReviewPoolAction();
+  if (pool && params.revision) redirect(productListHref(params, { revision: false }));
+
   const [list, user, categories, brands, revisionCount, ...counted] = await Promise.all([
     getProductsAction(toProductFilter(params), { withAuth: true }),
     getCurrentUser(authRepo),
     getCategoriesAction(),
     getBrandsAction(),
-    countProductsAction({ ...scope, pendingRevision: true }, { withAuth: true }),
+    pool ? undefined : countProductsAction({ ...scope, pendingRevision: true }, { withAuth: true }),
     countProductsAction(scope, { withAuth: true }),
     ...STATUS_ORDER.map((status) => countProductsAction({ ...scope, status }, { withAuth: true })),
   ]);
@@ -78,7 +81,7 @@ export async function ProductsRex({
         <h1 className="text-3xl font-normal tracking-tight">Sản phẩm</h1>
         {canWriteContent(user.role) && (
           <div className="flex flex-wrap items-center gap-2">
-            {canDeleteContent(user.role) && (
+            {(pool || canDeleteContent(user.role)) && (
               <Link
                 href="/admin/products/da-xoa"
                 className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "text-muted-foreground", FOCUS)}

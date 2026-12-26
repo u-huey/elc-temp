@@ -290,7 +290,7 @@ export function ProductEditor({
     startPending(async () => {
       const res = await TRANSITION[kind](product.id);
       if (res.error) return void toast.error(res.error);
-      toast.success(DONE[kind]);
+      toast.success(res.changeId ? "Đã gửi, chờ duyệt." : DONE[kind]);
       router.refresh();
     });
   }
@@ -310,7 +310,7 @@ export function ProductEditor({
       const res = await archiveProductAction(product.id);
       if (res.error) return void toast.error(res.error);
       setConfirm(null);
-      toast.success(DONE.archive);
+      toast.success(res.changeId ? "Đã gửi, chờ duyệt." : DONE.archive);
       router.refresh();
     });
   }
@@ -319,6 +319,11 @@ export function ProductEditor({
     startPending(async () => {
       const res = await deleteProductAction(product.id);
       if (res.error) return void toast.error(res.error);
+      if ("changeId" in res && res.changeId) {
+        setConfirm(null);
+        toast.success("Đã gửi yêu cầu xoá, chờ duyệt.");
+        return router.refresh();
+      }
       toast.success("Đã xoá sản phẩm.");
       router.push("/admin/products");
     });

@@ -1,14 +1,11 @@
 "use client";
 
-import { ClockIcon } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
 import { FilterSelect } from "@/shared/components/rex/patterns/filter-select";
 import { RowDetail } from "@/shared/components/rex/patterns/row-detail";
-import { Alert, AlertDescription, AlertTitle } from "@/shared/components/rex/ui/alert";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -32,6 +29,7 @@ import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { cn } from "@/shared/lib/utils";
 
 import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 
 import { parsePrefixes } from "../../application/productLineList";
 import type { ProductLine } from "../../domain/types";
@@ -46,7 +44,6 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 const LABEL = "font-normal text-muted-foreground";
 const NO_CATEGORY = "none";
-const REQUEST_LABEL = { create: "thêm", update: "sửa", delete: "xoá", restore: "khôi phục" };
 
 /**
  * Xem và sửa một dòng sản phẩm (thêm mới khi `line` rỗng) trong khung `RowDetail`.
@@ -229,24 +226,7 @@ export function ProductLineDetail({
       actions={actions}
       closeHref={closeHref}
     >
-      {openChange && (
-        <Alert className="shrink-0">
-          <ClockIcon aria-hidden />
-          <AlertTitle>
-            {openChange.status === "rejected" ? "Yêu cầu bị trả về" : "Dòng này đang chờ duyệt"}
-          </AlertTitle>
-          <AlertDescription>
-            {openChange.reason && <span className="block break-words">Lý do: {openChange.reason}</span>}
-            {openChange.requestedByName} đã gửi yêu cầu {REQUEST_LABEL[openChange.action]}. Yêu cầu còn
-            mở nên chưa sửa hay xoá được dòng này. Người soạn sửa tiếp ở “Yêu cầu của tôi”.
-            {changeHref && (
-              <Link href={changeHref} className="block">
-                Xem yêu cầu
-              </Link>
-            )}
-          </AlertDescription>
-        </Alert>
-      )}
+      {openChange && <OpenChangeAlert change={openChange} noun="Dòng" href={changeHref} />}
       <FieldGroup className="gap-5">
         <Field data-invalid={errors.brandId ? true : undefined}>
           <FieldLabel htmlFor="hang" className={LABEL}>

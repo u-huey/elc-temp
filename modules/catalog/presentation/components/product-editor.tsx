@@ -31,6 +31,8 @@ import { Input } from "@/shared/components/rex/ui/input";
 import { Switch } from "@/shared/components/rex/ui/switch";
 import { Textarea } from "@/shared/components/rex/ui/textarea";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
+import { canWriteContent } from "@/shared/lib/admin-nav";
+import { generateSlug } from "@/shared/lib/helpers";
 import { cn } from "@/shared/lib/utils";
 
 import {
@@ -61,6 +63,8 @@ import { ProductStatusBadge } from "./product-status-badge";
 import { cleanHighlights } from "../../application/productContent";
 import { normalizeImages } from "../../application/productImages";
 import { saveNote } from "../../application/productSaveNote";
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { ProductContentPane } from "./product-content-pane";
 import { ProductImagesPane } from "./product-images-pane";
@@ -149,11 +153,15 @@ export function ProductEditor({
   definitions,
   revision,
   rejectionReason,
+  openChange = null,
+  changeHref,
 }: {
+  openChange?: OpenChange | null;
+  changeHref?: string;
   revision: Revision | null;
   rejectionReason: string | null;
   definitions: AttrDef[];
-  product: ProductWithRelations;
+  product: ProductWithRelations | null;
   role: string;
   canDelete: boolean;
   categories: Option[];
@@ -178,8 +186,21 @@ export function ProductEditor({
     optionsFields,
     appendOption,
     removeOption,
-  } = useProductForm(product, () => router.refresh(), role === "user" ? revision?.payload : undefined);
-  const reviewed = needsReview(product.status, role);
+  } = useProductForm(
+    product ?? "new",
+    (result) => {
+      if (product) return router.refresh();
+      const created = result.data as { id?: string } | null | undefined;
+      router.push(result.changeId ? `/admin/changes/${result.changeId}` : `/admin/products/${created?.id ?? ""}`);
+    },
+    role === "user" ? revision?.payload : undefined,
+  );
+  const pool = !product || product.hasPendingRevision === undefined;
+  const status = product?.status ?? PRODUCT_STATUS.DRAFT;
+  const name = product?.name ?? "Thêm sản phẩm";
+  const locked = !!openChange;
+  const deletable = !!product && (pool ? canWriteContent(role) : canDelete);
+  const reviewed = pool || needsReview(status, role);
   const { control, formState, handleSubmit, reset, setValue } = form;
   const dirty = formState.isDirty;
   const saving = saveMutation.isPending;
@@ -288,7 +309,7 @@ export function ProductEditor({
     if (kind === "reject") return setRejecting(true);
     if (kind === "archive") return setConfirm("archive");
     startPending(async () => {
-      const res = await TRANSITION[kind](product.id);
+      const res = await TRANSITION[kind](product!.id);
       if (res.error) return void toast.error(res.error);
       toast.success(res.changeId ? "Đã gửi, chờ duyệt." : DONE[kind]);
       router.refresh();
@@ -297,7 +318,7 @@ export function ProductEditor({
 
   function reject() {
     startPending(async () => {
-      const res = await rejectProductAction(product.id, reason.trim());
+      const res = await rejectProductAction(product!.id, reason.trim());
       if (res.error) return void toast.error(res.error);
       setRejecting(false);
       toast.success(DONE.reject);
@@ -307,7 +328,7 @@ export function ProductEditor({
 
   function archive() {
     startPending(async () => {
-      const res = await archiveProductAction(product.id);
+      const res = await archiveProductAction(product!.id);
       if (res.error) return void toast.error(res.error);
       setConfirm(null);
       toast.success(res.changeId ? "Đã gửi, chờ duyệt." : DONE.archive);
@@ -317,7 +338,7 @@ export function ProductEditor({
 
   function remove() {
     startPending(async () => {
-      const res = await deleteProductAction(product.id);
+      const res = await deleteProductAction(product!.id);
       if (res.error) return void toast.error(res.error);
       if ("changeId" in res && res.changeId) {
         setConfirm(null);
@@ -329,8 +350,8 @@ export function ProductEditor({
     });
   }
 
-  const actions = statusActions(product.status, role);
-  const published = product.status === PRODUCT_STATUS.PUBLISHED;
+  const actions = product ? statusActions(status, role, pool) : [];
+  const published = status === PRODUCT_STATUS.PUBLISHED;
 
   const saveButtons = (
     <>
@@ -344,10 +365,10 @@ export function ProductEditor({
       </Button>
       <Button
         onClick={save}
-        disabled={!dirty || busy}
+        disabled={!dirty || busy || locked}
         className={cn("flex-1", FOCUS)}
       >
-        {saving ? "Đang lưu…" : reviewed ? "Gửi duyệt" : "Lưu thay đổi"}
+        {saving ? (reviewed ? "Đang gửi…" : "Đang lưu…") : reviewed ? "Gửi duyệt" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -367,17 +388,20 @@ export function ProductEditor({
           Sản phẩm
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {product.name}
+          {name}
         </h1>
         {/* Điện thoại: khối Trạng thái ở cuối trang nên báo trạng thái ngay dưới tên. */}
-        <div className="lg:hidden">
-          <ProductStatusBadge status={product.status} />
-        </div>
+        {product && (
+          <div className="lg:hidden">
+            <ProductStatusBadge status={status} />
+          </div>
+        )}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          {revision && (
+          {openChange && <OpenChangeAlert change={openChange} noun="Sản phẩm" href={changeHref} />}
+          {product && revision && (
             <ProductRevisionPane
               productId={product.id}
               revision={revision}
@@ -413,6 +437,10 @@ export function ProductEditor({
                         <Input
                           id="ten"
                           {...field}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            if (!product) setValue("slug", generateSlug(e.target.value));
+                          }}
                           maxLength={200}
                           className={FOCUS}
                           aria-invalid={fieldState.invalid || undefined}
@@ -558,26 +586,27 @@ export function ProductEditor({
             <ProductContentPane form={form} />
             <ProductSeoPane form={form} />
           </form>
-          <ProductFaqPane productId={product.id} canDelete={canDelete} />
+          {product && <ProductFaqPane productId={product.id} canDelete={canDelete} />}
         </div>
         {/* Cột phải dính (máy tính) / sau form (điện thoại): sửa xong mới gửi duyệt. Đứng sau form trong DOM để Tab đi form trước. */}
         <aside
           aria-label="Trạng thái và lưu"
           className="flex min-w-0 flex-col gap-1.5 lg:sticky lg:top-3 lg:w-72 lg:shrink-0"
         >
+          {product && (
           <Pane
             title="Trạng thái"
-            action={<ProductStatusBadge status={product.status} />}
+            action={<ProductStatusBadge status={status} />}
           >
             <p className="text-sm text-muted-foreground">
-              {statusNote(product.status)}
+              {statusNote(status, pool)}
             </p>
-            {(product.status === PRODUCT_STATUS.DRAFT ||
-              product.status === PRODUCT_STATUS.PROPOSED) &&
+            {(status === PRODUCT_STATUS.DRAFT ||
+              status === PRODUCT_STATUS.PROPOSED) &&
               rejectionReason && (
                 <div className="flex flex-col gap-1 rounded-lg bg-muted p-3 text-sm">
                   <span className="font-medium">
-                    {product.status === PRODUCT_STATUS.DRAFT
+                    {status === PRODUCT_STATUS.DRAFT
                       ? "Lý do bị trả về"
                       : "Lần trước bị trả về vì"}
                   </span>
@@ -608,7 +637,7 @@ export function ProductEditor({
                     key={a.kind}
                     variant={a.primary ? "default" : "secondary"}
                     onClick={() => run(a.kind)}
-                    disabled={dirty || busy}
+                    disabled={dirty || busy || locked}
                     className={cn("w-full", FOCUS)}
                   >
                     {a.label}
@@ -616,11 +645,11 @@ export function ProductEditor({
                 ))}
               </div>
             )}
-            {canDelete && (
+            {deletable && (
               <Button
                 variant="ghost"
                 onClick={() => setConfirm("delete")}
-                disabled={busy}
+                disabled={busy || locked}
                 className={cn(
                   "w-full text-destructive hover:text-destructive",
                   FOCUS,
@@ -630,11 +659,12 @@ export function ProductEditor({
               </Button>
             )}
           </Pane>
+          )}
 
           <div className="hidden flex-col gap-4 rounded-xl bg-card p-6 lg:flex">
             {/* Giữ sẵn 3 dòng (câu dài nhất) để nút Lưu không nhảy khi vừa sửa. */}
             <p className="min-h-15 text-sm text-muted-foreground" aria-live="polite">
-              {saveNote(dirty, product.status, role)}
+              {saveNote(dirty, status, role, pool)}
             </p>
             <div className="flex gap-2">{saveButtons}</div>
             {SECTIONS.length > 1 && (
@@ -663,7 +693,7 @@ export function ProductEditor({
       {/* Điện thoại: thanh Lưu dính dưới, luôn ở đó (không nhảy bố cục khi vừa sửa). */}
       <div className="sticky bottom-0 z-10 -mx-1.5 -mb-1.5 flex flex-col gap-2 bg-background p-3 lg:hidden">
         <p className="text-xs text-muted-foreground" aria-live="polite">
-          {saveNote(dirty, product.status, role)}
+          {saveNote(dirty, status, role, pool)}
         </p>
         <div className="flex gap-2">{saveButtons}</div>
       </div>
@@ -671,7 +701,7 @@ export function ProductEditor({
       <AlertDialog open={rejecting} onOpenChange={setRejecting}>
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
-            <AlertDialogTitle>Trả “{product.name}” về nháp?</AlertDialogTitle>
+            <AlertDialogTitle>Trả “{name}” về nháp?</AlertDialogTitle>
             <AlertDialogDescription>
               Người gửi sẽ thấy lý do này ở đầu trang sửa.
             </AlertDialogDescription>
@@ -711,10 +741,11 @@ export function ProductEditor({
           <AlertDialogHeader>
             <AlertDialogTitle>
               {confirm === "delete"
-                ? `Xoá “${product.name}”?`
-                : `Ngừng bán “${product.name}”?`}
+                ? `Xoá “${name}”?`
+                : `Ngừng bán “${name}”?`}
             </AlertDialogTitle>
             <AlertDialogDescription>
+              {pool && "Gửi yêu cầu, duyệt xong mới có hiệu lực. "}
               {confirm === "delete"
                 ? "Sản phẩm biến mất khỏi website và danh sách. Muốn thôi bán mà giữ đường dẫn thì chọn Ngừng bán."
                 : "Sản phẩm rời danh sách bán; đường dẫn vẫn mở cho khách đã lưu. Có thể mở bán lại."}

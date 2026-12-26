@@ -76,3 +76,14 @@ describe("linesFor", () => {
     expect(linesFor(lines, "daikin", "").map((l) => l.id)).toEqual(["c", "b", "a"]);
   });
 });
+
+describe("statusActions với pool duyệt", () => {
+  const pool = (status: Parameters<typeof statusActions>[0]) => statusActions(status, "user", true).map((a) => a.kind);
+
+  it("nhân viên gửi được ngừng bán, mở bán; không còn gửi duyệt hay duyệt kiểu cũ", () => {
+    expect(pool(PRODUCT_STATUS.PUBLISHED)).toEqual(["archive"]);
+    expect(pool(PRODUCT_STATUS.ARCHIVED)).toEqual(["unarchive"]);
+    expect(pool(PRODUCT_STATUS.DRAFT)).toEqual([]);
+    expect(pool(PRODUCT_STATUS.PROPOSED)).toEqual([]);
+  });
+});

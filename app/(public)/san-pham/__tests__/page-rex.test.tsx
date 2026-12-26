@@ -6,7 +6,7 @@ vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <i
 vi.mock("@/modules/catalog/presentation/components/public/ProductListModule", () => ({ ProductListModule: () => null }));
 vi.mock("@/modules/catalog/presentation/actions", () => ({
   getCatalogPageAction: async () => ({ data: { metaTitle: "Tiêu đề hub", metaDescription: "Mô tả hub", content: null } }),
-  getProductsAction: async () => ({ data: [{ id: "p1", name: "Daikin FTKB25", slug: "daikin-ftkb25", images: [], displayPrice: 9500000, variants: [] }], totalCount: 1, error: null }),
+  getCategoryPreviewsAction: async () => ({ c1: { totalCount: 1, products: [{ id: "p1", name: "Daikin FTKB25", slug: "daikin-ftkb25", images: [], displayPrice: 9500000, variants: [] }] } }),
 }));
 vi.mock("@/modules/category/presentation/actions", () => ({
   getCategoriesAction: async () => ({ data: [{ id: "c1", name: "Máy lạnh treo tường", slug: "may-lanh-treo-tuong", orderIndex: 0, group: { id: "g1", name: "Máy lạnh", slug: "may-lanh", orderIndex: 0 } }] }),

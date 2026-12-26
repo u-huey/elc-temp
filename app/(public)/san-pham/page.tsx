@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { getCatalogPageAction,getProductsAction } from "@/modules/catalog/presentation/actions";
-import { PRODUCT_STATUS } from "@/modules/catalog/domain";
+import { getCatalogPageAction,getCategoryPreviewsAction } from "@/modules/catalog/presentation/actions";
 import { slimProductForCard } from "@/modules/catalog/presentation/lib/slim-product-card";
 import { ProductListModule } from "@/modules/catalog/presentation/components/public/ProductListModule";
 import { searchEntity } from "@/modules/catalog/presentation/search-entity";
@@ -108,27 +107,23 @@ async function getCachedCategorySections(): Promise<CategorySectionData[]> {
     catOrder.set(cat.id, groupOrder * 1000 + (cat.orderIndex ?? i));
   });
 
-  const sections = await Promise.all(
-    allCategories.map(async (cat) => {
-      const { data: products, totalCount, error } = await getProductsAction({
-        categoryId: cat.id,
-        status: PRODUCT_STATUS.PUBLISHED,
-        limit: INITIAL_PER_SECTION,
-        offset: 0,
-      });
-      if (error) throw new Error(error);
-      return {
-        categoryId: cat.id,
-        categoryName: cat.name,
-        categorySlug: cat.slug,
-        groupId: cat.group?.id ?? null,
-        groupName: cat.group?.name ?? null,
-        groupSlug: cat.group?.slug ?? null,
-        initialProducts: products.map(slimProductForCard),
-        totalCount,
-      };
-    }),
+  const previews = await getCategoryPreviewsAction(
+    allCategories.map((cat) => cat.id),
+    INITIAL_PER_SECTION,
   );
+  const sections = allCategories.map((cat) => {
+    const { products, totalCount } = previews[cat.id];
+    return {
+      categoryId: cat.id,
+      categoryName: cat.name,
+      categorySlug: cat.slug,
+      groupId: cat.group?.id ?? null,
+      groupName: cat.group?.name ?? null,
+      groupSlug: cat.group?.slug ?? null,
+      initialProducts: products.map(slimProductForCard),
+      totalCount,
+    };
+  });
 
   return sections
     .filter((s) => s.totalCount > 0)

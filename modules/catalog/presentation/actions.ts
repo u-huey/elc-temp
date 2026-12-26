@@ -456,6 +456,44 @@ export async function getProductsAction(filter?: ProductFilter, options?: Produc
   }
 }
 
+type CategoryPreview = { totalCount: number; products: ProductWithRelations[] };
+
+interface GoCategoryPreviewListResponse {
+  data: { category_id: string; total_count: number; products: GoProductResponse[] | null }[] | null;
+}
+
+export async function getCategoryPreviewsAction(categoryIds: string[], limit: number) {
+  const previews: Record<string, CategoryPreview> = Object.fromEntries(
+    categoryIds.map((id) => [id, { totalCount: 0, products: [] }]),
+  );
+  if (!GO_API_URL) return previews;
+
+  const res = await fetch(`${GO_API_URL}/products/preview/by-category?limit=${limit}`, { cache: "no-store" });
+  if (res.status === 404) {
+    await Promise.all(
+      categoryIds.map(async (categoryId) => {
+        const { data, totalCount, error } = await getProductsAction({
+          categoryId,
+          status: PRODUCT_STATUS.PUBLISHED,
+          limit,
+          offset: 0,
+        });
+        if (error) throw new Error(error);
+        previews[categoryId] = { totalCount, products: data };
+      }),
+    );
+    return previews;
+  }
+  if (!res.ok) throw new Error(await extractErrorMessage(res, "Không thể tải danh sách sản phẩm"));
+
+  const body = (await res.json()) as GoCategoryPreviewListResponse;
+  for (const section of body.data ?? []) {
+    if (!previews[section.category_id]) continue;
+    previews[section.category_id] = { totalCount: section.total_count, products: (section.products ?? []).map(mapGoProduct) };
+  }
+  return previews;
+}
+
 /** Đếm sản phẩm khớp bộ lọc (Go `/products/count`, cùng bộ lọc với danh sách). Lỗi thì null. */
 export async function countProductsAction(filter?: ProductFilter, options?: ProductReadOptions): Promise<number | null> {
   if (!GO_API_URL) return null;

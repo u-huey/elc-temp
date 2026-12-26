@@ -626,6 +626,7 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 /* Thân bài rich-text (blocks/prose.tsx): bảng, ảnh, iframe, code không được phá khung (design-system/rules/ui-stability.md). Chỉ dùng biến token. */
 .rex-prose { min-width: 0; max-width: 48rem; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; }
 .rex-prose > * + * { margin-top: 1rem; }
+.rex-prose :is(h2, h3) { scroll-margin-top: calc(var(--header-h) + 1rem); }
 .rex-prose h2 { margin-top: 2.5rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.02em; text-wrap: balance; }
 .rex-prose h3 { margin-top: 2rem; font-size: 1.125rem; line-height: 1.35; font-weight: 500; text-wrap: balance; }
 .rex-prose ul, .rex-prose ol { padding-left: 1.5rem; }

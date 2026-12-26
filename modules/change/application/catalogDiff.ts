@@ -1,4 +1,5 @@
 import { DATA_TYPE_LABELS } from "@/modules/attribute-definition/application/attributeList";
+import { BRIEF_KIND_LABEL, type BriefField } from "@/modules/service/domain/brief-fields";
 import { SERVICE_LINES } from "@/modules/service/domain/line";
 
 import type { ChangeAction, ChangeData } from "../domain/types";
@@ -90,7 +91,6 @@ type Node = { type?: string; text?: string; content?: Node[] };
 type Child = { name: string; project_type_ids?: string[] | null };
 type Image = { url: string; alt?: string; caption?: string; role?: string };
 type Condition = { category_id: string; condition: string };
-type BriefField = { label: string; unit?: string };
 
 function plainText(node: Node): string {
   if (node.text) return node.text;
@@ -105,6 +105,11 @@ const sorted = (value: unknown) =>
   );
 
 const isDoc = (value: unknown) => (value as Node | null)?.type === "doc";
+function briefField({ label, unit, kind, options }: BriefField): string {
+  const name = unit ? `${label} (${unit})` : label;
+  const type = kind ? ` · ${BRIEF_KIND_LABEL[kind] ?? kind}` : "";
+  return `${name}${type}${options?.length ? `: ${options.join(", ")}` : ""}`;
+}
 const date = (value: string) => new Date(value).toLocaleDateString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
 const urls = (value: unknown): string[] =>
   typeof value === "string" ? (value ? [value] : []) : ((value ?? []) as Image[]).map((i) => i.url);
@@ -128,7 +133,7 @@ function show(key: string, value: unknown, names: FieldNames, entity: string): s
   if (key === "images") {
     return (value as Image[]).map((i, n) => [`Ảnh ${n + 1}`, i.alt, i.caption, i.role].filter(Boolean).join(" · ")).join("\n");
   }
-  if (key === "brief_fields") return (value as BriefField[]).map((f) => (f.unit ? `${f.label} (${f.unit})` : f.label)).join("\n");
+  if (key === "brief_fields") return (value as BriefField[]).map(briefField).join("\n");
   if (key === "facts") return facts(value as Record<string, unknown>) || EMPTY;
   if (key === "completed_at") return date(String(value));
   if (key === "categories" && entity === "project") {
@@ -150,7 +155,8 @@ function show(key: string, value: unknown, names: FieldNames, entity: string): s
     return (ID_LISTS.has(key) ? shown.sort((a, b) => a.localeCompare(b, "vi")) : shown).join(", ");
   }
   if (typeof value === "boolean") return value ? "Có" : "Không";
-  if (key === "content" || isDoc(value)) return plainText(value as Node) || EMPTY;
+  if (isDoc(value)) return plainText(value as Node) || EMPTY;
+  if (DOC_KEYS.has(key)) return typeof value === "string" ? value : JSON.stringify(value);
   if (key === "data_type") return DATA_TYPE_LABELS[value as keyof typeof DATA_TYPE_LABELS] ?? String(value);
   return ENUMS[key]?.[String(value)] ?? named(key, String(value));
 }
@@ -164,7 +170,8 @@ function moved(before: unknown, after: unknown, names: FieldNames): string {
 }
 
 function rich(key: string, before: unknown, after: unknown): Pick<FieldDiff, "docs" | "images"> {
-  if (DOC_KEYS.has(key) && (isDoc(before) || isDoc(after))) return { docs: { before, after } };
+  const doc = (value: unknown) => (isDoc(value) ? value : null);
+  if (DOC_KEYS.has(key) && (isDoc(before) || isDoc(after))) return { docs: { before: doc(before), after: doc(after) } };
   if (IMAGE_KEYS.has(key)) return { images: { before: urls(before), after: urls(after) } };
   return {};
 }

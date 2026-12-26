@@ -60,7 +60,7 @@ describe("xem trước và sau nội dung đợt 4", () => {
   it("dịch vụ, trang công suất: mảng, ô hỏi khách, hãng", () => {
     const payload = { line: "thi-cong", brief_fields: [{ key: "a", label: "Diện tích", kind: "number", unit: "m²" }], brand_ids: ["b1"], category_ids: ["k2"] };
     const out = Object.fromEntries(rows("create", null, payload, names, "service").map((r) => [r[0], r[2]]));
-    expect(out).toEqual({ "Danh mục": "Âm trần", "Hãng": "Daikin", "Mảng": "Thi công hệ thống", "Thông tin cần khách gửi": "Diện tích (m²)" });
+    expect(out).toEqual({ "Danh mục": "Âm trần", "Hãng": "Daikin", "Mảng": "Thi công hệ thống", "Thông tin cần khách gửi": "Diện tích (m²) · Số" });
   });
 
   it("xoá loại công trình liệt kê dự án bị gỡ, câu hỏi ghi trang", () => {
@@ -80,5 +80,15 @@ describe("thứ tự đọc", () => {
   it("tiêu đề đứng đầu, bài viết đứng cuối", () => {
     const after = { content: doc("Mới"), excerpt: "x", title: "B" };
     expect(rows("create", null, after, names, "news").map((r) => r[0])).toEqual(["Tiêu đề", "Tóm tắt", "Bài viết"]);
+  });
+});
+
+describe("thông tin cần khách gửi", () => {
+  it("đổi kiểu hoặc lựa chọn thì hiện", () => {
+    const before = [{ key: "a", label: "Loại máy", kind: "choice", options: ["Treo tường"] }, { key: "b", label: "Số phòng", kind: "text" }];
+    const after = [{ key: "a", label: "Loại máy", kind: "choice", options: ["Treo tường", "Âm trần"] }, { key: "b", label: "Số phòng", kind: "number", unit: "phòng" }];
+    expect(rows("update", { brief_fields: before }, { brief_fields: after }, names, "service")).toEqual([
+      ["Thông tin cần khách gửi", "Loại máy · Chọn một: Treo tường\nSố phòng · Văn bản ngắn", "Loại máy · Chọn một: Treo tường, Âm trần\nSố phòng (phòng) · Số"],
+    ]);
   });
 });

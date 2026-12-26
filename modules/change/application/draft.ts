@@ -27,3 +27,9 @@ export function catalogDraft(id: string, before: ChangeData, payload: ChangeData
   ]);
   return { ...Object.fromEntries(data), id } as Record<string, unknown> & { id: string };
 }
+
+export function keepBlanks(draft: Record<string, unknown>, input: object) {
+  return Object.fromEntries(
+    Object.entries(input).map(([key, value]) => [key, value === "" && draft[key] === null ? null : value]),
+  );
+}

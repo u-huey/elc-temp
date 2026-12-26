@@ -10,6 +10,7 @@ import { toast } from "sonner";
 
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { FilterSelect } from "@/shared/components/rex/patterns/filter-select";
@@ -112,12 +113,14 @@ export function HpPageEditor({
   canDelete,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
   page: HpPage | null;
   options: HpPageOptions;
   canDelete: boolean;
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -125,12 +128,16 @@ export function HpPageEditor({
   const [confirm, setConfirm] = useState(false);
   const { form, saveMutation, handleUpload, uploading, onNameChange } = useHpPageForm(
     page ?? "new",
-    // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    () => (page ? router.refresh() : router.push("/admin/hp-pages")),
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (page) router.refresh();
+      else router.push("/admin/hp-pages");
+    },
+    resubmit?.send,
   );
   const { control, formState, handleSubmit, reset, setValue, watch } = form;
   const fileRef = useRef<HTMLInputElement>(null);
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing || uploading;
 
@@ -176,7 +183,7 @@ export function HpPageEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : page ? "Lưu thay đổi" : "Thêm trang"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : page ? "Lưu thay đổi" : "Thêm trang"}
       </Button>
     </>
   );
@@ -190,14 +197,14 @@ export function HpPageEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/hp-pages"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/hp-pages"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Trang công suất
+          {resubmit ? "Yêu cầu" : "Trang công suất"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {page?.name ?? "Thêm trang công suất"}
+          {resubmit ? "Sửa yêu cầu" : (page?.name ?? "Thêm trang công suất")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Trang" href={changeHref} />}
       </div>
@@ -490,7 +497,7 @@ export function HpPageEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {page && (
+          {page && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/san-pham/${page.slug}`}

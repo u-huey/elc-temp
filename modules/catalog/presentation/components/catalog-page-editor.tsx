@@ -8,6 +8,7 @@ import { toast } from "sonner";
 
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import { resend, type Resubmit } from "@/modules/change/presentation/resubmit";
 import { savedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -37,10 +38,11 @@ interface Values {
  * Trang "Tất cả sản phẩm" (khuôn Biểu mẫu chi tiết, chỉ có sửa vì trang là duy nhất): SEO và đoạn giới thiệu đầu trang.
  * Máy tính: cột phải dính (Lưu, xem trên web). Điện thoại: một cột, thanh Lưu dính dưới.
  */
-export function CatalogPageEditor({ page, openChange = null, changeHref }: {
+export function CatalogPageEditor({ page, openChange = null, changeHref, resubmit }: {
   page: CatalogPage | null;
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const [saving, startSaving] = useTransition();
@@ -51,19 +53,21 @@ export function CatalogPageEditor({ page, openChange = null, changeHref }: {
       content: page?.content ?? null,
     },
   });
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
 
   const save = handleSubmit((values) =>
     startSaving(async () => {
-      const res = await updateCatalogPageAction({
+      const input = {
         // Tiptap JSON qua Server Action phải là giá trị phẳng (xem useProductForm.ts).
         content: values.content ? (JSON.parse(JSON.stringify(values.content)) as Json) : null,
         metaTitle: values.metaTitle.trim() || null,
         metaDescription: values.metaDescription.trim() || null,
-      });
+      };
+      const res = resubmit ? await resend(resubmit, input) : await updateCatalogPageAction(input);
       if (res.error) return void toast.error(res.error);
       toast.success(savedMessage(res, "Đã lưu trang Tất cả sản phẩm."));
-      router.refresh();
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else router.refresh();
     }),
   );
 
@@ -84,7 +88,7 @@ export function CatalogPageEditor({ page, openChange = null, changeHref }: {
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || saving || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : "Lưu thay đổi"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -92,7 +96,7 @@ export function CatalogPageEditor({ page, openChange = null, changeHref }: {
   return (
     <>
       <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
-        <h1 className="text-3xl font-normal tracking-tight">Tất cả sản phẩm</h1>
+        <h1 className="text-3xl font-normal tracking-tight">{resubmit ? "Sửa yêu cầu" : "Tất cả sản phẩm"}</h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Trang" href={changeHref} />}
         <p className="max-w-prose text-sm text-muted-foreground">
           Đoạn giới thiệu và SEO của trang liệt kê toàn bộ sản phẩm. Chỉ có một trang này.

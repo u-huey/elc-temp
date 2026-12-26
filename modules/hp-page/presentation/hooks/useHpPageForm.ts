@@ -35,7 +35,8 @@ function hpPageFormValues(page: HpPage | "new" | null): HpPageFormValues {
 
 export function useHpPageForm(
   activePage: HpPage | "new" | null,
-  onClose: () => void
+  onClose: () => void,
+  send?: (input: object) => Promise<{ error: string | null }>
 ) {
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
@@ -57,6 +58,7 @@ export function useHpPageForm(
         ...values,
         content: JSON.parse(JSON.stringify(values.content)),
       };
+      if (send) return { ...(await send(payload)), resent: true };
       if (activePage && activePage !== "new") {
         return updateHpPageAction({
           ...payload,

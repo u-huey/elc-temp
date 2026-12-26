@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -70,23 +71,30 @@ export function NewsEditor({
   categories,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
   news: News | null;
   canDelete: boolean;
   categories: CategoryOption[];
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
   const [confirm, setConfirm] = useState(false);
-  const isNew = !news;
-  const { form, saveMutation } = useNewsEditForm(news, () =>
-    // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    news ? router.refresh() : router.push("/admin/news"),
+  const isNew = resubmit ? resubmit.isCreate : !news;
+  const { form, saveMutation } = useNewsEditForm(
+    news,
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (news) router.refresh();
+      else router.push("/admin/news");
+    },
+    resubmit?.send,
   );
   const { control, formState, handleSubmit, reset, setValue, watch } = form;
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing;
   const slug = watch("slug");
@@ -128,7 +136,7 @@ export function NewsEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : news ? "Lưu thay đổi" : "Thêm tin tức"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : news ? "Lưu thay đổi" : "Thêm tin tức"}
       </Button>
     </>
   );
@@ -137,14 +145,14 @@ export function NewsEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/news"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/news"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Tin tức
+          {resubmit ? "Yêu cầu" : "Tin tức"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {news?.title ?? "Thêm tin tức"}
+          {resubmit ? "Sửa yêu cầu" : (news?.title ?? "Thêm tin tức")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Bài viết" href={changeHref} />}
       </div>
@@ -394,7 +402,7 @@ export function NewsEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {news && (
+          {news && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/tin-tuc/${slug}`}

@@ -26,7 +26,7 @@ function newsFormValues(n: News | null): NewsFormValues {
 }
 
 /** Form trang sửa tin tức (giao diện mới): cùng schema và cùng action với hộp thoại cũ. */
-export function useNewsEditForm(n: News | null, onSaved: () => void) {
+export function useNewsEditForm(n: News | null, onSaved: () => void, send?: (input: object) => Promise<{ error: string | null }>) {
   const form = useForm<NewsFormValues>({
     resolver: standardSchemaResolver(createNewsSchema) as unknown as Resolver<NewsFormValues>,
     defaultValues: newsFormValues(n),
@@ -41,6 +41,7 @@ export function useNewsEditForm(n: News | null, onSaved: () => void) {
         // khi gửi Server Action (xem useNewsForm.ts).
         content: JSON.parse(JSON.stringify(values.content ?? {})) as Json,
       };
+      if (send) return { ...(await send(payload)), resent: true };
       return n ? updateNewsAction({ ...payload, id: n.id }) : createNewsAction(payload);
     },
     onSuccess: (res) => {

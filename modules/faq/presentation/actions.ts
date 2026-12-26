@@ -2,6 +2,7 @@
 
 import { revalidateTag } from "next/cache";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 import { CreateFAQInput, FAQ, FAQOwnerType, UpdateFAQInput } from "../domain/types";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -121,6 +122,7 @@ export async function createFAQAction(input: CreateFAQInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoFAQResponse;
     revalidatePathsFor(input.ownerType);
@@ -145,6 +147,7 @@ export async function updateFAQAction(input: UpdateFAQInput, ownerType: FAQOwner
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoFAQResponse;
     revalidatePathsFor(ownerType);
@@ -167,6 +170,7 @@ export async function deleteFAQAction(id: string, ownerType: FAQOwnerType) {
     if (!res.ok) {
       return { error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { error: null, pending: true };
 
     revalidatePathsFor(ownerType);
     return { error: null };

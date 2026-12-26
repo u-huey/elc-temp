@@ -21,6 +21,7 @@ import {
   updateProductSchema,
 } from "../domain";
 import { authHeaders } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 import { toProductBody } from "../application/productPayload";
 import { deletedOnly } from "../application/deletedProducts";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
@@ -782,6 +783,7 @@ export async function updateCatalogPageAction(input: UpdateCatalogPageInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật cấu hình trang sản phẩm") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
     const row = (await res.json()) as GoCatalogPageResponse;
     revalidatePath("/admin/catalog-page");
     revalidatePath("/san-pham");

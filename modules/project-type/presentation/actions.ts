@@ -9,6 +9,7 @@ import {
   Json,
 } from "../domain/types";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 
 const GO_API_URL = process.env.GO_API_URL;
 
@@ -202,6 +203,7 @@ export async function createProjectTypeAction(input: CreateProjectTypeInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create service type") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoProjectTypeResponse;
     revalidatePath("/admin/project-types");
@@ -229,6 +231,7 @@ export async function updateProjectTypeAction(input: UpdateProjectTypeInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update service type") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoProjectTypeResponse;
     revalidatePath("/admin/project-types");
@@ -251,6 +254,7 @@ export async function deleteProjectTypeAction(id: string) {
     if (!res.ok) {
       return { error: await extractErrorMessage(res, "Failed to delete service type") };
     }
+    if (await isPending(res)) return { error: null, pending: true };
 
     revalidatePath("/admin/project-types");
     return { error: null };

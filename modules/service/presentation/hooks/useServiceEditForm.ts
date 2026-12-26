@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
 import { briefLabels, cleanBriefFieldsForSave } from "../../domain/brief-fields";
 import type {
   CreateServiceInput,
@@ -57,7 +58,7 @@ export function useServiceEditForm(service: ServiceWithRelations | null, onSaved
     },
     onSuccess: (res) => {
       if (res.error) return void toast.error(res.error);
-      toast.success(service ? "Đã cập nhật dịch vụ." : "Đã thêm dịch vụ.");
+      toast.success(savedMessage(res, service ? "Đã cập nhật dịch vụ." : "Đã thêm dịch vụ."));
       onSaved();
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Đã xảy ra lỗi"),

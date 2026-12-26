@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
+import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
@@ -87,7 +88,7 @@ export function ProjectTypeEditor({
     startRemoving(async () => {
       const res = await deleteProjectTypeAction(projectType.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá loại công trình.");
+      toast.success(removedMessage(res, "Đã xoá loại công trình."));
       router.push("/admin/project-types");
     });
   }

@@ -8,6 +8,7 @@ import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
 
+import { removedMessage } from "@/modules/change/application/doneMessage";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -98,7 +99,7 @@ export function ServiceEditor({
     startRemoving(async () => {
       const res = await deleteServiceAction(service.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá dịch vụ.");
+      toast.success(removedMessage(res, "Đã xoá dịch vụ."));
       router.push("/admin/services");
     });
   }

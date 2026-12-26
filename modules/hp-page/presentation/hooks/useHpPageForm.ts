@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
 import { convertToWebP } from "@/shared/lib/image";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { generateSlug } from "@/shared/lib/helpers";
@@ -69,9 +70,7 @@ export function useHpPageForm(
         toast.error(res.error);
         return;
       }
-      toast.success(
-        activePage === "new" ? "Đã tạo trang công suất" : "Đã cập nhật trang công suất"
-      );
+      toast.success(savedMessage(res, activePage === "new" ? "Đã tạo trang công suất" : "Đã cập nhật trang công suất"));
       onClose();
       queryClient.invalidateQueries({ queryKey: ["hp-pages"] });
     },

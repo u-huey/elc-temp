@@ -2,7 +2,11 @@ import { notFound, redirect } from "next/navigation";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
+import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
+import { productChangeRows } from "@/modules/catalog/application/productChange";
+import { ProductChangeList } from "@/modules/catalog/presentation/components/product-change-list";
+import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import {
@@ -52,7 +56,21 @@ export async function ChangeDetailRex({
     );
   }
 
-  const [brands, categories] = await Promise.all([getBrandsAction(), getCategoriesAction()]);
+  const isProduct = change.entityType === "product";
+  const [brands, categories, lines, definitions] = await Promise.all([
+    getBrandsAction(),
+    getCategoriesAction(),
+    isProduct ? getProductLinesAction() : { data: [] },
+    isProduct ? getAttributeDefinitionsAction({ includeGlobal: true, includeDeleted: true }) : { data: [] },
+  ]);
+  const productRows = isProduct
+    ? productChangeRows(change.action, change.before, change.payload, {
+        categoryId: byId(categories.data),
+        brandId: byId(brands.data),
+        productLineId: byId(lines.data),
+        attributes: byId(definitions.data),
+      })
+    : [];
   const rows = diffFields(change.action, change.before, change.payload, {
     brand_id: byId(brands.data),
     category_id: byId(categories.data),
@@ -101,8 +119,10 @@ export async function ChangeDetailRex({
           <CardTitle>{change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
         </CardHeader>
         <CardContent>
-          {rows.length === 0 ? (
+          {(isProduct ? productRows : rows).length === 0 ? (
             <p className="text-sm text-muted-foreground">Không có trường nào đổi.</p>
+          ) : isProduct ? (
+            <ProductChangeList changes={productRows} labels={change.action === "update" ? ["Trước", "Sau"] : undefined} />
           ) : (
             <dl className="flex flex-col gap-4">
               {rows.map((row) => (

@@ -1,5 +1,5 @@
 export type ChangeStatus = "pending" | "rejected" | "applied" | "withdrawn";
-export type ChangeAction = "create" | "update" | "delete" | "restore";
+export type ChangeAction = "create" | "update" | "delete" | "restore" | "archive" | "unarchive";
 
 export interface OpenChange {
   id: string;

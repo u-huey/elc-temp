@@ -8,6 +8,7 @@ vi.mock("next/image", () => ({ default: (p: { alt: string }) => <span data-img={
 const action = vi.fn();
 vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: (q: string) => action(q) }));
 
+import { PublicSearchButton } from "../public-search";
 import { SiteHeader } from "../site-header";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -133,5 +134,24 @@ describe("header public: pill tìm + hộp ⌘K (elc-temp#245)", () => {
     await act(async () => { await vi.advanceTimersByTimeAsync(50); });
     expect(input()).not.toBeNull();
     expect(document.querySelector("[data-mobile-menu]")).toBeNull();
+  });
+
+  it("mở từ nút khác thì chỉ nút đó ẩn, pill trên header vẫn thấy; đóng thì hiện lại", async () => {
+    mount(<><SiteHeader menu={menu} search /><div data-rail=""><PublicSearchButton /></div></>);
+    const header = document.querySelector<HTMLButtonElement>("header [data-public-search-trigger]")!;
+    const rail = document.querySelector<HTMLButtonElement>("[data-rail] button")!;
+    for (const el of [header, rail]) Object.defineProperty(el, "offsetParent", { get: () => document.body });
+    await act(async () => { rail.click(); await vi.advanceTimersByTimeAsync(50); });
+    expect(input()).not.toBeNull();
+    expect(rail.hasAttribute("data-morph-open")).toBe(true);
+    expect(header.hasAttribute("data-morph-open")).toBe(false);
+    expect(header.className).not.toContain("invisible");
+    await act(async () => { document.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true })); await vi.advanceTimersByTimeAsync(50); });
+    expect(rail.hasAttribute("data-morph-open")).toBe(false);
+  });
+
+  it("pill trên header đánh dấu để trang có sidebar ẩn đi", () => {
+    mount(<SiteHeader menu={menu} search />);
+    expect(pill()?.hasAttribute("data-header-search")).toBe(true);
   });
 });

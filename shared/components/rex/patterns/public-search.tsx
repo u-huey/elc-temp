@@ -89,7 +89,8 @@ export function PublicSearch() {
         onClick={() => changeOpen(true)}
         aria-keyshortcuts="Meta+K Control+K"
         data-public-search-trigger=""
-        className={`search-pill hidden h-8 w-44 items-center gap-2 rounded-full px-2.5 text-left text-sm text-faint hover:text-faint focus-visible:ring-0 lg:flex ${open ? "invisible" : ""}`}
+        data-header-search=""
+        className="search-pill hidden h-8 w-44 items-center gap-2 rounded-full px-2.5 text-left text-sm text-faint hover:text-faint focus-visible:ring-0 lg:flex"
       >
         <Search aria-hidden className="size-3.5 shrink-0 text-faint" />
         <span className="truncate">Tìm mã model</span>

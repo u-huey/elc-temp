@@ -11,3 +11,9 @@ export function revealOffset(container: Span, target: Span, pad: number): number
   if (target.bottom > bottom) return target.bottom - bottom;
   return 0;
 }
+
+export function revealLine(lines: number[], item: Span, scrollTop: number, height: number): number | null {
+  if (item.top >= scrollTop && item.bottom <= scrollTop + height) return null;
+  const wanted = item.top - Math.max(0, height - (item.bottom - item.top)) / 2;
+  return lines.reduce((start, line) => (line <= wanted && line > start ? line : start), 0);
+}

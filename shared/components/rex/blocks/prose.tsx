@@ -20,7 +20,7 @@ function fillMissingImageAlt(node: Record<string, unknown>, fallbackAlt: string)
   return content !== undefined ? { ...node, content } : node;
 }
 
-export function renderProse(content: unknown, fallbackAlt?: string) {
+export function renderProse(content: unknown, fallbackAlt?: string, anchors = true) {
   if (!content) return { html: "", toc: [] };
   let html = "";
   try {
@@ -34,7 +34,8 @@ export function renderProse(content: unknown, fallbackAlt?: string) {
   } catch (error) {
     console.error("Không dựng được thân bài:", error);
   }
-  return addHeadingIds(enhanceTiptapHtml(html));
+  const enhanced = enhanceTiptapHtml(html);
+  return anchors ? addHeadingIds(enhanced) : { html: enhanced, toc: [] };
 }
 
 export function ProseHtml({ html, className }: { html: string; className?: string }) {
@@ -42,6 +43,6 @@ export function ProseHtml({ html, className }: { html: string; className?: strin
   return <div className={cn("rex-prose", className)} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-export function Prose({ content, className, fallbackAlt }: { content: unknown; className?: string; fallbackAlt?: string }) {
-  return <ProseHtml html={renderProse(content, fallbackAlt).html} className={className} />;
+export function Prose({ content, className, fallbackAlt, anchors = true }: { content: unknown; className?: string; fallbackAlt?: string; anchors?: boolean }) {
+  return <ProseHtml html={renderProse(content, fallbackAlt, anchors).html} className={className} />;
 }

@@ -41,4 +41,13 @@ describe("khung trang chi tiết", () => {
     for (const piece of ["Nhãn", "Câu dẫn", "Ngày", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
     expect(render()).not.toContain('aria-label="Mục lục"');
   });
+
+  it("bài nằm thẳng trên nền trang, không trong pane trắng", () => {
+    const article = render().match(/<article [^>]*>/)![0];
+    expect(article).not.toContain("bg-card");
+  });
+
+  it("vùng bấm ở 'Các trang khác' cao từ 44px", () => {
+    expect(render()).toContain("[&amp;_a]:min-h-11");
+  });
 });

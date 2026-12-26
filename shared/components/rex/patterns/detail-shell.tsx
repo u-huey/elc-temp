@@ -41,7 +41,7 @@ export function DetailShell({
       <SiteDirectoryRail groups={directory} current={current} />
       <main id="noi-dung" className="flex min-w-0 flex-col gap-1.5">
         <Breadcrumbs items={crumbs} className="px-6 py-3" />
-        <article className="flex min-w-0 flex-col gap-8 rounded-xl bg-card p-6 md:p-10">
+        <article className="flex min-w-0 flex-col gap-8 p-6 md:p-10">
           <header className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">
             {eyebrow && <p className="text-sm text-muted-foreground">{eyebrow}</p>}
             {(meta || actions) && (

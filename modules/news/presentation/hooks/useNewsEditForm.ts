@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
 import { createNewsSchema, type Json, type News } from "../../domain";
 import { createNewsAction, updateNewsAction } from "../actions";
 import type { NewsFormValues } from "./useNewsForm";
@@ -44,7 +45,7 @@ export function useNewsEditForm(n: News | null, onSaved: () => void) {
     },
     onSuccess: (res) => {
       if (res.error) return void toast.error(res.error);
-      toast.success(n ? "Đã cập nhật tin tức." : "Đã thêm tin tức.");
+      toast.success(savedMessage(res, n ? "Đã cập nhật tin tức." : "Đã thêm tin tức."));
       onSaved();
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Đã xảy ra lỗi"),

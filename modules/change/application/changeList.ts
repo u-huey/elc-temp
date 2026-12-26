@@ -9,6 +9,14 @@ export const ENTITY_LABEL: Record<string, string> = {
   category: "Danh mục",
   category_group: "Nhóm danh mục",
   attribute_definition: "Thuộc tính",
+  news: "Tin tức",
+  page: "Trang",
+  catalog_page: "Trang Tất cả sản phẩm",
+  service: "Dịch vụ",
+  project: "Dự án",
+  project_type: "Loại công trình",
+  hp_page: "Trang công suất",
+  faq: "Câu hỏi",
 };
 
 export const CATALOG_ENTITIES = new Set(["brand", "category", "category_group", "attribute_definition"]);

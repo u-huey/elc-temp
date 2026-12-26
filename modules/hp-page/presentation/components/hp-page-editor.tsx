@@ -8,6 +8,7 @@ import { useRef, useState, useTransition } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
+import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { FilterSelect } from "@/shared/components/rex/patterns/filter-select";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -143,7 +144,7 @@ export function HpPageEditor({
     startRemoving(async () => {
       const res = await deleteHpPageAction(page.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá trang công suất.");
+      toast.success(removedMessage(res, "Đã xoá trang công suất."));
       router.push("/admin/hp-pages");
     });
   }

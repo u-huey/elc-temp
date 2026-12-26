@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { Service, CreateServiceInput, UpdateServiceInput, ServiceFilter, ServiceWithRelations, ImageAsset } from "../domain/types";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { groupServicesByLine, normalizeServiceLine } from "../domain/line";
@@ -117,6 +118,7 @@ export async function createServiceAction(input: CreateServiceInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoServiceResponse;
     const data = mapGoService(row);
@@ -150,6 +152,7 @@ export async function updateServiceAction(input: UpdateServiceInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoServiceResponse;
     const data = mapGoService(row);
@@ -199,6 +202,7 @@ export async function deleteServiceAction(id: string) {
     if (!res.ok) {
       return { error: await extractErrorMessage(res) };
     }
+    if (await isPending(res)) return { error: null, pending: true };
     revalidatePath("/dich-vu", "layout");
     revalidatePath("/admin/services");
     return { error: null };

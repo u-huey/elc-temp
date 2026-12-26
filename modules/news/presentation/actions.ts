@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { News, CreateNewsInput, UpdateNewsInput, NewsFilter, ImageAsset } from "../domain";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { normalizeTitleAlign } from "@/shared/lib/title-align";
@@ -165,6 +166,7 @@ export async function createNewsAction(input: CreateNewsInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create news") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
     const row = (await res.json()) as GoNewsResponse;
     const data = mapGoNews(row);
 
@@ -197,6 +199,7 @@ export async function updateNewsAction(input: UpdateNewsInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update news") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
     const row = (await res.json()) as GoNewsResponse;
     const data = mapGoNews(row);
 
@@ -225,6 +228,7 @@ export async function deleteNewsAction(id: string) {
     if (!res.ok) {
       return { success: false, error: await extractErrorMessage(res, "Failed to delete news") };
     }
+    if (await isPending(res)) return { success: true, error: null, pending: true };
     revalidatePaths(existing?.slug);
     return { success: true, error: null };
   } catch (error) {

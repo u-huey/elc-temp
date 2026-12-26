@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
 import { createPageSchema, type Json, type Page } from "../../domain";
 import { createPageAction, updatePageAction } from "../actions";
 import type { PageFormValues } from "./usePageForm";
@@ -40,7 +41,7 @@ export function usePageEditForm(p: Page | null, onSaved: () => void) {
     },
     onSuccess: (res) => {
       if (res.error) return void toast.error(res.error);
-      toast.success(p ? "Đã cập nhật trang." : "Đã thêm trang.");
+      toast.success(savedMessage(res, p ? "Đã cập nhật trang." : "Đã thêm trang."));
       onSaved();
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Đã xảy ra lỗi"),

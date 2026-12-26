@@ -7,6 +7,7 @@ import { useState, useTransition } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
+import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
@@ -101,7 +102,7 @@ export function ProjectEditor({
     startRemoving(async () => {
       const res = await deleteProjectAction(project.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá dự án.");
+      toast.success(removedMessage(res, "Đã xoá dự án."));
       router.push("/admin/projects");
     });
   }

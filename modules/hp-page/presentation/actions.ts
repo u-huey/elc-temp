@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { HpPage, HpPageFilter, CreateHpPageInput, UpdateHpPageInput } from "../domain";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 
 const GO_API_URL = process.env.GO_API_URL;
 
@@ -119,6 +120,7 @@ export async function createHpPageAction(input: CreateHpPageInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể tạo trang công suất") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoHpPageResponse;
     revalidatePath("/admin/hp-pages");
@@ -146,6 +148,7 @@ export async function updateHpPageAction(input: UpdateHpPageInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật trang công suất") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoHpPageResponse;
     revalidatePath("/admin/hp-pages");
@@ -168,6 +171,7 @@ export async function deleteHpPageAction(id: string) {
     if (!res.ok) {
       return { success: false, error: await extractErrorMessage(res, "Không thể xóa trang công suất") };
     }
+    if (await isPending(res)) return { success: true, error: null, pending: true };
 
     revalidatePath("/admin/hp-pages");
     return { success: true, error: null };

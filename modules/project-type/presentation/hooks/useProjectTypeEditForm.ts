@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import { type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
 import { createProjectTypeSchema } from "../../domain/validators";
 import type { Json, ProjectTypeWithCategories } from "../../domain/types";
 import { createProjectTypeAction, updateProjectTypeAction } from "../actions";
@@ -49,7 +50,7 @@ export function useProjectTypeEditForm(t: ProjectTypeWithCategories | null, onSa
     },
     onSuccess: (res) => {
       if (res.error) return void toast.error(res.error);
-      toast.success(t ? "Đã cập nhật loại công trình." : "Đã thêm loại công trình.");
+      toast.success(savedMessage(res, t ? "Đã cập nhật loại công trình." : "Đã thêm loại công trình."));
       onSaved();
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Đã xảy ra lỗi"),

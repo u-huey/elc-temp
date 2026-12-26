@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import type { Resolver } from "react-hook-form";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
 import { convertToWebP } from "@/shared/lib/image";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 
@@ -105,9 +106,7 @@ export function useProjectForm(
         toast.error(res.error);
         return;
       }
-      toast.success(
-        activeProject === "new" ? "Đã tạo dự án" : "Đã cập nhật dự án"
-      );
+      toast.success(savedMessage(res, activeProject === "new" ? "Đã tạo dự án" : "Đã cập nhật dự án"));
       onClose();
       queryClient.invalidateQueries({ queryKey: ["projects"] });
     },

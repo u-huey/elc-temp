@@ -5,6 +5,7 @@ import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
+import { removedMessage, savedMessage } from "@/modules/change/application/doneMessage";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import {
   AlertDialog,
@@ -232,7 +233,7 @@ export function ProductFaqPane({
       }),
     onSuccess: async (res) => {
       if (res.error) return fail(res.error);
-      toast.success("Đã thêm câu hỏi");
+      toast.success(savedMessage(res, "Đã thêm câu hỏi"));
       setAdding(false);
       await refresh();
     },
@@ -251,20 +252,26 @@ export function ProductFaqPane({
       ),
     onSuccess: async (res) => {
       if (res.error) return fail(res.error);
-      toast.success("Đã lưu câu hỏi");
+      toast.success(savedMessage(res, "Đã lưu câu hỏi"));
       await refresh();
     },
   });
 
   const reorder = useMutation({
     mutationFn: async (updates: { id: string; orderIndex: number }[]) => {
+      let waiting = false;
       for (const u of updates) {
         const res = await updateFAQAction(
           { id: u.id, orderIndex: u.orderIndex },
           ownerType,
         );
         if (res.error) throw new Error(res.error);
+        waiting ||= "pending" in res;
       }
+      return waiting;
+    },
+    onSuccess: (waiting) => {
+      if (waiting) toast.success("Đã gửi, chờ duyệt.");
     },
     onError: (e) => fail(errorText(e)),
     onSettled: refresh,
@@ -274,7 +281,7 @@ export function ProductFaqPane({
     mutationFn: (id: string) => deleteFAQAction(id, ownerType),
     onSuccess: async (res) => {
       if (res.error) return toast.error(`Chưa xoá được: ${res.error}`);
-      toast.success("Đã xoá câu hỏi");
+      toast.success(removedMessage(res, "Đã xoá câu hỏi"));
       setDeleting(null);
       await refresh();
     },

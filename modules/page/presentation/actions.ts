@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { CreatePageInput, Page, UpdatePageInput } from "../domain";
 import { authHeaders } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 import { normalizeTitleAlign } from "@/shared/lib/title-align";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -131,6 +132,7 @@ export async function createPageAction(input: CreatePageInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể tạo trang mới") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
     const row = (await res.json()) as GoPageResponse;
     const domainPage = mapPageToDomain(row);
 
@@ -169,6 +171,7 @@ export async function updatePageAction(input: UpdatePageInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật trang") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
     const row = (await res.json()) as GoPageResponse;
     const domainPage = mapPageToDomain(row);
 
@@ -197,6 +200,7 @@ export async function deletePageAction(id: string) {
     if (!res.ok) {
       return { success: false, error: await extractErrorMessage(res, "Không thể xóa trang") };
     }
+    if (await isPending(res)) return { success: true, error: null, pending: true };
 
     revalidatePath("/admin/pages");
     return { success: true, error: null };

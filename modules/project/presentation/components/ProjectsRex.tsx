@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { DeletedLink } from "@/modules/change/presentation/components/deleted-link";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { getGroupsAction } from "@/modules/group/presentation/actions";
 import { getProjectTypesAction } from "@/modules/project-type/presentation/actions";
@@ -67,10 +68,13 @@ export async function ProjectsRex({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Dự án</h1>
-        <Link href="/admin/projects/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
-          <PlusIcon aria-hidden />
-          Thêm dự án
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeletedLink kind="project" />
+          <Link href="/admin/projects/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
+            <PlusIcon aria-hidden />
+            Thêm dự án
+          </Link>
+        </div>
       </div>
 
       <section

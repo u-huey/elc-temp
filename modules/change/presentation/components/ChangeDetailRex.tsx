@@ -4,6 +4,7 @@ import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
+import { pruneAttributeValues } from "@/modules/catalog/application/productAttributes";
 import { pendingProductValues, productChangeRows } from "@/modules/catalog/application/productChange";
 import { ProductChangeList } from "@/modules/catalog/presentation/components/product-change-list";
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
@@ -83,6 +84,8 @@ export async function ChangeDetailRex({
 
   if (isProduct && isAuthor && open && editable && sua) {
     const options = (rows: { id: string; name: string }[]) => rows.map((r) => ({ value: r.id, label: r.name }));
+    const live = definitions.data.filter((d) => !d.deletedAt);
+    const values = pendingProductValues(change.action, change.before, change.payload);
     return (
       <ProductEditor
         key={change.version}
@@ -90,7 +93,10 @@ export async function ChangeDetailRex({
           changeId: change.id,
           version: change.version,
           isCreate: change.action === "create",
-          values: pendingProductValues(change.action, change.before, change.payload),
+          values: {
+            ...values,
+            attributeValues: pruneAttributeValues(live, values.categoryId, values.attributeValues ?? []),
+          },
         }}
         product={null}
         role={user.role}
@@ -98,7 +104,7 @@ export async function ChangeDetailRex({
         categories={options(categories.data)}
         brands={options(brands.data)}
         lines={lines.data}
-        definitions={definitions.data}
+        definitions={live}
         revision={null}
         rejectionReason={null}
       />

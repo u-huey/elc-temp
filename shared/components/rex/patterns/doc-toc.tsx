@@ -6,6 +6,15 @@ import { splitAtFirstHeading, type TocItem } from "@/shared/lib/doc-toc";
 import { cn } from "@/shared/lib/utils";
 
 const LABEL = "Trên trang này";
+const MIN_ITEMS = 2;
+const H2 = /<h2 id="([^"]+)"([^>]*)>([\s\S]*?)<\/h2>/g;
+
+const withAnchors = (html: string, toc: TocItem[]) =>
+  html.replace(H2, (heading, id: string, attrs: string, inner: string) => {
+    const item = toc.find((t) => t.id === id);
+    if (!item) return heading;
+    return `<h2 id="${id}"${attrs}>${inner}<a class="heading-anchor" href="#${id}" aria-label="Liên kết tới mục: ${item.text.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}"></a></h2>`;
+  });
 
 function TocList({ items }: { items: TocItem[] }) {
   return (
@@ -22,7 +31,7 @@ function TocList({ items }: { items: TocItem[] }) {
 }
 
 export function DocTocRail({ items }: { items: TocItem[] }) {
-  if (items.length === 0) return null;
+  if (items.length < MIN_ITEMS) return null;
   return (
     <nav aria-label="Mục lục" className="detail-rail rounded-xl bg-card p-3">
       <p className="px-2 pb-2 text-sm">{LABEL}</p>
@@ -32,10 +41,10 @@ export function DocTocRail({ items }: { items: TocItem[] }) {
 }
 
 function DocTocCollapsible({ items }: { items: TocItem[] }) {
-  if (items.length === 0) return null;
+  if (items.length < MIN_ITEMS) return null;
   return (
-    <Collapsible className="mt-6 rounded-lg border border-border pane3:hidden">
-      <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm focus-visible:outline-2 focus-visible:outline-focus">
+    <Collapsible className="my-6 border-y border-border pane3:hidden">
+      <CollapsibleTrigger className="group flex min-h-11 w-full items-center justify-between gap-3 rounded-md text-left text-sm focus-visible:outline-2 focus-visible:outline-focus">
         {LABEL}
         <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-panel-open:rotate-180 motion-reduce:transition-none" />
       </CollapsibleTrigger>
@@ -54,7 +63,7 @@ export function DocBody({ html, toc }: { html: string; toc: TocItem[] }) {
     <>
       <ProseHtml html={intro} />
       <DocTocCollapsible items={toc} />
-      <ProseHtml html={rest} />
+      <ProseHtml html={withAnchors(rest, toc)} />
     </>
   );
 }

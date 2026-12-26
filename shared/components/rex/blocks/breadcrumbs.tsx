@@ -7,8 +7,10 @@ import { BASE_URL, toJsonLdHtml } from "@/shared/lib/seo-schema";
 
 export interface BreadcrumbStep { label: string; href?: string; active?: boolean }
 
-export function Breadcrumbs({ items, className }: { items: BreadcrumbStep[]; className?: string }) {
-  const steps: BreadcrumbStep[] = [{ label: "Trang chủ", href: "/" }, ...items];
+const withHome = (items: BreadcrumbStep[]): BreadcrumbStep[] => [{ label: "Trang chủ", href: "/" }, ...items];
+
+export function BreadcrumbJsonLd({ items }: { items: BreadcrumbStep[] }) {
+  const steps = withHome(items);
   const schema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -19,6 +21,11 @@ export function Breadcrumbs({ items, className }: { items: BreadcrumbStep[]; cla
       ...(s.href ? { item: `${BASE_URL}${s.href}` } : {}),
     })),
   };
+  return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml(schema) }} />;
+}
+
+export function Breadcrumbs({ items, className }: { items: BreadcrumbStep[]; className?: string }) {
+  const steps = withHome(items);
   return (
     <div className={className}>
       <Breadcrumb aria-label="Đường dẫn trang">
@@ -40,7 +47,7 @@ export function Breadcrumbs({ items, className }: { items: BreadcrumbStep[]; cla
           })}
         </BreadcrumbList>
       </Breadcrumb>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml(schema) }} />
+      <BreadcrumbJsonLd items={items} />
     </div>
   );
 }

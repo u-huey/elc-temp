@@ -1,16 +1,16 @@
-import { Breadcrumbs, type BreadcrumbStep } from "@/shared/components/rex/blocks/breadcrumbs";
+import { ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { Fragment } from "react";
+
+import { BreadcrumbJsonLd, type BreadcrumbStep } from "@/shared/components/rex/blocks/breadcrumbs";
 import { DocTocRail } from "@/shared/components/rex/patterns/doc-toc";
 import { SiteDirectoryCollapsible, SiteDirectoryRail, type DirectoryGroup } from "@/shared/components/rex/patterns/site-directory";
 import { SkipLink } from "@/shared/components/rex/patterns/site-header";
 import type { TocItem } from "@/shared/lib/doc-toc";
-import type { TitleAlign } from "@/shared/lib/title-align";
-import { cn } from "@/shared/lib/utils";
 
 export function DetailShell({
   crumbs,
   title,
-  titleAlign,
-  eyebrow,
   lead,
   meta,
   actions,
@@ -23,8 +23,6 @@ export function DetailShell({
 }: {
   crumbs: BreadcrumbStep[];
   title: string;
-  titleAlign?: TitleAlign | null;
-  eyebrow?: React.ReactNode;
   lead?: React.ReactNode;
   meta?: React.ReactNode;
   actions?: React.ReactNode;
@@ -36,30 +34,39 @@ export function DetailShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="detail-grid">
+    <div className="detail-page">
       <SkipLink href="#noi-dung">Bỏ qua danh sách trang</SkipLink>
       <SiteDirectoryRail groups={directory} current={current} />
-      <main id="noi-dung" className="flex min-w-0 flex-col gap-1.5">
-        <Breadcrumbs items={crumbs} className="px-6 py-3" />
-        <article className="flex min-w-0 flex-col gap-8 p-6 md:p-10">
-          <header className="mx-auto flex w-full max-w-2xl min-w-0 flex-col gap-4">
-            {eyebrow && <p className="text-sm text-muted-foreground">{eyebrow}</p>}
-            {(meta || actions) && (
-              <div className="flex items-center justify-between gap-3">
-                <div className="min-w-0">{meta}</div>
-                {actions}
-              </div>
-            )}
-            <h1 className={cn("text-3xl font-normal tracking-tight text-balance break-words md:text-4xl", titleAlign === "center" && "text-center", titleAlign === "right" && "text-right")}>{title}</h1>
-            {lead && <p className="text-lg text-muted-foreground">{lead}</p>}
+      <main id="noi-dung" className="detail-main flex flex-col gap-10">
+        <article className="flex min-w-0 flex-col gap-4 break-words">
+          <header className="flex min-w-0 flex-col gap-4">
+            <div className="detail-title">
+              <nav aria-label="Đường dẫn trang" className="inline text-muted-foreground">
+                {crumbs.slice(0, -1).map((step) => (
+                  <Fragment key={step.label}>
+                    <Link href={step.href ?? "/"} prefetch={false} className="rounded-md transition-colors duration-fast hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus">{step.label}</Link>
+                    <ChevronRight aria-hidden className="mx-1 inline size-4 align-middle" />
+                  </Fragment>
+                ))}
+              </nav>
+              <h1>{title}</h1>
+            </div>
+            <BreadcrumbJsonLd items={crumbs} />
+            {lead && <p className="text-muted-foreground">{lead}</p>}
             {cover}
           </header>
-          <div className="mx-auto w-full max-w-2xl min-w-0 break-words">{children}</div>
+          <div className="min-w-0">{children}</div>
+          {(meta || actions) && (
+            <footer className="flex items-center justify-between gap-3">
+              <div className="min-w-0">{meta}</div>
+              {actions}
+            </footer>
+          )}
         </article>
         {after}
         <SiteDirectoryCollapsible groups={directory} current={current} />
       </main>
-      <div className="hidden min-w-0 pane3:block">
+      <div className="detail-toc hidden pane3:block">
         <DocTocRail items={toc} />
       </div>
     </div>

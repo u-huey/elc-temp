@@ -9,13 +9,13 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/shared/co
 export type DirectoryLink = { href: string; title: string };
 export type DirectoryGroup = { label: string; items: DirectoryLink[]; all?: { href: string; label: string } };
 
-const ROW = "block rounded-md px-2 py-1.5 text-sm break-words text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus aria-[current=page]:bg-accent aria-[current=page]:text-foreground";
+const ROW = "block rounded-md px-3 py-1 text-sm break-words text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus aria-[current=page]:text-foreground";
 
 function Group({ group, current }: { group: DirectoryGroup; current: string }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
-      <p id={id} className="px-2 text-sm text-foreground">{group.label}</p>
+    <div className="flex flex-col gap-3">
+      <p id={id} className="px-3 text-xs text-muted-foreground">{group.label}</p>
       <ul aria-labelledby={id} className="flex flex-col">
         {group.items.map((item) => (
           <li key={item.href}>
@@ -36,7 +36,7 @@ function Group({ group, current }: { group: DirectoryGroup; current: string }) {
 
 function Groups({ groups, current }: { groups: DirectoryGroup[]; current: string }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-7">
       {groups.map((group) => (
         <Group key={group.label} group={group} current={current} />
       ))}
@@ -46,8 +46,8 @@ function Groups({ groups, current }: { groups: DirectoryGroup[]; current: string
 
 export function SiteDirectoryRail({ groups, current }: { groups: DirectoryGroup[]; current: string }) {
   return (
-    <aside className="hidden min-w-0 pane2:block">
-      <div className="detail-rail flex flex-col gap-4 px-1 py-3">
+    <aside className="detail-side hidden docs:block">
+      <div className="detail-rail flex flex-col gap-8 pt-10 pr-2 pb-4 pl-4">
         <PublicSearchButton />
         <nav aria-label="Các trang" className="min-h-0 overflow-y-auto overscroll-contain">
           <Groups groups={groups} current={current} />
@@ -60,13 +60,13 @@ export function SiteDirectoryRail({ groups, current }: { groups: DirectoryGroup[
 
 export function SiteDirectoryCollapsible({ groups, current }: { groups: DirectoryGroup[]; current: string }) {
   return (
-    <Collapsible className="rounded-xl bg-card pane2:hidden">
-      <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-6 text-left text-sm focus-visible:outline-2 focus-visible:outline-focus">
+    <Collapsible className="border-y border-border docs:hidden">
+      <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-md text-left text-sm focus-visible:outline-2 focus-visible:outline-focus">
         Các trang khác
         <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-panel-open:rotate-180 motion-reduce:transition-none" />
       </CollapsibleTrigger>
       <CollapsibleContent keepMounted className="detail-collapse">
-        <nav aria-label="Các trang khác" className="px-4 pt-2 pb-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center">
+        <nav aria-label="Các trang khác" className="pt-2 pb-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center">
           <Groups groups={groups} current={current} />
         </nav>
       </CollapsibleContent>

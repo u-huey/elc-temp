@@ -6,16 +6,22 @@
 Năm loại trang chi tiết (dịch vụ, dự án, tin tức, thông tin, cơ sở) đang dựng năm khung khác nhau. Trang đọc dài không có mục lục và không có đường sang trang khác cùng site. Cơ chế tham chiếu: trang docs của Rex (ADR-0012, chỉ học cơ chế).
 
 ## Quyết định
+Bố cục và cơ chế theo trang tài liệu của Rex (ADR-0012, đo ngày 2026-12-27), thay lưới pane cho riêng loại trang này.
 1. Một khung `DetailShell` ở `patterns/`; phần riêng của từng loại cắm vào slot. JSON-LD của loại trang ở từng trang, riêng `BreadcrumbList` do khung dựng.
-2. **Sidebar trái** (từ 56rem): một danh sách chung cho cả năm loại: Dịch vụ (đủ), Dự án (5 mới nhất, có "Xem tất cả"), Tin tức (5 mới nhất, có "Xem tất cả"), Cơ sở (đủ), Về ELC (đủ). Bài đang xem luôn có mặt và được tô. Dữ liệu lấy từ database. Kèm nút tìm kiếm mở hộp ⌘K sẵn có. Không chứa mục lục.
-3. **Mục lục, màn đủ ba cột** (từ `pane3`, 75rem): thẻ riêng bên phải cột đọc, dính khi cuộn.
-4. **Mục lục, màn hẹp hơn:** `Collapsible` của shadcn, mặc định đóng, đặt giữa đoạn mở đầu và tiêu đề đầu tiên. Liên kết có sẵn trong HTML từ server.
-5. **Điện thoại** (dưới 56rem): danh sách trang nằm trong một khối gập sau bài viết; header và menu không đổi.
-6. Bấm mục lục nhảy tới tiêu đề, không bị header che. Không tô theo đoạn đang đọc.
-7. Chuyển động theo token 100 đến 350ms, tắt khi giảm chuyển động. Có liên kết bỏ qua danh sách trang.
-8. **Một ô tìm:** ở bề rộng có sidebar, ô tìm trên header ẩn; màn hẹp hơn giữ lối tìm của header và menu.
-9. **Nền phẳng:** bài viết không nằm trong pane trắng, đặt thẳng trên nền trang (sáng và tối), như trang tài liệu của Rex.
-10. Sidebar chỉ tự cuộn khi bài đang xem nằm ngoài vùng nhìn thấy, và mép trên không cắt nửa dòng.
+2. **Phẳng:** không pane, khung hay thẻ nào bọc bài, hỏi đáp, bài và sản phẩm liên quan, danh sách trang. Nền một màu (sáng và tối). Thẻ duy nhất là mục lục bên phải.
+3. **Một cột chữ** `clamp(38rem, 38rem + (100vw - 90rem) * 0.2667, 46rem)` (đã gồm lề), canh giữa từ 75rem. Sidebar và mục lục nổi ở hai lề, không phải cột lưới.
+4. **Tiêu đề** canh trái dạng "Phần cha › Tên bài": phần cha mờ, là liên kết; không có dòng đường dẫn riêng. Đoạn mở đầu ngay dưới. Ngày và nút chia sẻ ở cuối bài.
+5. **Sidebar trái** (từ 46rem): một danh sách chung cho cả năm loại: Dịch vụ (đủ), Dự án (5 mới nhất, có "Xem tất cả"), Tin tức (5 mới nhất, có "Xem tất cả"), Cơ sở (đủ), Về ELC (đủ). Chỉ chữ, không nền; bài đang xem luôn có mặt, đậm màu chữ. Kèm nút tìm kiếm mở hộp ⌘K.
+6. **Một ô tìm:** ở bề rộng có sidebar, ô tìm trên header ẩn; màn hẹp hơn giữ lối tìm của header và menu.
+7. Sidebar chỉ tự cuộn khi bài đang xem nằm ngoài vùng nhìn thấy, và mép trên không cắt nửa dòng.
+8. **Mục lục** chỉ hiện khi bài có từ 2 tiêu đề. Từ `pane3` (75rem): thẻ bên phải, dính khi cuộn. Hẹp hơn: `Collapsible` phẳng, mặc định đóng, ngay sau đoạn mở đầu (không có đoạn mở đầu thì sau tiêu đề). Liên kết có sẵn trong HTML từ server.
+9. **Điện thoại** (dưới 46rem): danh sách trang là khối gập phẳng "Các trang khác" sau bài.
+10. Cạnh mỗi H2 có liên kết tới mục đó (hiện khi rê chuột hoặc focus; cảm ứng thì luôn hiện). Bấm mục lục nhảy tới tiêu đề, không bị header che. Không tô theo đoạn đang đọc.
+11. Thang chữ (một độ đậm 400): tiêu đề 28px, H2 18px, H3 và thân 15px; thân mờ, liên kết và chữ nhấn màu mực. Chuyển màu 100ms, gập mở theo `--dur-sheet`, tắt khi giảm chuyển động. Có liên kết bỏ qua danh sách trang.
+
+Token mới: `--breakpoint-docs: 46rem`, `--detail-measure`, `--detail-side-w: 12.5rem` trong `shared/styles/rex.css`.
+
+Khác Rex có chủ ý: chữ mờ dùng `--muted-foreground` (chữ mờ của Rex không đạt tương phản); có mục lục riêng bên phải và liên kết bỏ qua; liên kết cạnh H2 không chép URL.
 
 ## Lý do và phương án đã loại
 - Mục lục lồng dưới trang hiện tại trong sidebar (như Rex): danh sách năm nhóm đã dài, mục lục sẽ bị đẩy khỏi màn hình.
@@ -24,6 +30,6 @@ Năm loại trang chi tiết (dịch vụ, dự án, tin tức, thông tin, cơ 
 - Ba cột từ 56rem: cột đọc còn dưới 400px.
 
 ## Hệ quả
-- Ngưỡng dùng lại `pane2` và `pane3` của ADR-0019, không thêm số mới.
+- Ngưỡng ba cột dùng lại `pane3` của ADR-0019; thêm ngưỡng `docs` 46rem cho sidebar.
 - Mỗi trang chi tiết thêm một lần đọc danh sách dịch vụ, dự án, cơ sở, trang.
 - Kiểm: test render server (liên kết mục lục, bài hiện tại), ảnh 390/820/1440/1920, không cuộn ngang.

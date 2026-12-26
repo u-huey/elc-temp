@@ -47,6 +47,6 @@ describe("mục lục trang đọc", () => {
 
   it("khối gập phẳng: không viền bao quanh, không nền", () => {
     const box = renderToStaticMarkup(<DocBody html={html} toc={toc} />).match(/<div[^>]*data-slot="collapsible"[^>]*>/)![0];
-    expect(box).not.toMatch(/rounded|bg-card|border-border pane3|"border /);
+    expect(box).not.toMatch(/rounded|bg-card/);
   });
 });

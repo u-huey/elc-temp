@@ -8,6 +8,8 @@ import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
 
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
@@ -67,10 +69,14 @@ export function ServiceEditor({
   service,
   canDelete,
   categories,
+  openChange = null,
+  changeHref,
 }: {
   service: ServiceWithRelations | null;
   canDelete: boolean;
   categories: CategoryOption[];
+  openChange?: OpenChange | null;
+  changeHref?: string;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
@@ -89,7 +95,9 @@ export function ServiceEditor({
   const labels = watch("labels") ?? [];
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(`Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`),
   );
@@ -111,11 +119,13 @@ export function ServiceEditor({
     setLabelInput("");
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : service
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Thêm xong là lên website ngay nếu bật hiển thị.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : service
+        ? "Có thay đổi chưa lưu."
+        : "Chưa lưu.";
 
   const saveButtons = (
     <>
@@ -127,7 +137,7 @@ export function ServiceEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : service ? "Lưu thay đổi" : "Thêm dịch vụ"}
       </Button>
     </>
@@ -146,6 +156,7 @@ export function ServiceEditor({
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {service?.title ?? "Thêm dịch vụ"}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Dịch vụ" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -464,7 +475,7 @@ export function ServiceEditor({
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá dịch vụ
@@ -487,7 +498,7 @@ export function ServiceEditor({
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá dịch vụ “{service?.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>Trang dịch vụ biến mất khỏi website ngay.</AlertDialogDescription>
+            <AlertDialogDescription>Trang dịch vụ biến mất khỏi website.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>

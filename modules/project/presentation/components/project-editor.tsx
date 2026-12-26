@@ -7,6 +7,8 @@ import { useState, useTransition } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -70,12 +72,16 @@ export function ProjectEditor({
   projectTypes,
   categories,
   services,
+  openChange = null,
+  changeHref,
 }: {
   project: ProjectWithCategory | null;
   canDelete: boolean;
   projectTypes: ProjectTypeOption[];
   categories: CategoryOption[];
   services: ServiceOption[];
+  openChange?: OpenChange | null;
+  changeHref?: string;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
@@ -92,7 +98,9 @@ export function ProjectEditor({
   const isNew = !project;
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(`Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`),
   );
@@ -107,11 +115,13 @@ export function ProjectEditor({
     });
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : project
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Dự án mới ở trạng thái ẩn cho tới khi bạn bật hiển thị.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : project
+        ? "Có thay đổi chưa lưu."
+        : "Chưa lưu. Dự án mới ở trạng thái ẩn cho tới khi bạn bật hiển thị.";
 
   const saveButtons = (
     <>
@@ -123,7 +133,7 @@ export function ProjectEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : project ? "Lưu thay đổi" : "Thêm dự án"}
       </Button>
     </>
@@ -144,6 +154,7 @@ export function ProjectEditor({
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {project?.title ?? "Thêm dự án"}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Dự án" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -356,7 +367,7 @@ export function ProjectEditor({
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá dự án
@@ -379,7 +390,7 @@ export function ProjectEditor({
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá dự án “{project?.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>Dự án biến mất khỏi website ngay.</AlertDialogDescription>
+            <AlertDialogDescription>Dự án biến mất khỏi website.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>

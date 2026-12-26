@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { editLock } from "@/modules/change/presentation/editLock";
 import { getAttributeDefinitionsAction } from "@/modules/attribute-definition";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
@@ -44,10 +45,12 @@ export async function HpPageEditRex({ id }: { id: string | null }) {
   }
   if (id && !page?.data) notFound();
 
+  const { openChange, changeHref, lockKey } = await editLock("hp_page", id, user);
+
   return (
     <HpPageEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={page?.data?.updatedAt ?? "moi"}
+      key={`${page?.data?.updatedAt ?? "moi"}:${lockKey}`}
       page={page?.data ?? null}
       options={{
         // Chỉ thuộc tính chọn một/nhiều có danh sách giá trị cố định để khớp (số, chữ, đúng/sai thì không).
@@ -57,6 +60,8 @@ export async function HpPageEditRex({ id }: { id: string | null }) {
         categories: categories.data.map((c) => ({ id: c.id, name: c.name })),
         brands: brands.data.map((b) => ({ id: b.id, name: b.name })),
       }}
+      openChange={openChange}
+      changeHref={changeHref}
       canDelete={!!id && canDeleteContent(user.role)}
     />
   );

@@ -7,6 +7,8 @@ import { useState, useTransition } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -66,10 +68,14 @@ export function NewsEditor({
   news,
   canDelete,
   categories,
+  openChange = null,
+  changeHref,
 }: {
   news: News | null;
   canDelete: boolean;
   categories: CategoryOption[];
+  openChange?: OpenChange | null;
+  changeHref?: string;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
@@ -86,7 +92,9 @@ export function NewsEditor({
   const slug = watch("slug");
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(`Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`),
   );
@@ -101,11 +109,13 @@ export function NewsEditor({
     });
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : news
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Thêm xong là lên website ngay nếu bật hiển thị.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : news
+        ? "Có thay đổi chưa lưu."
+        : "Chưa lưu.";
 
   const saveButtons = (
     <>
@@ -117,7 +127,7 @@ export function NewsEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : news ? "Lưu thay đổi" : "Thêm tin tức"}
       </Button>
     </>
@@ -136,6 +146,7 @@ export function NewsEditor({
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {news?.title ?? "Thêm tin tức"}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Bài viết" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -398,7 +409,7 @@ export function NewsEditor({
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá bài viết
@@ -421,7 +432,7 @@ export function NewsEditor({
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá bài “{news?.title}”?</AlertDialogTitle>
-            <AlertDialogDescription>Bài viết biến mất khỏi website ngay.</AlertDialogDescription>
+            <AlertDialogDescription>Bài viết biến mất khỏi website.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>

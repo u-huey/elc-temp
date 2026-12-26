@@ -71,16 +71,17 @@ describe("dòng sản phẩm đang có yêu cầu mở", () => {
     ["pending", "delete", "đang chờ duyệt"],
     ["rejected", "update", "bị trả về"],
   ] as const)("%s %s: khoá lưu và xoá", (status, action, text) => {
-    const { el, button } = render({ id: "c1", status, action, requestedByName: "Lan", authors: [] });
+    const { el, button } = render({ id: "c1", status, action, requestedByName: "Lan", authors: [], reason: "" });
     expect(button("Lưu thay đổi").disabled).toBe(true);
     expect(button("Xoá dòng").disabled).toBe(true);
     expect(el.querySelector('[role="alert"]')!.textContent).toContain(text);
     expect(el.querySelector('[role="alert"]')!.textContent).toContain("chưa sửa hay xoá được");
+    expect(el.querySelector('[role="alert"]')!.textContent).toContain("Yêu cầu của tôi");
   });
 });
 
 describe("link tới yêu cầu", () => {
-  const openChange: OpenChange = { id: "c1", status: "pending", action: "update", requestedByName: "Lan", authors: ["u1"] };
+  const openChange: OpenChange = { id: "c1", status: "pending", action: "update", requestedByName: "Lan", authors: ["u1"], reason: "" };
 
   it("người xem được thì có link", () => {
     const { el } = render(openChange, "/admin/changes/c1");

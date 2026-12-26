@@ -7,7 +7,7 @@ import { Badge } from "@/shared/components/rex/ui/badge";
 import { ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/shared/components/rex/ui/item";
 import { formatDateTime } from "@/shared/lib/format";
 
-import { ACTION_LABEL, changeListHref, ENTITY_LABEL, type ChangeListParams } from "../../application/changeList";
+import { ACTION_LABEL, changeListHref, ENTITY_LABEL, STATUS_LABEL, type ChangeListParams } from "../../application/changeList";
 import type { ChangeSummary } from "../../domain/types";
 
 const kind = (c: ChangeSummary) => ENTITY_LABEL[c.entityType] ?? c.entityType;
@@ -47,21 +47,32 @@ const columns: ColumnDef<ChangeSummary>[] = [
   },
 ];
 
+const statusColumn: ColumnDef<ChangeSummary> = {
+  id: "trang-thai",
+  header: "Trạng thái",
+  meta: { width: 128 },
+  cell: ({ row }) => (
+    <Badge variant="outline" className="font-normal">{STATUS_LABEL[row.original.status]}</Badge>
+  ),
+};
+
 export function ChangeTable({
   rows,
   base,
   params,
   pagination,
+  showStatus = false,
 }: {
   rows: ChangeSummary[];
   base: string;
   params: ChangeListParams;
   pagination: DataTablePage;
+  showStatus?: boolean;
 }) {
   return (
     <DataTable
       label="Yêu cầu thay đổi"
-      columns={columns}
+      columns={showStatus ? [...columns, statusColumn] : columns}
       data={rows}
       getRowId={(c) => c.id}
       rowHref={(c) => `/admin/changes/${c.id}`}
@@ -75,7 +86,7 @@ export function ChangeTable({
               <span className="truncate" title={c.title}>{c.title}</span>
             </ItemTitle>
             <ItemDescription className="line-clamp-2 text-xs">
-              {kind(c)} · {c.requestedByName} · <span className="font-mono">{formatDateTime(c.updatedAt)}</span>
+              {kind(c)} · {showStatus ? STATUS_LABEL[c.status] : c.requestedByName} · <span className="font-mono">{formatDateTime(c.updatedAt)}</span>
             </ItemDescription>
           </ItemContent>
           <ItemActions>

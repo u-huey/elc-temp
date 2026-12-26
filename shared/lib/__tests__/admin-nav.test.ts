@@ -157,7 +157,19 @@ describe("Chờ duyệt", () => {
     expect(matchPages("cho duyet", "super_admin", true).map((p) => p.href)).toEqual(["/admin/changes"]);
   });
 
+  it("Yêu cầu của tôi hiện cho mọi người khi API đã có duyệt", () => {
+    expect(hrefs(true)).toContain("/admin/my-changes");
+    expect(hrefs(false)).toContain("/admin/my-changes");
+    expect(hrefs(undefined)).not.toContain("/admin/my-changes");
+  });
+
   it("breadcrumb trang chi tiết", () => {
     expect(crumbOf("/admin/changes/abc")).toEqual({ group: "Yêu cầu", label: "Chờ duyệt" });
+  });
+});
+
+describe("crumbOf trang chi tiết yêu cầu", () => {
+  it("người không duyệt thấy Yêu cầu của tôi", () => {
+    expect(crumbOf("/admin/changes/abc", false)).toEqual({ group: "Yêu cầu", label: "Yêu cầu của tôi" });
   });
 });

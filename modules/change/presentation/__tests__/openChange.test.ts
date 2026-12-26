@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/shared/lib/go-api", () => ({ authHeaders: async () => ({}) }));
 
-const item = (status: string) => ({ id: "c1", status, action: "update", requested_by_name: "Lan", authors: ["u1"] });
+const item = (status: string) => ({ id: "c1", status, action: "update", requested_by_name: "Lan", authors: ["u1"], reason: "Sai tên" });
 const reply = (status: number, body: unknown) => {
   const fetch = vi.fn(async () => new Response(JSON.stringify(body), { status }));
   vi.stubGlobal("fetch", fetch);
@@ -23,7 +23,7 @@ afterEach(() => {
 describe("getOpenChange", () => {
   it.each(["pending", "rejected"])("trả yêu cầu đang %s", async (status) => {
     const fetch = reply(200, { items: [item(status)], total: 1 });
-    expect(await lookup()).toEqual({ id: "c1", status, action: "update", requestedByName: "Lan", authors: ["u1"] });
+    expect(await lookup()).toEqual({ id: "c1", status, action: "update", requestedByName: "Lan", authors: ["u1"], reason: "Sai tên" });
     expect(fetch.mock.calls[0]).toContain(
       "http://go/changes?entity_type=product_line&entity_id=l1&limit=1",
     );

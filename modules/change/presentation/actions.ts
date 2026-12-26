@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
-import { authHeaders } from "@/shared/lib/go-api";
+import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 
 import { PAGE_SIZE, type ChangeListParams } from "../application/changeList";
 import type { ChangeDetail, ChangeSummary } from "../domain/types";
@@ -73,10 +73,20 @@ async function list(query: URLSearchParams) {
   return { data: (body.items ?? []).map(mapChange), total: body.total, error: null };
 }
 
-export async function listChangesAction({ status, page }: ChangeListParams) {
-  return list(
-    new URLSearchParams({ limit: String(PAGE_SIZE), offset: String((page - 1) * PAGE_SIZE), status }),
-  );
+function pageQuery({ status, page }: ChangeListParams) {
+  const query = new URLSearchParams({ limit: String(PAGE_SIZE), offset: String((page - 1) * PAGE_SIZE) });
+  if (status !== "all") query.set("status", status);
+  return query;
+}
+
+export async function listChangesAction(params: ChangeListParams) {
+  return list(pageQuery(params));
+}
+
+export async function listMyChangesAction(params: ChangeListParams) {
+  const query = pageQuery(params);
+  query.set("mine", "true");
+  return list(query);
 }
 
 export async function countPendingChangesAction() {
@@ -96,19 +106,27 @@ export async function getChangeAction(id: string) {
   return { data, error: null, status: res.status };
 }
 
-async function decide(id: string, verb: string, body: object) {
-  const { error } = await request(`/changes/${encodeURIComponent(id)}/${verb}`, {
-    method: "POST",
-    body: JSON.stringify(body),
+async function write(id: string, path: string, method: string, body?: object) {
+  const { error } = await request(`/changes/${encodeURIComponent(id)}${path}`, {
+    method,
+    body: body && JSON.stringify(body),
   });
   if (!error) revalidatePath("/admin", "layout");
   return { error };
 }
 
 export async function approveChangeAction(id: string, version: number) {
-  return decide(id, "approve", { version });
+  return write(id, "/approve", "POST", { version });
 }
 
 export async function rejectChangeAction(id: string, version: number, reason: string) {
-  return decide(id, "reject", { version, reason });
+  return write(id, "/reject", "POST", { version, reason });
+}
+
+export async function editChangeAction(id: string, version: number, payload: object | null) {
+  return write(id, "", "PUT", { version, payload: payload && toSnakeCaseBody(payload) });
+}
+
+export async function withdrawChangeAction(id: string) {
+  return write(id, "/withdraw", "POST");
 }

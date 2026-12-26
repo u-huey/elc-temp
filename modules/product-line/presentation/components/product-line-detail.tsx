@@ -59,6 +59,7 @@ export function ProductLineDetail({
   closeHref,
   canDelete,
   openChange = null,
+  resubmit,
   changeHref,
 }: {
   line: ProductLine | null;
@@ -67,6 +68,7 @@ export function ProductLineDetail({
   closeHref: string;
   canDelete: boolean;
   openChange?: OpenChange | null;
+  resubmit?: { isCreate: boolean; send: (input: object) => Promise<{ error: string | null }> };
   changeHref?: string;
 }) {
   const router = useRouter();
@@ -85,9 +87,9 @@ export function ProductLineDetail({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const isNew = !line;
+  const isNew = resubmit ? resubmit.isCreate : !line;
   const keys = Object.keys(initial) as (keyof typeof initial)[];
-  const dirty = isNew || keys.some((k) => values[k] !== initial[k]);
+  const dirty = isNew || !!resubmit || keys.some((k) => values[k] !== initial[k]);
   const set = (key: keyof typeof initial) => (v: string) => {
     setValues((cur) => ({ ...cur, [key]: v }));
     setErrors((cur) => ({ ...cur, [key]: "" }));
@@ -119,6 +121,12 @@ export function ProductLineDetail({
     }
     startSaving(async () => {
       const { brandId, code, ...editable } = parsed.data;
+      if (resubmit) {
+        const sent = await resubmit.send(isNew ? parsed.data : editable);
+        if (sent.error) return void toast.error(sent.error);
+        toast.success("Đã gửi lại, chờ duyệt.");
+        return close();
+      }
       const res = line
         ? await updateProductLineAction({ id: line.id, ...editable })
         : await createProductLineAction({ brandId, code, ...editable });
@@ -144,7 +152,7 @@ export function ProductLineDetail({
 
   const actions = (close: () => void) => (
     <>
-      {!isNew && canDelete && (
+      {line && canDelete && (
         <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <Button
             variant="ghost"
@@ -184,7 +192,7 @@ export function ProductLineDetail({
         disabled={!dirty || saving || !!openChange}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
-        {saving ? "Đang lưu…" : isNew ? "Thêm dòng" : "Lưu thay đổi"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : isNew ? "Thêm dòng" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -216,7 +224,7 @@ export function ProductLineDetail({
 
   return (
     <RowDetail
-      title={line?.name ?? "Thêm dòng sản phẩm"}
+      title={resubmit ? "Sửa yêu cầu" : (line?.name ?? "Thêm dòng sản phẩm")}
       description={line?.code}
       actions={actions}
       closeHref={closeHref}
@@ -228,8 +236,9 @@ export function ProductLineDetail({
             {openChange.status === "rejected" ? "Yêu cầu bị trả về" : "Dòng này đang chờ duyệt"}
           </AlertTitle>
           <AlertDescription>
+            {openChange.reason && <span className="block break-words">Lý do: {openChange.reason}</span>}
             {openChange.requestedByName} đã gửi yêu cầu {REQUEST_LABEL[openChange.action]}. Yêu cầu còn
-            mở nên chưa sửa hay xoá được dòng này.
+            mở nên chưa sửa hay xoá được dòng này. Người soạn sửa tiếp ở “Yêu cầu của tôi”.
             {changeHref && (
               <Link href={changeHref} className="block">
                 Xem yêu cầu
@@ -259,7 +268,7 @@ export function ProductLineDetail({
             <Input
               id="hang"
               readOnly
-              value={brands.find((b) => b.id === line.brandId)?.name ?? "—"}
+              value={brands.find((b) => b.id === values.brandId)?.name ?? "—"}
             />
           )}
           {errors.brandId ? (

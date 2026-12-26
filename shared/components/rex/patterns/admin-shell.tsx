@@ -201,10 +201,18 @@ function ShellSidebar({
   );
 }
 
-function TopBar({ onOpenSearch, searchOpen }: { onOpenSearch: () => void; searchOpen: boolean }) {
+function TopBar({
+  canApprove,
+  onOpenSearch,
+  searchOpen,
+}: {
+  canApprove: boolean;
+  onOpenSearch: () => void;
+  searchOpen: boolean;
+}) {
   const pathname = usePathname();
   const { state, isMobile } = useSidebar();
-  const crumb = crumbOf(pathname);
+  const crumb = crumbOf(pathname, canApprove);
   const hint = isMobile ? "Mở menu" : state === "expanded" ? "Thu gọn menu" : "Mở rộng menu";
 
   return (
@@ -291,7 +299,7 @@ export function AdminShell({
       <AdminSearchDialog open={searchOpen} onOpenChange={setSearchOpen} role={user.role} canApprove={user.canApprove} />
 
       <div className="relative flex min-w-0 flex-1 flex-col bg-background">
-        <TopBar onOpenSearch={openSearch} searchOpen={searchOpen} />
+        <TopBar canApprove={!!user.canApprove} onOpenSearch={openSearch} searchOpen={searchOpen} />
         <main id="main" tabIndex={-1} className="flex min-w-0 flex-1 flex-col gap-1.5 p-1.5 pt-0 outline-none">
           {children}
         </main>

@@ -68,7 +68,7 @@ export async function ChangeDetailRex({
         categoryId: byId(categories.data),
         brandId: byId(brands.data),
         productLineId: byId(lines.data),
-        attributes: byId(definitions.data),
+        attributes: byId(definitions.data.map((d) => ({ id: d.id, name: [d.groupLabel, d.name].filter(Boolean).join(" · ") }))),
       })
     : [];
   const rows = diffFields(change.action, change.before, change.payload, {

@@ -25,6 +25,17 @@ describe("productChangeRows", () => {
     expect(rows[1]).toMatchObject({ before: ["Công suất: 9000"], after: ["Công suất: 12000"] });
   });
 
+  it("sửa một thông số thì không liệt kê thông số giữ nguyên", () => {
+    const kept = { attribute_definition_id: "d2", value_text: "R32" };
+    const rows = productChangeRows(
+      "update",
+      { ...before, attribute_values: [kept, ...before.attribute_values] },
+      { attribute_values: [{ attribute_definition_id: "d1", value_number: 12000 }, kept] },
+      names,
+    );
+    expect(rows).toMatchObject([{ label: "Thông số", before: ["Công suất: 9000"], after: ["Công suất: 12000"] }]);
+  });
+
   it("khác nhau mỗi khoảng trắng đầu cuối thì không tính là đổi", () => {
     const images = (alt: string) => [{ url: "a.webp", alt }];
     expect(productChangeRows("update", { ...before, images: images("Máy ") }, { images: images("Máy") }, names)).toEqual([]);

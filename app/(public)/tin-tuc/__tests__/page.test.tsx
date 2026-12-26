@@ -2,7 +2,11 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/modules/service/presentation/actions", () => ({ getServicesAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/project/presentation/actions", () => ({ getProjectsAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/branch/presentation/actions", () => ({ getBranchesAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/page/presentation/actions", () => ({ getPagesAction: async () => ({ data: [], error: null }) }));
 
 const news = vi.hoisted(() => {
   const mk = (id: string, slug: string, title: string, extra = {}) => ({
@@ -20,7 +24,10 @@ vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction:
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Thân bài giả</p> }));
-vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Thân bài giả</p> }));
+vi.mock("@/shared/components/rex/blocks/prose", () => ({
+  renderProse: () => ({ html: '<p>Thân bài giả</p><h2 id="muc-mot">Mục một</h2>', toc: [{ id: "muc-mot", text: "Mục một", level: 2 }] }),
+  ProseHtml: ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />,
+}));
 vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () => <button type="button">Chia sẻ</button> }));
 
 import NewsHub from "../page";
@@ -48,7 +55,9 @@ describe("/tin-tuc", () => {
     expect(html).toContain("Bài viết liên quan");
     expect(html).toContain('href="/tin-tuc/bai-hai"');
     expect(html).toContain('"@type":"Article"');
-    expect(html).toContain('aria-label="Đường dẫn"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('href="#muc-mot"');
+    expect(html).toContain('aria-current="page"');
     expect(html).not.toMatch(/type-(headline|title|heading)|animate-fade-in-up/);
   });
 

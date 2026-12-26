@@ -19,6 +19,8 @@ export const ENTITY_LABEL: Record<string, string> = {
   faq: "Câu hỏi",
 };
 
+export const CONTENT_ENTITIES = new Set(["news", "page", "catalog_page", "service", "project", "project_type", "hp_page", "faq"]);
+
 export const CATALOG_ENTITIES = new Set(["brand", "category", "category_group", "attribute_definition"]);
 
 export const ACTION_LABEL: Record<ChangeAction, string> = {

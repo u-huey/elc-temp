@@ -4,7 +4,7 @@ import { Fragment } from "react";
 
 import { BreadcrumbJsonLd, type BreadcrumbStep } from "@/shared/components/rex/blocks/breadcrumbs";
 import { DocTocRail } from "@/shared/components/rex/patterns/doc-toc";
-import { SiteDirectoryCollapsible, SiteDirectoryRail, type DirectoryGroup } from "@/shared/components/rex/patterns/site-directory";
+import { SiteDirectoryCards, SiteDirectoryRail, type DirectoryGroup } from "@/shared/components/rex/patterns/site-directory";
 import { SkipLink } from "@/shared/components/rex/patterns/site-header";
 import type { TocItem } from "@/shared/lib/doc-toc";
 
@@ -64,10 +64,10 @@ export function DetailShell({
           )}
         </article>
         {after}
-        <SiteDirectoryCollapsible groups={directory} current={current} />
+        <SiteDirectoryCards groups={directory} current={current} />
       </main>
       <div className="detail-toc hidden pane3:block">
-        <DocTocRail items={toc} />
+        <DocTocRail title={title} items={toc} />
       </div>
     </div>
   );

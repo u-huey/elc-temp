@@ -110,7 +110,7 @@ describe("Sửa lại dịch vụ, dự án, loại công trình, câu hỏi", (
 
   it.each([
     [true, { ownerType: "service", ownerId: "s1", question: "Mới?", answer: "Đáp", orderIndex: 2, isPublished: true }],
-    [false, { question: "Mới?", answer: "Đáp", orderIndex: 2, isPublished: true }],
+    [false, { question: "Mới?", answer: "Đáp", isPublished: true }],
   ])("câu hỏi, thêm mới = %s", async (isCreate, expected) => {
     const before = { owner_type: "service", owner_id: "s1", question: "Cũ?", answer: "Đáp", order_index: 2, is_published: true };
     const [, , body] = await resend("faq", before, { question: "Mới?" }, isCreate);

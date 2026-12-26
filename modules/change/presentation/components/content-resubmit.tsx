@@ -60,8 +60,8 @@ function FaqResubmit({ changeId, version, isCreate, draft }: {
           submitLabel="Gửi lại"
           onSave={({ question, answer, isPublished }) =>
             startBusy(async () => {
-              const next = { question: question.trim(), answer: answer.trim(), orderIndex: draft.orderIndex, isPublished };
-              const input = isCreate ? { ownerType: draft.ownerType, ownerId: draft.ownerId, ...next } : next;
+              const next = { question: question.trim(), answer: answer.trim(), isPublished };
+              const input = isCreate ? { ownerType: draft.ownerType, ownerId: draft.ownerId, orderIndex: draft.orderIndex, ...next } : next;
               const { error } = await editChangeAction(changeId, version, input);
               if (error) return void toast.error(error);
               toast.success("Đã gửi lại, chờ duyệt.");

@@ -72,7 +72,7 @@ export async function getHpPagesAction(options?: HpPageFilter) {
     if (options?.includeDeleted) params.set("include_deleted", "true");
 
     const res = await fetch(`${GO_API_URL}/hp-pages?${params.toString()}`, {
-      cache: "no-store",
+      cache: "no-store", headers: options?.includeDeleted ? await authHeaders() : undefined,
     });
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res, "Không thể tải danh sách trang công suất") };

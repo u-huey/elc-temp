@@ -73,7 +73,7 @@ export async function getAttributeDefinitionsAction(filter?: AttributeDefinition
     if (filter?.includeDeleted) params.set("include_deleted", "true");
 
     const res = await fetch(`${GO_API_URL}/attribute-definitions?${params.toString()}`, {
-      cache: "no-store",
+      cache: "no-store", headers: filter?.includeDeleted ? await authHeaders() : undefined,
     });
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res, "Không thể tải danh sách thuộc tính") };

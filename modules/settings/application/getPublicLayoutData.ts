@@ -46,7 +46,7 @@ export async function getPublicLayoutData() {
   ] = await Promise.allSettled([
     getContactsAction(),
     getBranchesAction({ isPublished: true }),
-    getPagesAction(),
+    getPagesAction({ isPublished: true }),
     getGroupsAction(),
     getCategoriesAction(),
     getBrandsAction(),

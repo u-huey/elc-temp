@@ -102,7 +102,7 @@ export async function getBranchesAction(options?: BranchFilter) {
     if (options?.offset) params.set("offset", String(options.offset));
 
     const res = await fetch(`${GO_API_URL}/branches?${params.toString()}`, {
-      cache: "no-store",
+      cache: "no-store", headers: options?.isPublished === true ? undefined : await authHeaders(),
     });
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res, "Không thể tải danh sách chi nhánh") };
@@ -227,7 +227,7 @@ export async function getBranchByIdAction(id: string) {
     return { data: null as Branch | null, error: null };
   }
   try {
-    const res = await fetch(`${GO_API_URL}/branches/${id}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/branches/${id}`, { cache: "no-store", headers: await authHeaders() });
     if (res.status === 404) {
       return { data: null, error: null };
     }

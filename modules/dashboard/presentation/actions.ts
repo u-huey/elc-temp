@@ -1,5 +1,6 @@
 "use server";
 
+import { authHeaders } from "@/shared/lib/go-api";
 import { getDashboardStats } from "../application/getDashboardStats";
 import { getContactsAction } from "@/modules/contact/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
@@ -25,10 +26,10 @@ export async function getDashboardStatsAction() {
       { data: topViewedProductsRaw },
     ] = await Promise.all([
       getContactsAction(),
-      fetch(`${GO_API_URL}/services/count`, { cache: "no-store" }),
+      fetch(`${GO_API_URL}/services/count`, { cache: "no-store", headers: await authHeaders() }),
       getBrandsAction(),
-      fetch(`${GO_API_URL}/branches/count`, { cache: "no-store" }),
-      fetch(`${GO_API_URL}/pages/count`, { cache: "no-store" }),
+      fetch(`${GO_API_URL}/branches/count`, { cache: "no-store", headers: await authHeaders() }),
+      fetch(`${GO_API_URL}/pages/count`, { cache: "no-store", headers: await authHeaders() }),
       fetch(`${GO_API_URL}/categories/count`, { cache: "no-store" }),
       getCategoriesAction(),
       // Admin-gated (unlike the counts above) — inquiries are business data,

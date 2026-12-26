@@ -92,7 +92,7 @@ export async function getServicesAction(options?: ServiceFilter) {
   }
   try {
     const params = buildFilterParams(options);
-    const res = await fetch(`${GO_API_URL}/services?${params.toString()}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/services?${params.toString()}`, { cache: "no-store", headers: options?.isPublished === true ? undefined : await authHeaders() });
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res) };
     }

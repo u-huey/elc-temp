@@ -68,7 +68,7 @@ export async function getGroupsAction(options?: GroupFilter) {
     if (options?.includeDeleted) params.set("include_deleted", "true");
 
     const res = await fetch(`${GO_API_URL}/groups?${params.toString()}`, {
-      cache: "no-store",
+      cache: "no-store", headers: options?.includeDeleted ? await authHeaders() : undefined,
     });
     if (!res.ok) {
       return { data: [] as Group[], error: await extractErrorMessage(res, "Failed to fetch groups") };

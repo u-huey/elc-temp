@@ -1,12 +1,3 @@
-// AttributeDefinition replaces the free-text spec label the admin used to
-// hand-type per product (see modules/catalog's old ProductSpecsTab) —
-// mirrors elc-go's internal/attribute/domain/types.go 1:1, and Shopify's
-// Metafield Definition concept: an attribute is defined once and reused
-// across every product in whichever category(ies) it's attached to
-// (categoryIds), or globally when categoryIds is empty. Which categories a
-// definition applies to is many-to-many relational data (see
-// category_attribute_definitions).
-
 export type AttributeDataType = "number" | "text" | "boolean" | "select" | "multiselect";
 
 export interface AttributeDefinition {

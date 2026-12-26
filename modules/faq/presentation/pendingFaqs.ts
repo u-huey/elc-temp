@@ -11,13 +11,15 @@ import type { FAQOwnerType } from "../domain/types";
 type OpenStatus = "pending" | "rejected";
 export type FaqChanges = {
   open: Record<string, { status: OpenStatus; href?: string }>;
+  order?: { status: OpenStatus; href?: string };
   added: { id: string; status: OpenStatus; question: string; answer: string; orderIndex: number }[];
 };
 
 export async function getFaqChangesAction(ownerType: FAQOwnerType, ownerId: string, ids: string[]): Promise<FaqChanges> {
   const user = await getCurrentUser(authRepo);
-  const [locks, mine] = await Promise.all([
+  const [locks, order, mine] = await Promise.all([
     Promise.all(ids.map(async (id) => [id, await getOpenChange("faq", id)] as const)),
+    getOpenChange("faq_order", ownerId),
     listMyOpenChangesAction("faq"),
   ]);
   const added = await Promise.all(
@@ -42,6 +44,7 @@ export async function getFaqChangesAction(ownerType: FAQOwnerType, ownerId: stri
         change ? [[id, { status: change.status, href: viewableChangeHref(change, user) }]] : [],
       ),
     ),
+    order: order ? { status: order.status, href: viewableChangeHref(order, user) } : undefined,
     added: added.filter((a) => a !== null),
   };
 }

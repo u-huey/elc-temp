@@ -35,6 +35,7 @@ import { catalogRows } from "../../application/catalogDiff";
 import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
 import { catalogDraft, productLineDraft } from "../../application/draft";
+import { faqOrderRows } from "../../application/faqOrderDiff";
 import { releaseRows, ROUTING_ENTITIES, urlDecisionRows } from "../../application/redirectDiff";
 import { getChangeAction } from "../actions";
 import { catalogNames } from "../catalogNames";
@@ -94,6 +95,8 @@ export async function ChangeDetailRex({
   const isRelease = change.entityType === "redirect_release";
   const rows = change.entityType === "url_decision"
     ? urlDecisionRows(change.before, change.payload)
+    : change.entityType === "faq_order"
+    ? faqOrderRows(change.before, change.payload)
     : CATALOG_ENTITIES.has(change.entityType)
     ? catalogRows(shownAs, change.before, change.payload, await catalogNames(), change.entityType)
     : CONTENT_ENTITIES.has(change.entityType)

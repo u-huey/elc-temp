@@ -30,13 +30,14 @@ import {
   faqIssue,
   isFaqDirty,
   nextOrderIndex,
-  swapOrder,
+  swapIds,
 } from "../../application/faqEditing";
 import type { FAQ, FAQOwnerType } from "../../domain/types";
 import {
   createFAQAction,
   deleteFAQAction,
   getAdminFAQsAction,
+  reorderFAQsAction,
   updateFAQAction,
 } from "../actions";
 import { getFaqChangesAction } from "../pendingFaqs";
@@ -254,6 +255,7 @@ export function ProductFaqPane({
   });
   const openChanges = changes.data?.open ?? {};
   const added = changes.data?.added ?? [];
+  const order = changes.data?.order;
 
   const refresh = () =>
     Promise.all([
@@ -299,21 +301,12 @@ export function ProductFaqPane({
   });
 
   const reorder = useMutation({
-    mutationFn: async (updates: { id: string; orderIndex: number }[]) => {
-      let waiting = false;
-      for (const u of updates) {
-        const res = await updateFAQAction(
-          { id: u.id, orderIndex: u.orderIndex },
-          ownerType,
-        );
-        if (res.error) throw new Error(res.error);
-        waiting ||= "pending" in res;
-      }
-      return waiting;
+    mutationFn: async (next: string[]) => {
+      const res = await reorderFAQsAction(ownerType, productId, next);
+      if (res.error) throw new Error(res.error);
+      return res;
     },
-    onSuccess: (waiting) => {
-      if (waiting) toast.success("Đã gửi, chờ duyệt.");
-    },
+    onSuccess: (res) => toast.success(savedMessage(res, "Đã đổi thứ tự")),
     onError: (e) => fail(errorText(e)),
     onSettled: refresh,
   });
@@ -377,6 +370,12 @@ export function ProductFaqPane({
           </div>
         ) : (
           <>
+            {order && (
+              <div className="mb-3 flex flex-wrap gap-x-2 text-sm">
+                <span>Thứ tự mới:</span>
+                <ChangeNote {...order} />
+              </div>
+            )}
             {list.length === 0 && added.length === 0 && !adding && (
               <p className="text-sm text-muted-foreground">
                 Chưa có câu hỏi. Nên có vài câu cụ thể: hợp phòng bao nhiêu m²,
@@ -393,13 +392,12 @@ export function ProductFaqPane({
                   busy={busy}
                   onSave={(draft) => update.mutate({ id: f.id, draft })}
                   onMove={(dir) => {
-                    const u = swapOrder(list, i, dir);
-                    if (u?.some((x) => openChanges[x.id])) return void toast.error("Có câu đang chờ duyệt, chưa đổi thứ tự được.");
-                    if (u) reorder.mutate(u);
+                    const next = swapIds(list, i, dir);
+                    if (next) reorder.mutate(next);
                   }}
                   onDelete={canDelete ? () => setDeleting(f) : undefined}
                   change={openChanges[f.id]}
-                  neighborLocked={{ up: !!openChanges[list[i - 1]?.id], down: !!openChanges[list[i + 1]?.id] }}
+                  neighborLocked={{ up: !!order || !!openChanges[list[i - 1]?.id], down: !!order || !!openChanges[list[i + 1]?.id] }}
                 />
               ))}
               {added.map((a) => (

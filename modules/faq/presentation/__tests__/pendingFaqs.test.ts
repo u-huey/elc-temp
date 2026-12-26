@@ -19,6 +19,7 @@ describe("getFaqChangesAction", () => {
     const replies: Record<string, object> = {
       "http://go/changes?entity_type=faq&entity_id=f1&limit=1": { items: [summary("c1", "update")] },
       "http://go/changes?entity_type=faq&entity_id=f2&limit=1": { items: [summary("c9", "update", "applied")] },
+      "http://go/changes?entity_type=faq_order&entity_id=s1&limit=1": { items: [summary("o1", "update")] },
       "http://go/changes?mine=true&entity_type=faq&limit=100": {
         items: [summary("c2", "create"), summary("c3", "create"), summary("c4", "create", "withdrawn")],
       },
@@ -29,6 +30,7 @@ describe("getFaqChangesAction", () => {
     const { getFaqChangesAction } = await import("../pendingFaqs");
     expect(await getFaqChangesAction("service", "s1", ["f1", "f2"])).toEqual({
       open: { f1: { status: "pending", href: "/admin/changes/c1" } },
+      order: { status: "pending", href: "/admin/changes/o1" },
       added: [{ id: "c2", status: "pending", question: "Q", answer: "A", orderIndex: 2 }],
     });
   });

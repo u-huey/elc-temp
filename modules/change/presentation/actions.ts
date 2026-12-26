@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 import { getProductByIdAction } from "@/modules/catalog/presentation/actions";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
@@ -127,11 +127,21 @@ async function publishProduct(id: string) {
   }
 }
 
+const CATALOG_ENTITIES = new Set(["brand", "category", "category_group", "attribute_definition"]);
+
+function publishCatalog() {
+  revalidateTag("categories", { expire: 0 });
+  revalidateTag("products", { expire: 0 });
+  revalidatePath("/san-pham", "layout");
+  revalidatePath("/", "layout");
+}
+
 export async function approveChangeAction(id: string, version: number) {
   const { res, error } = await write(id, "/approve", "POST", { version });
   if (!error) {
     const change = (await res?.json().catch(() => null)) as GoChange | null;
     if (change?.entity_type === "product") await publishProduct(change.entity_id);
+    else if (change && CATALOG_ENTITIES.has(change.entity_type)) publishCatalog();
   }
   return { error };
 }

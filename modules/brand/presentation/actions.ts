@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { Brand, BrandFilter, CreateBrandInput, UpdateBrandInput } from "../domain";
+import { isPending } from "@/modules/change/presentation/pending";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -115,6 +116,7 @@ export async function createBrandAction(input: CreateBrandInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể tạo thương hiệu") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoBrandResponse;
     revalidatePath("/admin/brands");
@@ -142,6 +144,7 @@ export async function updateBrandAction(input: UpdateBrandInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật thương hiệu") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoBrandResponse;
     revalidatePath("/admin/brands");
@@ -164,6 +167,7 @@ export async function deleteBrandAction(id: string) {
     if (!res.ok) {
       return { success: false, error: await extractErrorMessage(res, "Không thể xóa thương hiệu") };
     }
+    if (await isPending(res)) return { success: true, error: null, pending: true };
 
     revalidatePath("/admin/brands");
     return { success: true, error: null };

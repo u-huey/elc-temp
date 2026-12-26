@@ -60,6 +60,13 @@ describe("actions của pool duyệt", () => {
     expect(revalidatePath.mock.calls.map((c) => c[0])).toEqual(["/admin", "/san-pham", "/"]);
   });
 
+  it.each(["brand", "category", "category_group", "attribute_definition"])("duyệt %s thì làm mới trang công khai", async (entity) => {
+    revalidatePath.mockClear();
+    const { a } = await setup(200, { ...row, entity_type: entity });
+    expect(await a.approveChangeAction("c1", 2)).toEqual({ error: null });
+    expect(revalidatePath.mock.calls.map((c) => c[0])).toEqual(["/admin", "/san-pham", "/"]);
+  });
+
   it("trả về kèm lý do, lỗi 409 giữ thông báo của Go", async () => {
     const { a, fetch } = await setup(409, { message: "yêu cầu vừa được sửa" });
     expect(await a.rejectChangeAction("c1", 2, "Sai tên")).toEqual({ error: "yêu cầu vừa được sửa" });

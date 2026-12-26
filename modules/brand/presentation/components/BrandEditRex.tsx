@@ -4,6 +4,8 @@ import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import { getBrandByIdAction } from "@/modules/brand/presentation/actions";
 import { BrandEditor } from "@/modules/brand/presentation/components/brand-editor";
+import { viewableChangeHref } from "@/modules/change/application/access";
+import { getOpenChange } from "@/modules/change/presentation/openChange";
 import {
   Empty,
   EmptyDescription,
@@ -35,12 +37,15 @@ export async function BrandEditRex({ id }: { id: string | null }) {
     );
   }
   if (id && !brand?.data) notFound();
+  const openChange = id ? await getOpenChange("brand", id) : null;
 
   return (
     <BrandEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={brand?.data?.updatedAt ?? "moi"}
+      key={`${brand?.data?.updatedAt ?? "moi"}:${openChange?.id}:${openChange?.status}`}
       brand={brand?.data ?? null}
+      openChange={openChange}
+      changeHref={viewableChangeHref(openChange, user)}
       canDelete={!!id && canDeleteContent(user.role)}
     />
   );

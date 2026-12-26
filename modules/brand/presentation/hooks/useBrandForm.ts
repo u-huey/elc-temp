@@ -67,9 +67,8 @@ export function useBrandForm(
         toast.error(res.error);
         return;
       }
-      toast.success(
-        activeBrand === "new" ? "Đã tạo thương hiệu" : "Đã cập nhật thương hiệu"
-      );
+      if (res.pending) toast.success("Đã gửi, chờ duyệt.");
+      else toast.success(activeBrand === "new" ? "Đã tạo thương hiệu" : "Đã cập nhật thương hiệu");
       onClose();
       queryClient.invalidateQueries({ queryKey: ["brands"] });
     },

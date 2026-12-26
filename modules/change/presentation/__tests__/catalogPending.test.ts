@@ -39,3 +39,26 @@ describe("thương hiệu", () => {
     expect(await (await load()).deleteBrandAction("e1")).toEqual({ success: true, error: null });
   });
 });
+
+describe.each([
+  ["danh mục", () => import("@/modules/category/presentation/actions"), "Category"],
+  ["nhóm danh mục", () => import("@/modules/group/presentation/actions"), "Group"],
+] as const)("%s", (_, load, name) => {
+  type Write = (input: unknown) => Promise<object>;
+  const actions = async () => (await load()) as unknown as Record<string, Write>;
+
+  it("API mới trả change_id thì báo chờ duyệt", async () => {
+    await setup(202, pending);
+    const a = await actions();
+    expect(await a[`create${name}Action`]({ name: "A", slug: "a" })).toMatchObject({ error: null, pending: true });
+    expect(await a[`update${name}Action`]({ id: "e1", name: "A" })).toMatchObject({ error: null, pending: true });
+    expect(await a[`delete${name}Action`]("e1")).toEqual({ error: null, pending: true });
+  });
+
+  it("API cũ trả bản ghi hoặc 204 thì lưu như cũ", async () => {
+    await setup(200, row);
+    expect(await (await actions())[`update${name}Action`]({ id: "e1" })).toMatchObject({ error: null, data: { id: "e1" } });
+    await setup(204, null);
+    expect(await (await actions())[`delete${name}Action`]("e1")).toEqual({ error: null });
+  });
+});

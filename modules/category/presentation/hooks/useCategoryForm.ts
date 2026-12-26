@@ -90,9 +90,8 @@ export function useCategoryForm(
         toast.error(res.error);
         return;
       }
-      toast.success(
-        activeCategory === "new" ? "Đã tạo danh mục mới" : "Đã cập nhật danh mục mới"
-      );
+      if (res.pending) toast.success("Đã gửi, chờ duyệt.");
+      else toast.success(activeCategory === "new" ? "Đã tạo danh mục mới" : "Đã cập nhật danh mục");
       onClose();
       queryClient.invalidateQueries({ queryKey: ["categories-new"] });
       queryClient.invalidateQueries({ queryKey: ["project-types"] });

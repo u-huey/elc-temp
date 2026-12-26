@@ -5,6 +5,8 @@ import { getCurrentUser } from "@/modules/auth/server";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { getGroupByIdAction } from "@/modules/group/presentation/actions";
 import { GroupEditor } from "@/modules/group/presentation/components/group-editor";
+import { viewableChangeHref } from "@/modules/change/application/access";
+import { getOpenChange } from "@/modules/change/presentation/openChange";
 import {
   Empty,
   EmptyDescription,
@@ -42,13 +44,16 @@ export async function GroupEditRex({ id }: { id: string | null }) {
     );
   }
   if (id && !group?.data) notFound();
+  const openChange = id ? await getOpenChange("category_group", id) : null;
   const canDelete = !!id && canDeleteContent(user.role);
 
   return (
     <GroupEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={group?.data?.updatedAt ?? "moi"}
+      key={`${group?.data?.updatedAt ?? "moi"}:${openChange?.id}:${openChange?.status}`}
       group={group?.data ?? null}
+      openChange={openChange}
+      changeHref={viewableChangeHref(openChange, user)}
       canDelete={canDelete}
       childCategories={id && canDelete ? await childCount(id) : null}
     />

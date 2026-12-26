@@ -35,6 +35,8 @@ import { Spinner } from "@/shared/components/rex/ui/spinner";
 import { Switch } from "@/shared/components/rex/ui/switch";
 import { Textarea } from "@/shared/components/rex/ui/textarea";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { cn } from "@/shared/lib/utils";
 
@@ -63,11 +65,15 @@ export function CategoryEditor({
   category,
   groups,
   canDelete,
+  openChange = null,
+  changeHref,
   linked,
 }: {
   category: CategoryWithGroup | null;
   groups: { value: string; label: string }[];
   canDelete: boolean;
+  openChange?: OpenChange | null;
+  changeHref?: string;
   linked: { products: number; projects: number } | null;
 }) {
   const mobile = useIsMobile();
@@ -86,7 +92,9 @@ export function CategoryEditor({
   const busy = saving || removing || uploading;
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(
         `Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`,
@@ -98,16 +106,16 @@ export function CategoryEditor({
     startRemoving(async () => {
       const res = await deleteCategoryAction(category.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá danh mục.");
+      toast.success(res.pending ? "Đã gửi yêu cầu xoá, chờ duyệt." : "Đã xoá danh mục.");
       router.push("/admin/categories");
     });
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : category
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Thêm xong là lên website ngay.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : "Có thay đổi chưa lưu.";
 
   const saveButtons = (
     <>
@@ -119,7 +127,7 @@ export function CategoryEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : category ? "Lưu thay đổi" : "Thêm danh mục"}
       </Button>
     </>
@@ -138,6 +146,7 @@ export function CategoryEditor({
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {category?.name ?? "Thêm danh mục"}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Danh mục" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -423,7 +432,7 @@ export function CategoryEditor({
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá danh mục
@@ -447,7 +456,7 @@ export function CategoryEditor({
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá danh mục “{category?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              Trang danh mục biến mất khỏi website ngay.
+              Trang danh mục sẽ biến mất khỏi website.
               {" "}
               {linkedNote(linked)}
             </AlertDialogDescription>

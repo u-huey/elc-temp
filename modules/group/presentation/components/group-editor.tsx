@@ -33,6 +33,8 @@ import { Input } from "@/shared/components/rex/ui/input";
 import { Spinner } from "@/shared/components/rex/ui/spinner";
 import { Switch } from "@/shared/components/rex/ui/switch";
 import { Textarea } from "@/shared/components/rex/ui/textarea";
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { cn } from "@/shared/lib/utils";
 
@@ -59,10 +61,14 @@ function childNote(count: number | null) {
 export function GroupEditor({
   group,
   canDelete,
+  openChange = null,
+  changeHref,
   childCategories,
 }: {
   group: Group | null;
   canDelete: boolean;
+  openChange?: OpenChange | null;
+  changeHref?: string;
   childCategories: number | null;
 }) {
   const router = useRouter();
@@ -80,7 +86,9 @@ export function GroupEditor({
   const busy = saving || removing || uploading;
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(
         `Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`,
@@ -92,16 +100,16 @@ export function GroupEditor({
     startRemoving(async () => {
       const res = await deleteGroupAction(group.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá nhóm.");
+      toast.success(res.pending ? "Đã gửi yêu cầu xoá, chờ duyệt." : "Đã xoá nhóm.");
       router.push("/admin/group-categories");
     });
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : group
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Thêm xong là lên website ngay.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : "Có thay đổi chưa lưu.";
 
   const saveButtons = (
     <>
@@ -113,7 +121,7 @@ export function GroupEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : group ? "Lưu thay đổi" : "Thêm nhóm"}
       </Button>
     </>
@@ -132,6 +140,7 @@ export function GroupEditor({
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {group?.name ?? "Thêm nhóm"}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Nhóm" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -397,7 +406,7 @@ export function GroupEditor({
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá nhóm
@@ -421,7 +430,7 @@ export function GroupEditor({
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá nhóm “{group?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              Trang nhóm biến mất khỏi website ngay.
+              Trang nhóm sẽ biến mất khỏi website.
               {" "}
               {childNote(childCategories)}
             </AlertDialogDescription>

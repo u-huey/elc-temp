@@ -33,6 +33,8 @@ import { Input } from "@/shared/components/rex/ui/input";
 import { Spinner } from "@/shared/components/rex/ui/spinner";
 import { Switch } from "@/shared/components/rex/ui/switch";
 import { Textarea } from "@/shared/components/rex/ui/textarea";
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { cn } from "@/shared/lib/utils";
 
@@ -49,7 +51,17 @@ const LABEL = "font-normal text-muted-foreground";
  * Điện thoại: một cột, thanh Lưu dính dưới.
  * Đường dẫn chỉ nhập lúc thêm; khi sửa chỉ đọc vì đổi đường dẫn phải kèm chuyển hướng (bảng `urls`).
  */
-export function BrandEditor({ brand, canDelete }: { brand: Brand | null; canDelete: boolean }) {
+export function BrandEditor({
+  brand,
+  canDelete,
+  openChange = null,
+  changeHref,
+}: {
+  brand: Brand | null;
+  canDelete: boolean;
+  openChange?: OpenChange | null;
+  changeHref?: string;
+}) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
   const [confirm, setConfirm] = useState(false);
@@ -65,7 +77,9 @@ export function BrandEditor({ brand, canDelete }: { brand: Brand | null; canDele
   const busy = saving || removing || uploading;
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(
         `Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`,
@@ -77,16 +91,16 @@ export function BrandEditor({ brand, canDelete }: { brand: Brand | null; canDele
     startRemoving(async () => {
       const res = await deleteBrandAction(brand.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá thương hiệu.");
+      toast.success(res.pending ? "Đã gửi yêu cầu xoá, chờ duyệt." : "Đã xoá thương hiệu.");
       router.push("/admin/brands");
     });
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : brand
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Thêm xong là lên website ngay.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : "Có thay đổi chưa lưu.";
 
   const saveButtons = (
     <>
@@ -98,7 +112,7 @@ export function BrandEditor({ brand, canDelete }: { brand: Brand | null; canDele
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
         {saving ? "Đang lưu…" : brand ? "Lưu thay đổi" : "Thêm thương hiệu"}
       </Button>
     </>
@@ -117,6 +131,7 @@ export function BrandEditor({ brand, canDelete }: { brand: Brand | null; canDele
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {brand?.name ?? "Thêm thương hiệu"}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Thương hiệu" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -382,7 +397,7 @@ export function BrandEditor({ brand, canDelete }: { brand: Brand | null; canDele
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá thương hiệu
@@ -406,7 +421,7 @@ export function BrandEditor({ brand, canDelete }: { brand: Brand | null; canDele
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá thương hiệu “{brand?.name}”?</AlertDialogTitle>
             <AlertDialogDescription>
-              Trang của hãng biến mất khỏi website ngay.
+              Trang của hãng sẽ biến mất khỏi website.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -2,7 +2,14 @@ import type { ChangeAction, ChangeStatus } from "../domain/types";
 
 export const PAGE_SIZE = 20;
 
-export const ENTITY_LABEL: Record<string, string> = { product_line: "Dòng sản phẩm", product: "Sản phẩm" };
+export const ENTITY_LABEL: Record<string, string> = {
+  product_line: "Dòng sản phẩm",
+  product: "Sản phẩm",
+  brand: "Thương hiệu",
+  category: "Danh mục",
+  category_group: "Nhóm danh mục",
+  attribute_definition: "Thuộc tính",
+};
 
 export const ACTION_LABEL: Record<ChangeAction, string> = {
   create: "Thêm",

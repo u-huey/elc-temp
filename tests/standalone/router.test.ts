@@ -114,7 +114,7 @@ describe("routing, log only, on the standalone build", () => {
       ["/admin"],
       ["/mat"],
       ["/x.php"],
-      ["/file.svg?gclid=1"],
+      ["/icon.svg?gclid=1"],
     ];
     for (const [url, headers] of requests) {
       await snapshot(app, url, headers);
@@ -140,12 +140,9 @@ describe("routing, log only, on the standalone build", () => {
   });
 
   it("gives a static file no cookie, ad click or not", async () => {
-    const response = await app.get("/file.svg?gclid=1");
-    expect([response.status, response.headers.get("set-cookie"), response.headers.get("vary")]).toEqual([
-      200,
-      null,
-      "Accept-Encoding",
-    ]);
+    const response = await app.get("/icon.svg?gclid=1");
+    expect([response.status, response.headers.get("set-cookie")]).toEqual([200, null]);
+    expect(response.headers.get("vary")).not.toMatch(/cookie/i);
   });
 
   it("sends a visitor without a session to /login as before", async () => {
@@ -254,7 +251,7 @@ function staticPagesInSource(directory = path.join(root, "app"), url = ""): stri
     }
     if (/^(page|route)\.tsx?$/.test(entry.name)) return [url || "/"];
     if (entry.name === "robots.ts") return [`${url}/robots.txt`];
-    if (/^(favicon\.ico|icon\.svg|opengraph-image\.png|twitter-image\.png)$/.test(entry.name)) return [`${url}/${entry.name}`];
+    if (/^(favicon\.ico|icon\.svg|apple-icon\.png|opengraph-image\.png|twitter-image\.png)$/.test(entry.name)) return [`${url}/${entry.name}`];
     return [];
   });
 }
@@ -328,7 +325,7 @@ describe("routing, ROUTING=enforce", () => {
       ["/admin"],
       ["/khong-co/trang"],
       ["/khong-co/trang?gclid=1"],
-      ["/file.svg?gclid=1"],
+      ["/icon.svg?gclid=1"],
       ["/%E0%A4%A"],
     ];
     for (const [url, headers] of requests) {

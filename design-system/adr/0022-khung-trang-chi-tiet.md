@@ -19,7 +19,7 @@ Bố cục và cơ chế theo trang tài liệu của Rex (ADR-0012, đo ngày 2
 10. Cạnh mỗi H2 có liên kết tới mục đó (hiện khi rê chuột hoặc focus; cảm ứng thì luôn hiện). Bấm mục lục nhảy tới tiêu đề, không bị header che. Không tô theo đoạn đang đọc.
 11. Thang chữ (một độ đậm 400): tiêu đề 28px, H2 18px, H3 và thân 15px; thân mờ, liên kết và chữ nhấn màu mực. Chuyển màu 100ms, gập mở theo `--dur-sheet`, tắt khi giảm chuyển động. Có liên kết bỏ qua danh sách trang.
 
-Token mới: `--breakpoint-docs: 46rem`, `--detail-measure`, `--detail-side-w: 12.5rem` trong `shared/styles/rex.css`.
+Token mới: `--breakpoint-docs: 46rem`, `--detail-measure`, `--detail-side-w: 12.5rem`, `--detail-side-x: clamp(0.5rem, 50vw - 33rem, 4rem)` trong `shared/styles/rex.css`.
 
 Khác Rex có chủ ý: chữ mờ dùng `--muted-foreground` (chữ mờ của Rex không đạt tương phản); có mục lục riêng bên phải và liên kết bỏ qua; liên kết cạnh H2 không chép URL.
 

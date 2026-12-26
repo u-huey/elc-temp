@@ -45,6 +45,16 @@ describe("mục đã xoá", () => {
     });
   });
 
+  it.each([
+    ["news", "http://go/news?include_deleted=true"],
+    ["project", "http://go/projects?include_deleted=true"],
+  ] as const)("%s: lấy mục đã xoá kèm token nhân viên", async (kind, url) => {
+    const fetch = api({ [url]: [row("a", "2026-01-01")] });
+    const { getDeletedAction } = await import("../deleted");
+    expect((await getDeletedAction(kind)).data).toEqual([{ id: "a", name: "Trang a", deletedAt: "2026-01-01" }]);
+    expect(fetch).toHaveBeenCalledWith(url, expect.objectContaining({ headers: { Authorization: "t" } }));
+  });
+
   it("khôi phục gửi yêu cầu vào pool", async () => {
     const fetch = api({ "http://go/pages/a/restore": { change_id: "c1" } });
     const { restoreDeletedAction } = await import("../deleted");

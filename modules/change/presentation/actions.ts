@@ -7,7 +7,7 @@ import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 
-import { CATALOG_ENTITIES, PAGE_SIZE, type ChangeListParams } from "../application/changeList";
+import { CATALOG_ENTITIES, CONTENT_ENTITIES, PAGE_SIZE, type ChangeListParams } from "../application/changeList";
 import type { ChangeDetail, ChangeSummary } from "../domain/types";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -140,7 +140,6 @@ function publishCatalog() {
 }
 
 const PUBLIC_PATH: Record<string, string> = { news: "tin-tuc", service: "dich-vu", project: "du-an" };
-const CONTENT_PUBLISHED = new Set(["news", "page", "catalog_page", "service", "project", "project_type", "hp_page", "faq"]);
 
 async function publishContent(id: string, type: string) {
   revalidateTag("projects", { expire: 0 });
@@ -161,7 +160,7 @@ export async function approveChangeAction(id: string, version: number) {
     const change = (await res?.json().catch(() => null)) as GoChange | null;
     if (change?.entity_type === "product") await publishProduct(change.entity_id);
     else if (change && CATALOG_ENTITIES.has(change.entity_type)) publishCatalog();
-    else if (change && CONTENT_PUBLISHED.has(change.entity_type)) await publishContent(id, change.entity_type);
+    else if (change && CONTENT_ENTITIES.has(change.entity_type)) await publishContent(id, change.entity_type);
   }
   return { error };
 }

@@ -5,6 +5,7 @@ import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
 import { usesReviewPoolAction } from "@/modules/catalog/presentation/actions";
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { ProductCreateForm } from "@/modules/catalog/presentation/components/product-create-form";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
@@ -25,6 +26,8 @@ export async function ProductCreateRex() {
   ]);
   if (!user) redirect("/login");
   if (!canWriteContent(user.role)) redirect("/admin/products");
+  const listError = categories.error ?? brands.error ?? lines.error ?? defs.error;
+  if (listError) return <FormLoadError error={listError} />;
 
   const options = {
     categories: categories.data.map((c) => ({ value: c.id, label: c.name })).sort(byName),

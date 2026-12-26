@@ -6,6 +6,7 @@ import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/pr
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
 import { pruneAttributeValues } from "@/modules/catalog/application/productAttributes";
 import { pendingProductValues, productChangeRows } from "@/modules/catalog/application/productChange";
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
 import { ProductChangeList } from "@/modules/catalog/presentation/components/product-change-list";
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
@@ -62,8 +63,8 @@ export async function ChangeDetailRex({
   const [brands, categories, lines, definitions] = await Promise.all([
     getBrandsAction(),
     getCategoriesAction(),
-    isProduct ? getProductLinesAction() : { data: [] },
-    isProduct ? getAttributeDefinitionsAction({ includeGlobal: true, includeDeleted: true }) : { data: [] },
+    isProduct ? getProductLinesAction() : { data: [], error: null },
+    isProduct ? getAttributeDefinitionsAction({ includeGlobal: true, includeDeleted: true }) : { data: [], error: null },
   ]);
   const productRows = isProduct
     ? productChangeRows(change.action, change.before, change.payload, {
@@ -83,6 +84,8 @@ export async function ChangeDetailRex({
     (isProduct || change.entityType === "product_line") && (change.action === "create" || change.action === "update");
 
   if (isProduct && isAuthor && open && editable && sua) {
+    const listError = categories.error ?? brands.error ?? lines.error ?? definitions.error;
+    if (listError) return <FormLoadError error={listError} />;
     const options = (rows: { id: string; name: string }[]) => rows.map((r) => ({ value: r.id, label: r.name }));
     const live = definitions.data.filter((d) => !d.deletedAt);
     const values = pendingProductValues(change.action, change.before, change.payload);

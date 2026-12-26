@@ -7,6 +7,7 @@ import { getBrandsAction } from "@/modules/brand/presentation/actions";
 import { viewableChangeHref } from "@/modules/change/application/access";
 import { getOpenChange } from "@/modules/change/presentation/openChange";
 import { getProductByIdAction, getProductRevisionAction, getRejectionReasonAction } from "@/modules/catalog/presentation/actions";
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
@@ -52,6 +53,8 @@ export async function ProductEditRex({ id }: { id: string }) {
     );
   }
   if (!product.data) notFound();
+  const listError = categories.error ?? brands.error ?? lines.error ?? defs.error;
+  if (listError) return <FormLoadError error={listError} />;
   const { status } = product.data;
   const rejectionReason =
     !pool && (status === "draft" || status === "proposed") ? await getRejectionReasonAction(id) : null;

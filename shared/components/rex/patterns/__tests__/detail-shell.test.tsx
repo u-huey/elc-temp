@@ -36,15 +36,31 @@ describe("khung trang chi tiết", () => {
     expect(html).toContain("Các trang khác");
   });
 
-  it("các slot: nhãn, câu dẫn, thông tin, hành động, ảnh bìa, phần sau bài, mục lục", () => {
-    const html = render({ eyebrow: "Nhãn", lead: "Câu dẫn", meta: "Ngày", actions: <button type="button">Chia sẻ</button>, cover: <img alt="Bìa" src="/x" />, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }] });
-    for (const piece of ["Nhãn", "Câu dẫn", "Ngày", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
+  it("các slot: câu dẫn, thông tin, hành động, ảnh bìa, phần sau bài, mục lục", () => {
+    const html = render({ lead: "Câu dẫn", meta: "Ngày", actions: <button type="button">Chia sẻ</button>, cover: <img alt="Bìa" src="/x" />, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }] });
+    for (const piece of ["Câu dẫn", "Ngày", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
     expect(render()).not.toContain('aria-label="Mục lục"');
   });
 
-  it("bài nằm thẳng trên nền trang, không trong pane trắng", () => {
-    const article = render().match(/<article [^>]*>/)![0];
-    expect(article).not.toContain("bg-card");
+  it("tiêu đề dạng Phần cha › Tên bài: h1 chỉ là tên bài, phần cha là liên kết, không có dòng đường dẫn riêng", () => {
+    const html = render();
+    expect(html).toMatch(/<h1[^>]*>Bài B<\/h1>/);
+    const title = html.match(/<div class="detail-title">([\s\S]*?)<\/h1>/)![1];
+    expect(title).toContain('href="/tin-tuc"');
+    expect(html).not.toContain("Đường dẫn trang\" data-slot");
+    expect(html).not.toContain(">Trang chủ<");
+    expect(html).toContain('"name":"Trang chủ"');
+  });
+
+  it("phẳng: không pane hay thẻ nào ngoài mục lục bên phải", () => {
+    const toc = [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }];
+    expect(render()).not.toContain("bg-card");
+    expect(render({ toc }).match(/bg-card/g)).toHaveLength(1);
+  });
+
+  it("ngày và chia sẻ nằm sau thân bài", () => {
+    const html = render({ meta: "Ngày đăng", actions: <button type="button">Chia sẻ</button> });
+    expect(html.indexOf("Thân bài")).toBeLessThan(html.indexOf("Ngày đăng"));
   });
 
   it("vùng bấm ở 'Các trang khác' cao từ 44px", () => {

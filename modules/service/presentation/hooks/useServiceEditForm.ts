@@ -34,7 +34,7 @@ function serviceFormValues(service: ServiceWithRelations | null): ServiceFormVal
 }
 
 /** Form trang sửa dịch vụ (giao diện mới): cùng schema và cùng action với hộp thoại cũ. */
-export function useServiceEditForm(service: ServiceWithRelations | null, onSaved: () => void) {
+export function useServiceEditForm(service: ServiceWithRelations | null, onSaved: () => void, send?: (input: object) => Promise<{ error: string | null }>) {
   const form = useForm<ServiceFormValues>({
     resolver: zodResolver(serviceSchema),
     defaultValues: serviceFormValues(service),
@@ -52,6 +52,7 @@ export function useServiceEditForm(service: ServiceWithRelations | null, onSaved
         // khi gửi Server Action (xem useProductForm.ts).
         content: values.content == null ? values.content : JSON.parse(JSON.stringify(values.content)),
       };
+      if (send) return { ...(await send(payload)), resent: true };
       return service
         ? updateServiceAction({ ...payload, id: service.id } as UpdateServiceInput)
         : createServiceAction(payload);

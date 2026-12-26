@@ -9,7 +9,7 @@ import { savedMessage } from "@/modules/change/application/doneMessage";
 import { convertToWebP } from "@/shared/lib/image";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 
-import { createProjectSchema, EMPTY_FACTS, ProjectFacts, ProjectWithCategory, Json, ImageAsset, TitleAlign } from "../../domain";
+import { createProjectSchema, EMPTY_FACTS, ProjectFacts, ProjectWithCategory, Json, ImageAsset, TitleAlign, UpdateProjectInput } from "../../domain";
 import { createProjectAction, updateProjectAction } from "../actions";
 
 export type ProjectFormValues = {
@@ -64,7 +64,8 @@ function projectFormValues(project: ProjectWithCategory | "new" | null): Project
 
 export function useProjectForm(
   activeProject: ProjectWithCategory | "new" | null,
-  onClose: () => void
+  onClose: () => void,
+  send?: (input: UpdateProjectInput) => Promise<{ error: string | null }>
 ) {
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
@@ -92,6 +93,8 @@ export function useProjectForm(
           ? new Date(payloadValues.completedAt).toISOString()
           : null,
       };
+
+      if (send) return { ...(await send({ ...payload, id: activeProject && activeProject !== "new" ? activeProject.id : "" })), resent: true };
 
       if (activeProject && activeProject !== "new") {
         return updateProjectAction({

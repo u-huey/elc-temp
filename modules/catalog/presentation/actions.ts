@@ -20,7 +20,7 @@ import {
   createProductSchema,
   updateProductSchema,
 } from "../domain";
-import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { authHeaders } from "@/shared/lib/go-api";
 import { toProductBody } from "../application/productPayload";
 import { deletedOnly } from "../application/deletedProducts";
 import { submitToIndexNow } from "@/shared/lib/indexnow";

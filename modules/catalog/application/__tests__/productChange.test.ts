@@ -25,6 +25,11 @@ describe("productChangeRows", () => {
     expect(rows[1]).toMatchObject({ before: ["Công suất: 9000"], after: ["Công suất: 12000"] });
   });
 
+  it("khác nhau mỗi khoảng trắng đầu cuối thì không tính là đổi", () => {
+    const images = (alt: string) => [{ url: "a.webp", alt }];
+    expect(productChangeRows("update", { ...before, images: images("Máy ") }, { images: images("Máy") }, names)).toEqual([]);
+  });
+
   it("tạo: mọi trường đã điền, danh mục bằng tên", () => {
     const rows = productChangeRows("create", null, { name: "Mới", category_id: "c1", brand_id: "b1" }, names);
     expect(rows.map((r) => [r.label, r.after])).toEqual([["Tên", ["Mới"]], ["Danh mục", ["Máy lạnh"]], ["Thương hiệu", ["Daikin"]]]);

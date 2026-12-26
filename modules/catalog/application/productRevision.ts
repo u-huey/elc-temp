@@ -92,7 +92,7 @@ function canon(value: unknown): string {
       .map(([k, v]) => `${k}:${canon(v)}`)
       .join()}}`;
   }
-  return blank(value) ? "" : JSON.stringify(value);
+  return blank(value) ? "" : JSON.stringify(typeof value === "string" ? value.trim() : value);
 }
 
 const money = new Intl.NumberFormat("vi-VN");

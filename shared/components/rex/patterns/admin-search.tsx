@@ -37,10 +37,13 @@ const POPUP = "[data-slot=dialog-content]";
  */
 export function useSearchMorph(triggerSelector: string = TRIGGER) {
   const [open, setOpenState] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
 
   const setOpen = useCallback((next: boolean) => {
-    // Có hai nút mở (Sidebar và thanh trên ở màn hẹp): lấy nút đang hiện.
-    const trigger = [...document.querySelectorAll<HTMLElement>(triggerSelector)].find((el) => el.offsetParent) ?? null;
+    const shown = [...document.querySelectorAll<HTMLElement>(triggerSelector)].filter((el) => el.offsetParent);
+    const used = next ? shown.find((el) => el === document.activeElement) : shown.find((el) => el === opener.current);
+    const trigger = used ?? shown[0] ?? null;
+    if (next) opener.current = trigger;
     const canMorph =
       "startViewTransition" in document &&
       !!trigger?.offsetParent &&

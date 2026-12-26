@@ -10,8 +10,8 @@ import type { MenuGroup } from "@/shared/lib/rex-menu"
 import { cn } from "cn"
 import type { ReactNode } from "react"
 
-export function SkipLink() {
-  return <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-dialog focus:rounded-full focus:bg-primary focus:px-6 focus:py-2 focus:text-primary-foreground">Bỏ qua điều hướng</a>
+export function SkipLink({ href = "#main", children = "Bỏ qua điều hướng" }: { href?: string; children?: ReactNode }) {
+  return <a href={href} className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-dialog focus:rounded-full focus:bg-primary focus:px-6 focus:py-2 focus:text-primary-foreground">{children}</a>
 }
 
 /** Đầu trang: THANH tràn ngang dính trên cùng (rules/interaction-motion.md mục 2): logo trái; menu chính (menu lớn từ lg), ô tìm, nút chính phải;

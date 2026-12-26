@@ -5,6 +5,9 @@ import type { ChangeAction, ChangeData } from "../domain/types";
 import type { FieldDiff, FieldNames } from "./diff";
 
 const LABELS: Record<string, string> = {
+  title: "Tiêu đề",
+  question: "Câu hỏi",
+  answer: "Câu trả lời",
   name: "Tên",
   code: "Mã thuộc tính",
   data_type: "Kiểu dữ liệu",
@@ -26,7 +29,6 @@ const LABELS: Record<string, string> = {
   content: "Bài viết",
   categories: "Danh mục trong nhóm",
   project_type_ids: "Loại dự án",
-  title: "Tiêu đề",
   title_align: "Căn tiêu đề",
   excerpt: "Tóm tắt",
   category_id: "Danh mục",
@@ -50,8 +52,6 @@ const LABELS: Record<string, string> = {
   facts: "Số liệu công trình",
   project_ids: "Dự án bị gỡ loại",
   owner_id: "Thuộc trang",
-  question: "Câu hỏi",
-  answer: "Câu trả lời",
 };
 
 const ENUMS: Record<string, Record<string, string>> = {
@@ -178,7 +178,7 @@ export function catalogRows(
 ): FieldDiff[] {
   const removing = action === "delete" || action === "restore";
   const source = (removing ? before : payload) ?? {};
-  return Object.keys(LABELS)
+  const rows = Object.keys(LABELS)
     .filter((key) => key in source)
     .flatMap((key): FieldDiff[] => {
       const label = entity !== "attribute_definition" && (key === "category_ids" || (key === "categories" && entity === "project")) ? "Danh mục" : LABELS[key];
@@ -195,4 +195,5 @@ export function catalogRows(
       const reformatted = DOC_KEYS.has(key) && sorted(before?.[key]) !== sorted(payload?.[key]);
       return reformatted ? [{ ...changed, after: `${after} (đổi định dạng)` }] : [];
     });
+  return rows.sort((a, b) => Number(!!a.docs) - Number(!!b.docs));
 }

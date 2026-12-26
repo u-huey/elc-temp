@@ -315,11 +315,14 @@ export async function previewDraftAction() {
 }
 
 export async function publishDraftAction(note: string) {
-  const res = await callGo("/draft/publish", "Không đưa lên được", mapRelease, {
-    method: "POST",
-    body: JSON.stringify({ note }),
-  });
+  const res = await callGo(
+    "/draft/publish",
+    "Không đưa lên được",
+    (b: GoRelease & { change_id?: string }) => (b.change_id ? null : mapRelease(b)),
+    { method: "POST", body: JSON.stringify({ note }) },
+  );
   if (res.data) revalidatePath("/admin/redirects");
+  else if (!res.error) return { ...res, pending: true };
   return res;
 }
 

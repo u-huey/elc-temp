@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
+import type { OpenChange } from "@/modules/change/domain/types";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -40,7 +42,8 @@ const FOCUS =
  * Nháp dùng chung: các thay đổi chưa có hiệu lực. Xem trước rồi mới đưa lên (mỗi lần đưa lên là một
  * phiên bản), hoặc bỏ nháp. Không hiện gì khi nháp trống.
  */
-export function DraftPanel({ drafts }: { drafts: RedirectDraft[] }) {
+export function DraftPanel({ drafts, openChange = null }: { drafts: RedirectDraft[]; openChange?: OpenChange | null }) {
+  const pending = openChange?.status === "pending";
   const router = useRouter();
   const [busy, startBusy] = useTransition();
   const [publishing, setPublishing] = useState(false);
@@ -74,10 +77,10 @@ export function DraftPanel({ drafts }: { drafts: RedirectDraft[] }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setDiscardingAll(true)} className={FOCUS}>
+          <Button variant="secondary" disabled={pending} onClick={() => setDiscardingAll(true)} className={FOCUS}>
             Bỏ nháp
           </Button>
-          <Button onClick={() => setPublishing(true)} className={FOCUS}>
+          <Button disabled={!!openChange} onClick={() => setPublishing(true)} className={FOCUS}>
             <EyeIcon aria-hidden />
             Xem trước và đưa lên
           </Button>
@@ -99,7 +102,7 @@ export function DraftPanel({ drafts }: { drafts: RedirectDraft[] }) {
               variant="ghost"
               size="icon-sm"
               aria-label={`Bỏ nháp của ${d.fromPath}`}
-              disabled={busy}
+              disabled={busy || pending}
               onClick={() => discard(d.fromPath)}
               className={FOCUS}
             >
@@ -176,7 +179,7 @@ function PublishBody({ onClose }: { onClose: () => void }) {
         toast.error(res.error);
         return;
       }
-      toast.success(`Đã đưa lên: phiên bản ${res.data?.version.id}`);
+      toast.success(savedMessage(res, `Đã đưa lên: phiên bản ${res.data?.version.id}`));
       onClose();
       router.refresh();
     });

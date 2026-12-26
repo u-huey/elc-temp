@@ -8,6 +8,7 @@ import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 
 import { CATALOG_ENTITIES, CONTENT_ENTITIES, PAGE_SIZE, type ChangeListParams } from "../application/changeList";
+import { ROUTING_ENTITIES } from "../application/redirectDiff";
 import type { ChangeDetail, ChangeSummary } from "../domain/types";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -161,6 +162,7 @@ export async function approveChangeAction(id: string, version: number) {
     if (change?.entity_type === "product") await publishProduct(change.entity_id);
     else if (change && CATALOG_ENTITIES.has(change.entity_type)) publishCatalog();
     else if (change && CONTENT_ENTITIES.has(change.entity_type)) await publishContent(id, change.entity_type);
+    else if (change && ROUTING_ENTITIES.has(change.entity_type)) revalidatePath("/", "layout");
   }
   return { error };
 }

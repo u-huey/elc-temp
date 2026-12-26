@@ -2,6 +2,11 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { authRepo } from "@/modules/auth/infrastructure/authRepo";
+import { getCurrentUser } from "@/modules/auth/server";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import { editLock } from "@/modules/change/presentation/editLock";
+import { RELEASE_ID } from "@/modules/redirect/domain/release";
 import {
   NEW_ID,
   PAGE_SIZE,
@@ -58,6 +63,9 @@ export async function RedirectsRex({
     versions ? getVersionsAction() : Promise.resolve(null),
   ]);
   const drafts = draftRes.data ?? [];
+  const user = await getCurrentUser(authRepo);
+  if (!user) redirect("/login");
+  const { openChange, changeHref } = await editLock("redirect_release", RELEASE_ID, user);
   const draftByPath = new Map(drafts.map((d) => [d.fromPath, d]));
   const items = list?.data.items ?? [];
   const total = list?.data.total ?? 0;
@@ -82,8 +90,8 @@ export async function RedirectsRex({
           <h1 className="text-3xl font-normal tracking-tight">Chuyển hướng</h1>
           <p className="text-sm text-muted-foreground">
             Khi một trang đổi địa chỉ, khách và Google được chuyển sang địa chỉ mới (mã 308, Google coi
-            như 301). Thêm, sửa, xoá ở đây được lưu vào nháp; bấm Đưa lên mới có hiệu lực, và mỗi lần
-            đưa lên là một phiên bản khôi phục được. Đổi slug của bài, sản phẩm, dịch vụ… tự tạo
+            như 301). Thêm, sửa, xoá ở đây được lưu vào nháp; chỉ có hiệu lực khi đưa lên và được duyệt,
+            mỗi lần là một phiên bản khôi phục được. Đổi slug của bài, sản phẩm, dịch vụ… tự tạo
             chuyển hướng, có hiệu lực ngay.
           </p>
         </div>
@@ -98,7 +106,17 @@ export async function RedirectsRex({
       </div>
 
       <div className="@container">
-        <DraftPanel drafts={drafts} />
+        {openChange && (
+          <div className="mb-1.5">
+            <OpenChangeAlert
+              change={openChange}
+              noun="Nháp chuyển hướng"
+              href={changeHref}
+              detail={openChange.status === "rejected" ? "Nháp vẫn sửa được. Sửa xong, người soạn mở yêu cầu và bấm Sửa lại để gửi lại." : undefined}
+            />
+          </div>
+        )}
+        <DraftPanel drafts={drafts} openChange={openChange} />
 
         <section
           aria-label={versions ? "Các phiên bản" : "Danh sách chuyển hướng"}
@@ -130,7 +148,7 @@ export async function RedirectsRex({
                 {versionRes.error}
               </p>
             ) : (
-              <VersionList versions={versionRes?.data?.items ?? []} />
+              <VersionList versions={versionRes?.data?.items ?? []} openChange={openChange} />
             )
           ) : (
             <>
@@ -180,7 +198,7 @@ export async function RedirectsRex({
       </div>
 
       {!versions && params.id === NEW_ID && (
-        <RedirectDetail key={NEW_ID} redirect={null} closeHref={closeHref} />
+        <RedirectDetail key={NEW_ID} redirect={null} closeHref={closeHref} openChange={openChange} changeHref={changeHref} />
       )}
       {!versions && active && (
         <RedirectDetail
@@ -188,6 +206,8 @@ export async function RedirectsRex({
           redirect={active}
           draft={draftByPath.get(active.fromPath)}
           closeHref={closeHref}
+          openChange={openChange}
+          changeHref={changeHref}
         />
       )}
     </>

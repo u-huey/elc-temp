@@ -29,6 +29,10 @@ Hiệu lực sau vài giây, không cần deploy. Mã trả về là **308** (v�
 | Tạm tắt một chuyển hướng | Gạt công tắc "Bật" |
 | Một địa chỉ cũ trả 410 mà muốn giữ | Thêm chuyển hướng cho nó (router trả 410 cho dòng `gone` của sổ URL) |
 
+## Duyệt chéo
+
+Thêm, sửa, xoá, khôi phục chỉ vào **nháp**. "Đưa lên" và quyết định 410 ở /admin/urls gửi vào pool chờ duyệt: người khác duyệt ở /admin/changes mới có hiệu lực. Đang chờ duyệt thì nháp bị khoá; bị trả về thì sửa nháp rồi người soạn bấm "Sửa lại" để gửi lại. Đổi slug vẫn tự tạo chuyển hướng ngay.
+
 ## Quy tắc tự bảo vệ
 
 - Chuỗi chuyển hướng được làm phẳng: A tới B, B tới C thì A tới C. Vòng lặp bị từ chối khi lưu.

@@ -4,6 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { RowDetail } from "@/shared/components/rex/patterns/row-detail";
 import {
   AlertDialog,
@@ -55,7 +57,11 @@ export function RedirectDetail({
   redirect,
   draft,
   closeHref,
+  openChange = null,
+  changeHref,
 }: {
+  openChange?: OpenChange | null;
+  changeHref?: string;
   redirect: Redirect | null;
   draft?: RedirectDraft;
   closeHref: string;
@@ -63,6 +69,7 @@ export function RedirectDetail({
   const router = useRouter();
   const [saving, startSaving] = useTransition();
   const isNew = !redirect;
+  const locked = openChange?.status === "pending";
   const [fromPath, setFromPath] = useState(redirect?.fromPath ?? "");
   const [toPath, setToPath] = useState(redirect?.toPath ?? "");
   const [note, setNote] = useState(redirect?.note ?? "");
@@ -82,6 +89,7 @@ export function RedirectDetail({
   const toMissing = toPath.trim() === "";
 
   function save(close: () => void) {
+    if (locked) return;
     setTouched(true);
     if (fromMissing) return fromRef.current?.focus();
     if (toMissing) return toRef.current?.focus();
@@ -130,7 +138,7 @@ export function RedirectDetail({
           <Button
             variant="ghost"
             onClick={() => setConfirmDelete(true)}
-            disabled={saving}
+            disabled={saving || locked}
             className={cn("mr-auto text-destructive hover:text-destructive", FOCUS)}
           >
             Xoá
@@ -164,7 +172,7 @@ export function RedirectDetail({
       </Button>
       <Button
         onClick={() => save(close)}
-        disabled={!dirty || saving}
+        disabled={!dirty || saving || locked}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
         {saving ? "Đang lưu…" : isNew ? "Thêm chuyển hướng" : "Lưu vào nháp"}
@@ -192,6 +200,7 @@ export function RedirectDetail({
       actions={actions}
       closeHref={closeHref}
     >
+      {locked && openChange && <OpenChangeAlert change={openChange} noun="Nháp chuyển hướng" href={changeHref} />}
       {draft && (
         <Badge variant="outline" className="w-fit font-normal">
           Có thay đổi trong nháp, chưa có hiệu lực

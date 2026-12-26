@@ -38,11 +38,13 @@ export function ChangeDecision({
   version,
   action,
   title,
+  blocked = false,
 }: {
   id: string;
   version: number;
   action: ChangeAction;
   title: string;
+  blocked?: boolean;
 }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -80,7 +82,7 @@ export function ChangeDecision({
         Trả về
       </Button>
       <Button
-        disabled={busy}
+        disabled={busy || blocked}
         onClick={() => (action === "delete" ? setConfirming(true) : approve())}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >

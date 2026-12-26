@@ -19,6 +19,8 @@ export const ENTITY_LABEL: Record<string, string> = {
   faq: "Câu hỏi",
   branch: "Chi nhánh",
   contact: "Kênh liên hệ",
+  redirect_release: "Chuyển hướng",
+  url_decision: "Đường dẫn",
 };
 
 export const CONTENT_ENTITIES = new Set(["news", "page", "catalog_page", "service", "project", "project_type", "hp_page", "faq", "branch", "contact"]);

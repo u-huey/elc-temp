@@ -4,6 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import { RowDetail } from "@/shared/components/rex/patterns/row-detail";
 import { Button } from "@/shared/components/rex/ui/button";
 import {
@@ -67,7 +70,21 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
  * Chi tiết một đường dẫn trong sổ, mở theo `?duong=` trong khung `RowDetail`: thông tin trước,
  * rồi quyết định (chỉ những việc API cho phép với trạng thái này). Chọn việc, điền, bấm xác nhận.
  */
-export function UrlDetail({ url, closeHref }: { url: LedgerUrl; closeHref: string }) {
+export function UrlDetail({
+  url,
+  closeHref,
+  decision = null,
+  decisionHref,
+  draft = null,
+  draftHref,
+}: {
+  url: LedgerUrl;
+  closeHref: string;
+  decision?: OpenChange | null;
+  decisionHref?: string;
+  draft?: OpenChange | null;
+  draftHref?: string;
+}) {
   const router = useRouter();
   const [saving, startSaving] = useTransition();
   const available = actionsFor(url);
@@ -77,9 +94,11 @@ export function UrlDetail({ url, closeHref }: { url: LedgerUrl; closeHref: strin
   const [touched, setTouched] = useState(false);
 
   const toMissing = action === "redirect" && toPath.trim() === "";
+  const draftLocked = action === "redirect" && draft?.status === "pending";
+  const locked = draftLocked || (action !== "redirect" && !!decision);
 
   function submit() {
-    if (!action) return;
+    if (!action || locked) return;
     setTouched(true);
     if (toMissing) return;
     startSaving(async () => {
@@ -91,7 +110,7 @@ export function UrlDetail({ url, closeHref }: { url: LedgerUrl; closeHref: strin
         toast.error(res.error);
         return;
       }
-      toast.success(ACTION_TEXT[action].done);
+      toast.success(savedMessage(res, ACTION_TEXT[action].done));
       // Trạng thái đổi nên khung này không còn đúng: về danh sách (giữ bộ lọc) và tải lại.
       router.replace(closeHref, { scroll: false });
       router.refresh();
@@ -111,7 +130,7 @@ export function UrlDetail({ url, closeHref }: { url: LedgerUrl; closeHref: strin
         <Button
           variant={action === "gone" ? "destructive" : "default"}
           onClick={submit}
-          disabled={saving}
+          disabled={saving || locked}
           className={cn("flex-1 sm:flex-none", FOCUS)}
         >
           {saving ? "Đang lưu…" : ACTION_TEXT[action].confirm}
@@ -127,6 +146,8 @@ export function UrlDetail({ url, closeHref }: { url: LedgerUrl; closeHref: strin
       actions={actions}
       closeHref={closeHref}
     >
+      {decision && <OpenChangeAlert change={decision} noun="Đường dẫn" href={decisionHref} />}
+      {draftLocked && draft && <OpenChangeAlert change={draft} noun="Nháp chuyển hướng" href={draftHref} />}
       <FieldSet className="gap-0">
         <FieldLegend variant="label">Thông tin</FieldLegend>
         <dl className="flex flex-col gap-4">

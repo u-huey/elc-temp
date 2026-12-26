@@ -1,5 +1,6 @@
 "use server";
 
+import { isPending } from "@/modules/change/presentation/pending";
 import { authHeaders } from "@/shared/lib/go-api";
 import type { LedgerPage, NoindexReason, UrlDecision, UrlStatus } from "../domain/types";
 
@@ -72,7 +73,8 @@ export async function decideUrlAction(input: { path: string; decision: UrlDecisi
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
       body: JSON.stringify(input),
     });
-    return { error: res.ok ? null : await errorMessage(res, fallback) };
+    if (!res.ok) return { error: await errorMessage(res, fallback) };
+    return (await isPending(res)) ? { error: null, pending: true } : { error: null };
   } catch (error) {
     console.error("decideUrlAction error:", error);
     return { error: fallback };

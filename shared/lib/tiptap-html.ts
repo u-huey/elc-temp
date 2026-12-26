@@ -26,6 +26,11 @@ const ATTRS = `(?:[^>"']|"[^"]*"|'[^']*')*`;
 const LINK_TAG = new RegExp(`<a\\b${ATTRS}>`, "g");
 const IMG_TAG = new RegExp(`<img\\b${ATTRS}>`, "g");
 const TABLE_BLOCK = /<table\b[\s\S]*?<\/table>/g;
+const ANY_TAG = new RegExp(`<[a-zA-Z]${ATTRS}>`, "g");
+
+function escapeAttributeValues(html: string): string {
+  return html.replace(ANY_TAG, (tag) => tag.replace(/"[^"]*"|'[^']*'/g, (value) => value.replace(/</g, "&lt;").replace(/>/g, "&gt;")));
+}
 
 function secureExternalLinks(html: string): string {
   return html.replace(LINK_TAG, (tag) => {
@@ -115,5 +120,5 @@ function wrapTables(html: string): string {
 }
 
 export function enhanceTiptapHtml(html: string): string {
-  return lazyImages(secureExternalLinks(wrapTables(html)));
+  return lazyImages(secureExternalLinks(wrapTables(escapeAttributeValues(html))));
 }

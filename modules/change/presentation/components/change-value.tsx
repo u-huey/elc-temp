@@ -6,7 +6,7 @@ import type { FieldDiff } from "../../application/diff";
 
 export function ChangeValue({ row, side }: { row: FieldDiff; side: "before" | "after" }) {
   const doc = row.docs?.[side];
-  if (doc) return <Prose content={doc} className="max-w-full overflow-x-auto" />;
+  if (doc) return <Prose content={doc} anchors={false} className="max-w-full overflow-x-auto" />;
   const images = row.images?.[side];
   if (!images?.length) return row[side];
   return (

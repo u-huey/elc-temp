@@ -29,6 +29,14 @@ describe("xem trước và sau của danh mục, nhóm, thương hiệu, thuộc
     ]);
   });
 
+  it("danh mục áp dụng xếp theo tên và nói rõ phần thêm, bớt", () => {
+    const many = { category_ids: { a: "Âm trần", b: "Áp trần", t: "Tủ đứng" } };
+    expect(rows("update", { category_ids: ["a", "t"] }, { category_ids: ["t", "a"] }, many)).toEqual([]);
+    expect(rows("update", { category_ids: ["t", "a"] }, { category_ids: ["b", "a"] }, many)).toEqual([
+      ["Danh mục áp dụng", "Âm trần, Tủ đứng", "Âm trần, Áp trần\nThêm: Áp trần\nBớt: Tủ đứng"],
+    ]);
+  });
+
   it("xoá nhóm kể các danh mục bị xoá theo, bỏ trường hệ thống", () => {
     const before = { id: "x", name: "Điều hoà", created_at: "2026", categories: [{ id: "k1", name: "Treo tường", project_type_ids: ["p1"] }] };
     expect(rows("delete", before, null, names)).toEqual([

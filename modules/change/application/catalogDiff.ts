@@ -56,11 +56,22 @@ function show(key: string, value: unknown, names: FieldNames): string {
       })
       .join("\n");
   }
-  if (list) return list.map((v) => named(key, String(v))).join(", ");
+  if (list) {
+    const shown = list.map((v) => named(key, String(v)));
+    return (key === "category_ids" ? shown.sort((a, b) => a.localeCompare(b, "vi")) : shown).join(", ");
+  }
   if (typeof value === "boolean") return value ? "Có" : "Không";
   if (key === "content") return plainText(value as Node) || EMPTY;
   if (key === "data_type") return DATA_TYPE_LABELS[value as keyof typeof DATA_TYPE_LABELS] ?? String(value);
   return named(key, String(value));
+}
+
+function moved(before: unknown, after: unknown, names: FieldNames): string {
+  const from = (before ?? []) as string[];
+  const to = (after ?? []) as string[];
+  if (!from.length || !to.length) return "";
+  const line = (label: string, ids: string[]) => (ids.length ? `\n${label}: ${show("category_ids", ids, names)}` : "");
+  return line("Thêm", to.filter((id) => !from.includes(id))) + line("Bớt", from.filter((id) => !to.includes(id)));
 }
 
 export function catalogRows(action: ChangeAction, before: ChangeData, payload: ChangeData, names: FieldNames): FieldDiff[] {
@@ -72,7 +83,10 @@ export function catalogRows(action: ChangeAction, before: ChangeData, payload: C
       const row = { key, label: LABELS[key], before: show(key, before?.[key], names) };
       if (removing) return row.before === EMPTY ? [] : [{ ...row, after: null }];
       const after = show(key, payload?.[key], names);
-      if (row.before !== after) return [{ ...row, after }];
+      if (row.before !== after) {
+        const delta = key === "category_ids" && action === "update" ? moved(before?.[key], payload?.[key], names) : "";
+        return [{ ...row, after: after + delta }];
+      }
       const reformatted = action === "update" && key === "content" && after !== EMPTY && sorted(before?.[key]) !== sorted(payload?.[key]);
       return reformatted ? [{ ...row, after: `${after} (đổi định dạng)` }] : [];
     });

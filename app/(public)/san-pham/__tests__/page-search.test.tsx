@@ -6,7 +6,7 @@ const listModule = vi.fn((_: unknown) => null);
 vi.mock("@/modules/catalog/presentation/components/public/ProductListModule", () => ({ ProductListModule: (p: unknown) => listModule(p) }));
 vi.mock("@/modules/catalog/presentation/actions", () => ({
   getCatalogPageAction: async () => ({ data: { metaTitle: "Tiêu đề hub", metaDescription: "Mô tả hub", content: null } }),
-  getProductsAction: async () => ({ data: [], totalCount: 0, error: null }),
+  getCategoryPreviewsAction: async () => ({}),
 }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [] }) }));
 

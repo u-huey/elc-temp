@@ -58,7 +58,7 @@ import {
   submitProductForReviewAction,
   unarchiveProductAction,
 } from "../actions";
-import { useProductForm } from "../hooks/useProductForm";
+import { type Resubmit, useProductForm } from "../hooks/useProductForm";
 import { ProductStatusBadge } from "./product-status-badge";
 import { cleanHighlights } from "../../application/productContent";
 import { normalizeImages } from "../../application/productImages";
@@ -155,7 +155,9 @@ export function ProductEditor({
   rejectionReason,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
+  resubmit?: Resubmit;
   openChange?: OpenChange | null;
   changeHref?: string;
   revision: Revision | null;
@@ -189,15 +191,24 @@ export function ProductEditor({
   } = useProductForm(
     product ?? "new",
     (result) => {
+      if (resubmit) {
+        router.push(`/admin/changes/${resubmit.changeId}`);
+        return router.refresh();
+      }
       if (product) return router.refresh();
       const created = result.data as { id?: string } | null | undefined;
       router.push(result.changeId ? `/admin/changes/${result.changeId}` : `/admin/products/${created?.id ?? ""}`);
     },
     role === "user" ? revision?.payload : undefined,
+    resubmit,
   );
+  const creating = !product && (!resubmit || resubmit.isCreate);
+  const back = resubmit
+    ? { href: `/admin/changes/${resubmit.changeId}`, label: "Yêu cầu" }
+    : { href: "/admin/products", label: "Sản phẩm" };
   const pool = !product || product.hasPendingRevision === undefined;
   const status = product?.status ?? PRODUCT_STATUS.DRAFT;
-  const name = product?.name ?? "Thêm sản phẩm";
+  const name = resubmit ? "Sửa yêu cầu" : (product?.name ?? "Thêm sản phẩm");
   const locked = !!openChange;
   const deletable = !!product && (pool ? canWriteContent(role) : canDelete);
   const reviewed = pool || needsReview(status, role);
@@ -365,10 +376,10 @@ export function ProductEditor({
       </Button>
       <Button
         onClick={save}
-        disabled={!dirty || busy || locked}
+        disabled={(!dirty && !resubmit) || busy || locked}
         className={cn("flex-1", FOCUS)}
       >
-        {saving ? (reviewed ? "Đang gửi…" : "Đang lưu…") : reviewed ? "Gửi duyệt" : "Lưu thay đổi"}
+        {saving ? (reviewed ? "Đang gửi…" : "Đang lưu…") : resubmit ? "Gửi lại" : reviewed ? "Gửi duyệt" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -377,7 +388,7 @@ export function ProductEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/products"
+          href={back.href}
           className={cn(
             buttonVariants({ variant: "ghost", size: "sm" }),
             "-ml-3 w-fit",
@@ -385,7 +396,7 @@ export function ProductEditor({
           )}
         >
           <ArrowLeftIcon aria-hidden />
-          Sản phẩm
+          {back.label}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
           {name}
@@ -439,7 +450,7 @@ export function ProductEditor({
                           {...field}
                           onChange={(e) => {
                             field.onChange(e);
-                            if (!product) setValue("slug", generateSlug(e.target.value));
+                            if (creating) setValue("slug", generateSlug(e.target.value));
                           }}
                           maxLength={200}
                           className={FOCUS}

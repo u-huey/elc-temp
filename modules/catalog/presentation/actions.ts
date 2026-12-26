@@ -12,9 +12,6 @@ import {
   ProductStatus,
   PRODUCT_STATUS,
   VariantStockStatus,
-  ProductOptionInput,
-  ProductVariantInput,
-  AttributeValueInput,
   AttributeDataType,
   ProductFacets,
   NumberBucket,
@@ -23,7 +20,8 @@ import {
   createProductSchema,
   updateProductSchema,
 } from "../domain";
-import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { authHeaders } from "@/shared/lib/go-api";
+import { toProductBody } from "../application/productPayload";
 import { deletedOnly } from "../application/deletedProducts";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
@@ -495,74 +493,6 @@ export async function getProductByIdAction(id: string, options?: ProductReadOpti
   }
 }
 
-// toSnakeCaseBody is shallow by design (see shared/lib/go-api.ts) — it does
-// NOT recurse into nested arrays/objects, so options/variants (whose Go DTO
-// field names differ from the camelCase TS ones, e.g. optionName →
-// option_name, componentIndex → component_index) need explicit manual
-// remapping here, same "manual remapping for nested payloads" convention
-// this project already uses elsewhere (see elc-go migration conventions).
-function toGoOptionsPayload(options: ProductOptionInput[] | undefined) {
-  if (!options) return undefined;
-  return options.map((o) => ({ name: o.name, values: o.values }));
-}
-
-function toGoVariantsPayload(variants: ProductVariantInput[] | undefined) {
-  if (!variants) return undefined;
-  return variants.map((v) => ({
-    mpn: v.mpn,
-    sku: v.sku || undefined,
-    gtin: v.gtin || undefined,
-    is_default: v.isDefault ?? false,
-    is_component_only: v.isComponentOnly ?? false,
-    stock_status: v.stockStatus,
-    cost_price: undefined, // never entered/edited in this UI — internal-only field
-    original_price: v.originalPrice,
-    sale_price: v.salePrice ?? undefined,
-    discount_percent: v.discountPercent ?? 0,
-    weight: v.weight ?? undefined,
-    is_active: v.isActive ?? true,
-    order_index: v.orderIndex ?? 0,
-    option_selections: (v.optionSelections ?? []).map((s) => ({
-      option_name: s.optionName,
-      value: s.value,
-    })),
-    components: (v.components ?? []).map((c) => ({
-      component_index: c.componentIndex,
-      quantity: c.quantity,
-      role: c.role || undefined,
-    })),
-  }));
-}
-
-// Drops entries with no actual value — ProductSpecsTab.tsx pads the form
-// with one stub per attribute definition applicable to the category (so an
-// admin can fill any of them in), but an optional (is_required=false)
-// attribute the admin never touched has no data to send. Submitting the
-// blank stub as-is fails the Go backend's shape validation (e.g.
-// "value_number is required for data_type number") for number/boolean
-// types — a plain "" happens to pass its non-nil check for text/select,
-// masking the same "nothing was actually entered" case there. Omitting the
-// entry entirely is the correct payload either way: attribute_values
-// replaces the whole set wholesale, so a definition just isn't included.
-function toGoAttributeValuesPayload(values: AttributeValueInput[] | undefined) {
-  if (!values) return undefined;
-  return values
-    .filter(
-      (v) =>
-        (v.valueText ?? "") !== "" ||
-        v.valueNumber != null ||
-        v.valueBoolean != null ||
-        (v.valueOptions && v.valueOptions.length > 0),
-    )
-    .map((v) => ({
-      attribute_definition_id: v.attributeDefinitionId,
-      value_text: v.valueText ?? undefined,
-      value_number: v.valueNumber ?? undefined,
-      value_boolean: v.valueBoolean ?? undefined,
-      value_options: v.valueOptions ?? undefined,
-    }));
-}
-
 async function changeIdOf(res: Response): Promise<string | undefined> {
   if (res.status !== 202) return undefined;
   const body = (await res.clone().json().catch(() => null)) as { change_id?: string } | null;
@@ -574,14 +504,7 @@ export async function createProductAction(input: CreateProductInput) {
     return { data: null, error: "GO_API_URL is not configured" };
   }
   try {
-    const validated = createProductSchema.parse(input);
-    const { options, variants, attributeValues, ...rest } = validated;
-    const body = {
-      ...toSnakeCaseBody(rest),
-      options: toGoOptionsPayload(options),
-      variants: toGoVariantsPayload(variants),
-      attribute_values: toGoAttributeValuesPayload(attributeValues),
-    };
+    const body = toProductBody(createProductSchema.parse(input));
 
     const res = await fetch(`${GO_API_URL}/products`, {
       method: "POST",
@@ -623,14 +546,8 @@ export async function updateProductAction(input: UpdateProductInput) {
     return { data: null, error: "GO_API_URL is not configured" };
   }
   try {
-    const validated = updateProductSchema.parse(input);
-    const { id, options, variants, attributeValues, ...rest } = validated;
-    const body = {
-      ...toSnakeCaseBody(rest),
-      options: toGoOptionsPayload(options),
-      variants: toGoVariantsPayload(variants),
-      attribute_values: toGoAttributeValuesPayload(attributeValues),
-    };
+    const { id, ...rest } = updateProductSchema.parse(input);
+    const body = toProductBody(rest);
 
     const res = await fetch(`${GO_API_URL}/products/${id}`, {
       method: "PUT",

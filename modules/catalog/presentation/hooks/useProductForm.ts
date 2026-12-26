@@ -13,8 +13,11 @@ import { mapProductToFormValues, type ProductFormValues } from "../../applicatio
 import { withRevision } from "../../application/productRevision";
 import { withoutUnchangedTree } from "../../application/productTree";
 import { createProductAction, updateProductAction } from "../actions";
+import { resubmitProductAction } from "@/modules/change/presentation/resubmitProduct";
 
 export type { ProductFormValues };
+
+export type Resubmit = { changeId: string; version: number; isCreate: boolean; values: ProductFormValues };
 
 
 // The single default variant every new product form starts with — see the
@@ -60,9 +63,11 @@ const EMPTY_DEFAULTS: ProductFormValues = {
 export function useProductForm(
   activeProduct: ProductWithRelations | "new" | null,
   onClose: (result: { changeId?: string; data?: unknown }) => void,
-  pendingPayload?: Record<string, unknown>
+  pendingPayload?: Record<string, unknown>,
+  resubmit?: Resubmit
 ) {
-  const saved = activeProduct && activeProduct !== "new" ? mapProductToFormValues(activeProduct) : EMPTY_DEFAULTS;
+  const saved =
+    resubmit?.values ?? (activeProduct && activeProduct !== "new" ? mapProductToFormValues(activeProduct) : EMPTY_DEFAULTS);
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
 
@@ -111,6 +116,7 @@ export function useProductForm(
       // round-trip forces genuinely plain objects/arrays that survive the
       // Server Action boundary intact.
       const plainValues = JSON.parse(JSON.stringify(values)) as ProductFormValues;
+      if (resubmit) return resubmitProductAction(resubmit.changeId, resubmit.version, plainValues);
       if (activeProduct && activeProduct !== "new") {
         const pool = activeProduct.hasPendingRevision === undefined;
         return updateProductAction({
@@ -127,7 +133,8 @@ export function useProductForm(
       }
       const done = activeProduct === "new" ? "Đã tạo sản phẩm" : "Đã cập nhật sản phẩm";
       const sent = "changeId" in res && res.changeId;
-      toast.success(sent ? "Đã gửi, chờ duyệt." : "sentForReview" in res ? "Đã gửi duyệt. Khách vẫn thấy bản cũ." : done);
+      if (resubmit) toast.success("Đã gửi lại, chờ duyệt.");
+      else toast.success(sent ? "Đã gửi, chờ duyệt." : "sentForReview" in res ? "Đã gửi duyệt. Khách vẫn thấy bản cũ." : done);
       onClose(res as { changeId?: string; data?: unknown });
       queryClient.invalidateQueries({ queryKey: ["products"] });
     },

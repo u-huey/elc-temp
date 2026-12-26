@@ -4,8 +4,10 @@ import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import { getAttributeDefinitionsAction } from "@/modules/attribute-definition/presentation/actions";
 import { getBrandsAction } from "@/modules/brand/presentation/actions";
-import { productChangeRows } from "@/modules/catalog/application/productChange";
+import { pruneAttributeValues } from "@/modules/catalog/application/productAttributes";
+import { pendingProductValues, productChangeRows } from "@/modules/catalog/application/productChange";
 import { ProductChangeList } from "@/modules/catalog/presentation/components/product-change-list";
+import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { Badge } from "@/shared/components/rex/ui/badge";
@@ -78,7 +80,36 @@ export async function ChangeDetailRex({
   const isAuthor = change.authors.includes(user.id);
   const open = change.status === "pending" || change.status === "rejected";
   const editable =
-    change.entityType === "product_line" && (change.action === "create" || change.action === "update");
+    (isProduct || change.entityType === "product_line") && (change.action === "create" || change.action === "update");
+
+  if (isProduct && isAuthor && open && editable && sua) {
+    const options = (rows: { id: string; name: string }[]) => rows.map((r) => ({ value: r.id, label: r.name }));
+    const live = definitions.data.filter((d) => !d.deletedAt);
+    const values = pendingProductValues(change.action, change.before, change.payload);
+    return (
+      <ProductEditor
+        key={change.version}
+        resubmit={{
+          changeId: change.id,
+          version: change.version,
+          isCreate: change.action === "create",
+          values: {
+            ...values,
+            attributeValues: pruneAttributeValues(live, values.categoryId, values.attributeValues ?? []),
+          },
+        }}
+        product={null}
+        role={user.role}
+        canDelete={false}
+        categories={options(categories.data)}
+        brands={options(brands.data)}
+        lines={lines.data}
+        definitions={live}
+        revision={null}
+        rejectionReason={null}
+      />
+    );
+  }
 
   return (
     <article className="@container flex min-w-0 flex-col gap-3">
@@ -181,7 +212,7 @@ export async function ChangeDetailRex({
       {isAuthor && open && (
         <ChangeAuthorActions id={change.id} version={change.version} action={change.action} editable={editable} />
       )}
-      {isAuthor && open && editable && sua && (
+      {isAuthor && open && editable && !isProduct && sua && (
         <ProductLineResubmit
           id={change.id}
           version={change.version}

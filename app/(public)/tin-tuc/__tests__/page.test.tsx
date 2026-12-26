@@ -1,9 +1,11 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+const order = vi.hoisted(() => [] as string[]);
+vi.mock("next/cache", () => ({ unstable_cache: (load: () => Promise<unknown>) => load }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/modules/service/presentation/actions", () => ({ getServicesAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/service/presentation/actions", () => ({ getServicesAction: async () => { order.push("danh sách"); return { data: [], error: null }; } }));
 vi.mock("@/modules/project/presentation/actions", () => ({ getProjectsAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/branch/presentation/actions", () => ({ getBranchesAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/page/presentation/actions", () => ({ getPagesAction: async () => ({ data: [], error: null }) }));
@@ -24,7 +26,7 @@ vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction:
 vi.mock("@/shared/components/rex/product-list/product-card-rex", () => ({ ProductCardRex: () => <p>Thẻ sản phẩm</p> }));
 vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: () => null }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
-vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
+vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => { await new Promise((r) => setTimeout(r, 0)); order.push("faq xong"); return { data: [] }; }, FAQAccordion: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Thân bài giả</p> }));
 vi.mock("@/shared/components/rex/blocks/prose", () => ({
   renderProse: () => ({ html: '<p>Thân bài giả</p><h2 id="muc-mot">Mục một</h2>', toc: [{ id: "muc-mot", text: "Mục một", level: 2 }] }),
@@ -61,6 +63,12 @@ describe("/tin-tuc", () => {
     expect(html).toContain('href="#muc-mot"');
     expect(html).toContain('aria-current="page"');
     expect(html).not.toMatch(/type-(headline|title|heading)|animate-fade-in-up/);
+  });
+
+  it("chi tiết: tải danh sách trang song song với hỏi đáp", async () => {
+    order.length = 0;
+    await detail("bai-mot");
+    expect(order).toEqual(["danh sách", "faq xong"]);
   });
 
   it("chi tiết: sản phẩm liên quan chia cột theo bề rộng khung, không theo màn hình", async () => {

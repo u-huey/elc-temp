@@ -192,15 +192,17 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
   // FAQ rows for this article. Each answer is the paragraph already shown under
   // the matching question heading, so the FAQPage markup mirrors visible text.
-  const { data: faqs } = await getFAQsAction("news", newsItem.id);
+  const title = newsItem.title || "Tin tức";
+  const path = `/tin-tuc/${slug}`;
+  const [{ data: faqs }, directory] = await Promise.all([
+    getFAQsAction("news", newsItem.id),
+    getSiteDirectory({ group: "news", href: path, title }),
+  ]);
   const faqSchema = faqs.length > 0 ? SEOSchema.getFAQPage(faqs) : null;
 
-  const title = newsItem.title || "Tin tức";
   const createdAt = newsItem.createdAt || "";
 
   const formattedDate = formatArticleDate(createdAt);
-  const path = `/tin-tuc/${slug}`;
-  const directory = await getSiteDirectory({ group: "news", href: path, title });
   const body = renderProse(newsItem.content, title);
 
   const articleSchema = SEOSchema.getArticle({

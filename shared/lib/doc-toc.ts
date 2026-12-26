@@ -1,6 +1,6 @@
 export type TocItem = { id: string; text: string; level: number };
 
-const HEADING = /<h([23])\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/h\1>/g;
+const HEADING = /<h([234])\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/h\1>/g;
 const TAG = /<(\/?)([a-zA-Z][\w-]*)(?:[^>"']|"[^"]*"|'[^']*')*?(\/?)>/g;
 const VOID_TAGS = new Set(["area", "br", "col", "embed", "hr", "img", "input", "source", "track", "wbr"]);
 const PAGE_IDS = ["main", "noi-dung"];
@@ -37,7 +37,7 @@ export function splitAtFirstHeading(html: string): [intro: string, rest: string]
   for (const match of html.matchAll(TAG)) {
     const [, closing, name, selfClosing] = match;
     if (closing) depth--;
-    else if (depth === 0 && /^h[23]$/.test(name)) return [html.slice(0, match.index), html.slice(match.index)];
+    else if (depth === 0 && /^h[234]$/.test(name)) return [html.slice(0, match.index), html.slice(match.index)];
     else if (!selfClosing && !VOID_TAGS.has(name)) depth++;
   }
   return [html, ""];

@@ -40,3 +40,11 @@ describe("splitAtFirstHeading", () => {
     expect(splitAtFirstHeading("<p>a</p>")).toEqual(["<p>a</p>", ""]);
   });
 });
+
+describe("tiêu đề cấp 4", () => {
+  it("có id, vào mục lục, và là mốc tách đoạn mở đầu", () => {
+    const { html, toc } = addHeadingIds("<p>Mở</p><h4>Chi tiết</h4>");
+    expect(toc).toEqual([{ id: "chi-tiet", text: "Chi tiết", level: 4 }]);
+    expect(splitAtFirstHeading(html)).toEqual(["<p>Mở</p>", '<h4 id="chi-tiet">Chi tiết</h4>']);
+  });
+});

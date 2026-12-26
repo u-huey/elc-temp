@@ -31,6 +31,11 @@ function onlyDifferentLines(change: RevisionChange): RevisionChange {
   return { ...change, before, after };
 }
 
+export function pendingProductValues(action: string, before: Data, payload: Data): ProductFormValues {
+  const base = action === "create" ? EMPTY_PRODUCT : withRevision(EMPTY_PRODUCT, before ?? {});
+  return withRevision(base, payload ?? {});
+}
+
 export function productChangeRows(action: string, before: Data, payload: Data, names: RevisionNames): RevisionChange[] {
   if (action === "create") return revisionChanges(EMPTY_PRODUCT, payload ?? {}, names);
   if (action === "update") {

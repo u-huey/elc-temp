@@ -42,11 +42,11 @@ const definition = {
 };
 let root: Root;
 
-function render(openChange: OpenChange | null) {
+function render(openChange: OpenChange | null, categoryIds: string[] = []) {
   const el = document.body.appendChild(document.createElement("div"));
   root = createRoot(el);
   act(() =>
-    root.render(<AttributeDetail definition={definition} categories={[{ id: K1, name: "Treo tường" }]} closeHref="/x" canDelete openChange={openChange} />),
+    root.render(<AttributeDetail definition={{ ...definition, categoryIds }} categories={[{ id: K1, name: "Treo tường" }]} closeHref="/x" canDelete openChange={openChange} />),
   );
   act(() => el.querySelector<HTMLElement>(`[id="dm-${K1}"]`)!.click());
   const button = (label: string) => [...el.querySelectorAll("button")].find((b) => b.textContent === label)!;
@@ -77,5 +77,12 @@ describe("thuộc tính và pool duyệt", () => {
     await act(async () => button("Lưu thay đổi").click());
     expect(actions.updateAttributeDefinitionAction).toHaveBeenCalledWith(expect.objectContaining({ categoryIds: [K1] }));
     expect(actions.attachAttributeDefinitionCategoriesAction).toHaveBeenCalledTimes(attached);
+  });
+
+  it("API cũ, bỏ hết danh mục thì phải gọi gỡ", async () => {
+    actions.updateAttributeDefinitionAction.mockResolvedValue({ data: definition, error: null });
+    const { button } = render(null, [K1]);
+    await act(async () => button("Lưu thay đổi").click());
+    expect(actions.detachAttributeDefinitionCategoryAction).toHaveBeenCalledWith("a1", K1);
   });
 });

@@ -5,11 +5,11 @@ import {
   CreateProjectInput,
   UpdateProjectInput,
   ProjectFilter,
-  ProjectFacts,
   ProjectWithCategory,
-  EMPTY_FACTS,
 } from "../domain/index";
-import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { authHeaders } from "@/shared/lib/go-api";
+import { mapGoFacts, type GoFactsResponse } from "../application/projectFacts";
+import { toProjectBody } from "../application/projectPayload";
 import { isPending } from "@/modules/change/presentation/pending";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
@@ -44,68 +44,6 @@ interface GoProjectServiceResponse {
   title: string;
   slug: string;
   line: string;
-}
-
-// Wire shape of elc-go's factsDTO (internal/project/presentation/dto.go).
-interface GoFactsResponse {
-  province: string;
-  ward: string;
-  completed_precision: ProjectFacts["completedPrecision"];
-  client_kind: ProjectFacts["clientKind"];
-  client_consent_at: string | null;
-  client_consent_note: string;
-  indoor_units: number | null;
-  capacity_hp: number | null;
-  airflow_m3h: number | null;
-  area_m2: number | null;
-  floors: number | null;
-  duration_days: number | null;
-  warranty_months: number | null;
-  brands: string[] | null;
-}
-
-function mapGoFacts(f: GoFactsResponse | undefined | null): ProjectFacts {
-  // An older Go binary (frontend deployed first) sends no `facts` at all.
-  if (!f) return { ...EMPTY_FACTS };
-  return {
-    province: f.province ?? "",
-    ward: f.ward ?? "",
-    completedPrecision: f.completed_precision ?? "unknown",
-    clientKind: f.client_kind ?? null,
-    clientConsentAt: f.client_consent_at ?? null,
-    clientConsentNote: f.client_consent_note ?? "",
-    indoorUnits: f.indoor_units ?? null,
-    capacityHp: f.capacity_hp ?? null,
-    airflowM3h: f.airflow_m3h ?? null,
-    areaM2: f.area_m2 ?? null,
-    floors: f.floors ?? null,
-    durationDays: f.duration_days ?? null,
-    warrantyMonths: f.warranty_months ?? null,
-    brands: f.brands ?? [],
-  };
-}
-
-// Go decodes a nested object with the same snake_case rule as the top level,
-// but toSnakeCaseBody only converts top-level keys — so facts are mapped by
-// hand. Every key is always sent (null clears a number): Go replaces facts as
-// a whole.
-function toGoFacts(f: ProjectFacts): GoFactsResponse {
-  return {
-    province: f.province,
-    ward: f.ward,
-    completed_precision: f.completedPrecision,
-    client_kind: f.clientKind,
-    client_consent_at: f.clientConsentAt,
-    client_consent_note: f.clientConsentNote,
-    indoor_units: f.indoorUnits,
-    capacity_hp: f.capacityHp,
-    airflow_m3h: f.airflowM3h,
-    area_m2: f.areaM2,
-    floors: f.floors,
-    duration_days: f.durationDays,
-    warranty_months: f.warrantyMonths,
-    brands: f.brands,
-  };
 }
 
 interface GoProjectResponse {
@@ -156,17 +94,6 @@ interface GoCategoryRefResponse {
   id: string;
   name: string;
   slug: string;
-}
-
-// toGoCategoryConditions maps the TS `{ id, condition }[]` shape
-// (CreateProjectInput.categories) to Go's `{ category_id, condition }[]`
-// wire shape — `toSnakeCaseBody` only rewrites top-level keys, so this
-// nested array needs its own explicit mapping (`id` would otherwise reach
-// Go unmodified as `id` instead of `category_id`).
-function toGoCategoryConditions(
-  categories: { id: string; condition: "new" | "used" }[] | undefined,
-): { category_id: string; condition: string }[] {
-  return (categories ?? []).map((c) => ({ category_id: c.id, condition: c.condition }));
 }
 
 function mapGoProject(row: GoProjectResponse): ProjectWithCategory {
@@ -392,15 +319,10 @@ export async function createProjectAction(input: CreateProjectInput) {
     return { data: null, error: "GO_API_URL is not configured" };
   }
   try {
-    const { categories, facts, ...rest } = input;
     const res = await fetch(`${GO_API_URL}/projects`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify({
-        ...toSnakeCaseBody(rest),
-        categories: toGoCategoryConditions(categories),
-        ...(facts ? { facts: toGoFacts(facts) } : {}),
-      }),
+      body: JSON.stringify(toProjectBody({ ...input, categories: input.categories ?? [] })),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create project") };
@@ -429,22 +351,11 @@ export async function updateProjectAction(input: UpdateProjectInput) {
     return { data: null, error: "GO_API_URL is not configured" };
   }
   try {
-    const { id, categories, facts, ...rest } = input;
+    const { id, ...rest } = input;
     const res = await fetch(`${GO_API_URL}/projects/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify({
-        ...toSnakeCaseBody(rest),
-        // `categories` must stay a key present in the JSON body (even as
-        // `null`/`undefined`→omitted) only when the caller actually means to
-        // replace relations — omitting the field entirely here (categories
-        // undefined) vs sending `[]` is exactly the "leave untouched" vs
-        // "clear all" distinction Go's UpdateProjectInput.Categories
-        // (a pointer-to-slice) relies on. See internal/project/domain/types.go.
-        ...(categories !== undefined ? { categories: toGoCategoryConditions(categories) } : {}),
-        // Omitted = Go leaves facts untouched; present = replaced as a whole.
-        ...(facts ? { facts: toGoFacts(facts) } : {}),
-      }),
+      body: JSON.stringify(toProjectBody(rest)),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update project") };

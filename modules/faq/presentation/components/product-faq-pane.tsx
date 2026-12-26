@@ -62,6 +62,8 @@ type RowProps = {
   onDelete?: () => void;
   change?: { status: "pending" | "rejected"; href?: string };
   neighborLocked?: { up: boolean; down: boolean };
+  initial?: Draft;
+  submitLabel?: string;
 };
 
 const WAITING = { pending: "Đang chờ duyệt", rejected: "Bị trả về" };
@@ -80,7 +82,7 @@ function ChangeNote({ status, href }: { status: "pending" | "rejected"; href?: s
 }
 
 /** Một câu hỏi: ô hỏi, ô đáp, công tắc hiện/ẩn, nút lên/xuống/xoá. Lưu riêng từng câu vì FAQ nằm ở API riêng. */
-function FaqRow({
+export function FaqRow({
   index,
   count,
   saved,
@@ -90,12 +92,14 @@ function FaqRow({
   onDelete,
   change,
   neighborLocked,
+  initial,
+  submitLabel,
 }: RowProps) {
   const id = useId();
   const [draft, setDraft] = useState<Draft>({
-    question: saved?.question ?? "",
-    answer: saved?.answer ?? "",
-    isPublished: saved?.isPublished ?? true,
+    question: saved?.question ?? initial?.question ?? "",
+    answer: saved?.answer ?? initial?.answer ?? "",
+    isPublished: saved?.isPublished ?? initial?.isPublished ?? true,
   });
   const [touched, setTouched] = useState(false);
   const issue = faqIssue(draft);
@@ -194,7 +198,7 @@ function FaqRow({
               if (!issue) onSave(draft);
             }}
           >
-            {saved ? "Lưu câu này" : "Thêm câu hỏi"}
+            {submitLabel ?? (saved ? "Lưu câu này" : "Thêm câu hỏi")}
           </Button>
         </div>
       </div>

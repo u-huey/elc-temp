@@ -145,7 +145,7 @@ export function AttributeDetail({
       }
       if (res.error || !res.data) return void toast.error(res.error ?? "Chưa lưu được.");
       const selected = editable.categoryIds;
-      const linkError = sameIds(res.data.categoryIds, selected)
+      const linkError = selected.length > 0 && sameIds(res.data.categoryIds, selected)
         ? null
         : await syncCategories(res.data.id, definition?.categoryIds ?? [], selected);
       if (linkError) toast.error(`Đã lưu thuộc tính nhưng danh mục chưa đổi hết: ${linkError}`);

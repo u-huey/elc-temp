@@ -7,6 +7,17 @@ import { ACTION_LABEL } from "../../application/changeList";
 import type { OpenChange } from "../../domain/types";
 
 export function OpenChangeAlert({ change, noun, href }: { change: OpenChange; noun: string; href?: string }) {
+  if (change.unknown) {
+    return (
+      <Alert className="shrink-0">
+        <ClockIcon aria-hidden />
+        <AlertTitle>Chưa kiểm được yêu cầu đang mở</AlertTitle>
+        <AlertDescription>
+          Chưa cho sửa hay xoá để khỏi ghi đè yêu cầu đang chờ. Tải lại trang; nếu vẫn lỗi, báo kỹ thuật.
+        </AlertDescription>
+      </Alert>
+    );
+  }
   return (
     <Alert className="shrink-0">
       <ClockIcon aria-hidden />

@@ -12,6 +12,8 @@ function treeOf(values: ProductFormValues): string {
 
 export function withoutUnchangedTree(saved: ProductFormValues, next: ProductFormValues): Partial<ProductFormValues> {
   if (treeOf(saved) !== treeOf(next)) return next;
-  const { options: _options, variants: _variants, ...rest } = next;
+  const rest: Partial<ProductFormValues> = { ...next };
+  delete rest.options;
+  delete rest.variants;
   return rest;
 }

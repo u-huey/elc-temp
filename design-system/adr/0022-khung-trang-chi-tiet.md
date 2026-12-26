@@ -13,6 +13,9 @@ Năm loại trang chi tiết (dịch vụ, dự án, tin tức, thông tin, cơ 
 5. **Điện thoại** (dưới 56rem): danh sách trang nằm trong một khối gập sau bài viết; header và menu không đổi.
 6. Bấm mục lục nhảy tới tiêu đề, không bị header che. Không tô theo đoạn đang đọc.
 7. Chuyển động theo token 100 đến 350ms, tắt khi giảm chuyển động. Có liên kết bỏ qua danh sách trang.
+8. **Một ô tìm:** ở bề rộng có sidebar, ô tìm trên header ẩn; màn hẹp hơn giữ lối tìm của header và menu.
+9. **Nền phẳng:** bài viết không nằm trong pane trắng, đặt thẳng trên nền trang (sáng và tối), như trang tài liệu của Rex.
+10. Sidebar chỉ tự cuộn khi bài đang xem nằm ngoài vùng nhìn thấy, và mép trên không cắt nửa dòng.
 
 ## Lý do và phương án đã loại
 - Mục lục lồng dưới trang hiện tại trong sidebar (như Rex): danh sách năm nhóm đã dài, mục lục sẽ bị đẩy khỏi màn hình.

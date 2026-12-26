@@ -40,7 +40,7 @@ function DocTocCollapsible({ items }: { items: TocItem[] }) {
         <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-panel-open:rotate-180 motion-reduce:transition-none" />
       </CollapsibleTrigger>
       <CollapsibleContent keepMounted className="detail-collapse">
-        <nav aria-label="Mục lục trong bài" className="px-1 pb-2">
+        <nav aria-label="Mục lục trong bài" className="px-1 pb-2 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center">
           <TocList items={items} />
         </nav>
       </CollapsibleContent>

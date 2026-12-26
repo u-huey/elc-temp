@@ -28,4 +28,9 @@ describe("mục lục trang đọc", () => {
     expect(renderToStaticMarkup(<DocTocRail items={[]} />)).toBe("");
     expect(renderToStaticMarkup(<DocBody html="<p>a</p>" toc={[]} />)).not.toContain("Trên trang này");
   });
+
+  it("vùng bấm mỗi mục trong khối gập cao từ 44px", () => {
+    const out = renderToStaticMarkup(<DocBody html={html} toc={toc} />);
+    expect(out).toContain("[&amp;_a]:min-h-11");
+  });
 });

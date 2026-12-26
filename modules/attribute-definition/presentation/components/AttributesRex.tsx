@@ -14,6 +14,9 @@ import { AttributeFilters } from "@/modules/attribute-definition/presentation/co
 import { AttributeTable } from "@/modules/attribute-definition/presentation/components/attribute-table";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
+import { FormLoadError } from "@/modules/catalog/presentation/components/form-load-error";
+import { viewableChangeHref } from "@/modules/change/application/access";
+import { getOpenChange } from "@/modules/change/presentation/openChange";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { buttonVariants } from "@/shared/components/rex/ui/button";
 import {
@@ -52,6 +55,7 @@ export async function AttributesRex({
   const active =
     params.id && params.id !== NEW_ID ? data.find((d) => d.id === params.id) : undefined;
   const filtered = !!(params.q || params.categoryId);
+  const openChange = active ? await getOpenChange("attribute_definition", active.id) : null;
   const detail = { categories, closeHref: attributeListHref(params, { id: null }) };
 
   return (
@@ -119,16 +123,24 @@ export async function AttributesRex({
         )}
       </section>
 
-      {params.id === NEW_ID && (
-        <AttributeDetail key={NEW_ID} definition={null} canDelete={false} {...detail} />
-      )}
-      {active && (
-        <AttributeDetail
-          key={active.id}
-          definition={active}
-          canDelete={canDeleteContent(user?.role ?? "")}
-          {...detail}
-        />
+      {categoriesRes.error && (active || params.id === NEW_ID) ? (
+        <FormLoadError error={categoriesRes.error} />
+      ) : (
+        <>
+          {params.id === NEW_ID && (
+            <AttributeDetail key={NEW_ID} definition={null} canDelete={false} {...detail} />
+          )}
+          {active && (
+            <AttributeDetail
+              key={`${active.id}:${openChange?.id}:${openChange?.status}`}
+              definition={active}
+              canDelete={canDeleteContent(user?.role ?? "")}
+              openChange={openChange}
+              changeHref={viewableChangeHref(openChange, user)}
+              {...detail}
+            />
+          )}
+        </>
       )}
     </>
   );

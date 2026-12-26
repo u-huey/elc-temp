@@ -62,3 +62,17 @@ describe.each([
     expect(await (await actions())[`delete${name}Action`]("e1")).toEqual({ error: null });
   });
 });
+
+describe("thuộc tính", () => {
+  const load = () => import("@/modules/attribute-definition/presentation/actions");
+  const input = { code: "a", name: "A", dataType: "text" as const, categoryIds: ["k1"] };
+
+  it("gửi category_ids trong một request, API mới báo chờ duyệt", async () => {
+    await setup(202, pending);
+    const a = await load();
+    expect(await a.createAttributeDefinitionAction(input)).toMatchObject({ error: null, pending: true });
+    expect(vi.mocked(fetch).mock.calls[0][1]!.body).toContain('"category_ids":["k1"]');
+    expect(await a.updateAttributeDefinitionAction({ id: "e1", categoryIds: [] })).toMatchObject({ pending: true });
+    expect(await a.deleteAttributeDefinitionAction("e1")).toMatchObject({ error: null, pending: true });
+  });
+});

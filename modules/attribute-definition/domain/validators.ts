@@ -23,10 +23,6 @@ const attributeDefinitionSchema = z.object({
   deletedAt: z.iso.datetime({ message: "Thời gian xóa không đúng định dạng ISO" }).nullable(),
 });
 
-// categoryIds isn't part of Create's own payload (attaching is a separate
-// call, see attachAttributeDefinitionCategoriesAction) — the form still
-// collects it here for UX (create, then immediately attach), so it stays in
-// this schema and is stripped before the actual create request is built.
 export const createAttributeDefinitionSchema = attributeDefinitionSchema.omit({
   id: true,
   createdAt: true,

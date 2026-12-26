@@ -8,6 +8,7 @@ import {
   CreateAttributeDefinitionInput,
   UpdateAttributeDefinitionInput,
 } from "../domain";
+import { isPending } from "@/modules/change/presentation/pending";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -99,6 +100,7 @@ export async function createAttributeDefinitionAction(input: CreateAttributeDefi
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể tạo thuộc tính") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoAttributeDefinitionResponse;
     revalidatePath("/admin/attribute-definitions");
@@ -126,6 +128,7 @@ export async function updateAttributeDefinitionAction(input: UpdateAttributeDefi
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật thuộc tính") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoAttributeDefinitionResponse;
     revalidatePath("/admin/attribute-definitions");
@@ -200,6 +203,7 @@ export async function deleteAttributeDefinitionAction(id: string) {
     if (!res.ok) {
       return { success: false, error: await extractErrorMessage(res, "Không thể xóa thuộc tính") };
     }
+    if (await isPending(res)) return { success: true, error: null, pending: true };
 
     revalidatePath("/admin/attribute-definitions");
     return { success: true, error: null };

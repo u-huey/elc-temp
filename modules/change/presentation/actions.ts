@@ -7,7 +7,7 @@ import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 
-import { PAGE_SIZE, type ChangeListParams } from "../application/changeList";
+import { CATALOG_ENTITIES, PAGE_SIZE, type ChangeListParams } from "../application/changeList";
 import type { ChangeDetail, ChangeSummary } from "../domain/types";
 
 const GO_API_URL = process.env.GO_API_URL;
@@ -126,8 +126,6 @@ async function publishProduct(id: string) {
     submitToIndexNow([`${BASE_URL}/san-pham/${data.slug}`]).catch((err) => console.error("IndexNow product error:", err));
   }
 }
-
-const CATALOG_ENTITIES = new Set(["brand", "category", "category_group", "attribute_definition"]);
 
 function publishCatalog() {
   revalidateTag("categories", { expire: 0 });

@@ -8,6 +8,7 @@ export interface OpenChange {
   requestedByName: string;
   reason: string;
   authors: string[];
+  unknown?: boolean;
 }
 
 export interface ChangeSummary {

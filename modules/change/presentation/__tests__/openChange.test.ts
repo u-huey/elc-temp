@@ -38,4 +38,15 @@ describe("getOpenChange", () => {
     reply(404, {});
     expect(await lookup()).toBeNull();
   });
+
+  it.each([500, 401])("API trả %s thì coi là khoá", async (status) => {
+    reply(status, {});
+    expect(await lookup()).toMatchObject({ unknown: true, id: "" });
+  });
+
+  it("mất kết nối thì coi là khoá", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("down"))));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await lookup()).toMatchObject({ unknown: true });
+  });
 });

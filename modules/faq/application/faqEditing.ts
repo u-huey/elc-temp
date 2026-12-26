@@ -32,27 +32,10 @@ export function nextOrderIndex(list: Ordered[]): number {
   return list.length === 0 ? 0 : Math.max(...list.map((f) => f.orderIndex)) + 1;
 }
 
-/**
- * Đổi chỗ mục `index` với mục kề (`dir` -1 lên, 1 xuống). Trả về các cập nhật order_index cần gửi, hoặc null nếu ra ngoài biên.
- * Hai mục khác thứ tự thì chỉ trao giá trị cho nhau. Nếu trùng (dữ liệu cũ), đánh lại số theo vị trí cho cả danh sách để thứ tự rõ ràng.
- */
-export function swapOrder(
-  list: Ordered[],
-  index: number,
-  dir: -1 | 1,
-): Ordered[] | null {
+export function swapIds(list: { id: string }[], index: number, dir: -1 | 1): string[] | null {
   const j = index + dir;
   if (j < 0 || j >= list.length) return null;
-  const a = list[index];
-  const b = list[j];
-  if (a.orderIndex !== b.orderIndex) {
-    return [
-      { id: a.id, orderIndex: b.orderIndex },
-      { id: b.id, orderIndex: a.orderIndex },
-    ];
-  }
-  const next = list.map((f, i) => ({ id: f.id, orderIndex: i }));
-  next[index].orderIndex = j;
-  next[j].orderIndex = index;
-  return next;
+  const ids = list.map((f) => f.id);
+  [ids[index], ids[j]] = [ids[j], ids[index]];
+  return ids;
 }

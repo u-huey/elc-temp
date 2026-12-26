@@ -198,8 +198,8 @@ describe("khoá khi có yêu cầu mở", () => {
     const locks = lock === "decision" ? { decision: open("pending") } : { draft: open("pending") };
     const { button, click } = render(<UrlDetail url={url} closeHref="/admin/urls" {...locks} />);
     click(choice);
-    expect(button(choice === "Gỡ 410" ? "Gỡ 410" : "Tạo chuyển hướng")).toBeTruthy();
-    const confirm = [...document.body.querySelectorAll("button")].filter((b) => b.textContent === (choice === "Gỡ 410" ? "Gỡ 410" : "Tạo chuyển hướng")).at(-1)!;
+    expect(button(choice === "Gỡ 410" ? "Gỡ 410" : "Lưu vào nháp")).toBeTruthy();
+    const confirm = [...document.body.querySelectorAll("button")].filter((b) => b.textContent === (choice === "Gỡ 410" ? "Gỡ 410" : "Lưu vào nháp")).at(-1)!;
     expect(confirm.disabled).toBe(locked);
   });
 });

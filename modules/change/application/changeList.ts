@@ -17,6 +17,7 @@ export const ENTITY_LABEL: Record<string, string> = {
   project_type: "Loại công trình",
   hp_page: "Trang công suất",
   faq: "Câu hỏi",
+  faq_order: "Thứ tự câu hỏi",
   branch: "Chi nhánh",
   contact: "Kênh liên hệ",
   redirect_release: "Chuyển hướng",

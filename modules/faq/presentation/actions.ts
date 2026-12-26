@@ -158,6 +158,29 @@ export async function updateFAQAction(input: UpdateFAQInput, ownerType: FAQOwner
   }
 }
 
+export async function reorderFAQsAction(ownerType: FAQOwnerType, ownerId: string, ids: string[]) {
+  if (!GO_API_URL) {
+    return { error: "GO_API_URL is not configured" };
+  }
+  try {
+    const res = await fetch(`${GO_API_URL}/admin/faqs/order/${ownerType}/${ownerId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", ...(await authHeaders()) },
+      body: JSON.stringify({ ids }),
+    });
+    if (res.status === 404 || res.status === 405) {
+      return { error: "Máy chủ chưa hỗ trợ đổi thứ tự, thử lại sau khi cập nhật xong" };
+    }
+    if (!res.ok) {
+      return { error: await extractErrorMessage(res) };
+    }
+    return { error: null, pending: await isPending(res) };
+  } catch (error) {
+    console.error("reorderFAQsAction error:", error);
+    return { error: error instanceof Error ? error.message : "Failed to reorder FAQs" };
+  }
+}
+
 export async function deleteFAQAction(id: string, ownerType: FAQOwnerType) {
   if (!GO_API_URL) {
     return { error: "GO_API_URL is not configured" };

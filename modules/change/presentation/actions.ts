@@ -160,7 +160,7 @@ export async function approveChangeAction(id: string, version: number) {
   if (!error) {
     const change = (await res?.json().catch(() => null)) as GoChange | null;
     if (change?.entity_type === "product") await publishProduct(change.entity_id);
-    else if (change && CATALOG_ENTITIES.has(change.entity_type)) publishCatalog();
+    else if (change && (CATALOG_ENTITIES.has(change.entity_type) || change.entity_type === "faq_order")) publishCatalog();
     else if (change && CONTENT_ENTITIES.has(change.entity_type)) await publishContent(id, change.entity_type);
     else if (change && ROUTING_ENTITIES.has(change.entity_type)) revalidatePath("/", "layout");
   }

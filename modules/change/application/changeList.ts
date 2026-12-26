@@ -17,9 +17,11 @@ export const ENTITY_LABEL: Record<string, string> = {
   project_type: "Loại công trình",
   hp_page: "Trang công suất",
   faq: "Câu hỏi",
+  branch: "Chi nhánh",
+  contact: "Kênh liên hệ",
 };
 
-export const CONTENT_ENTITIES = new Set(["news", "page", "catalog_page", "service", "project", "project_type", "hp_page", "faq"]);
+export const CONTENT_ENTITIES = new Set(["news", "page", "catalog_page", "service", "project", "project_type", "hp_page", "faq", "branch", "contact"]);
 
 export const CATALOG_ENTITIES = new Set(["brand", "category", "category_group", "attribute_definition"]);
 

@@ -139,7 +139,7 @@ function publishCatalog() {
   revalidatePath("/", "layout");
 }
 
-const PUBLIC_PATH: Record<string, string> = { news: "tin-tuc", service: "dich-vu", project: "du-an" };
+const PUBLIC_PATH: Record<string, string> = { news: "tin-tuc", service: "dich-vu", project: "du-an", branch: "thong-tin" };
 
 async function publishContent(id: string, type: string) {
   revalidateTag("projects", { expire: 0 });

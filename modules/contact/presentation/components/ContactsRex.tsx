@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { editLock } from "@/modules/change/presentation/editLock";
 import {
   buildContactList,
   contactListHref,
@@ -46,6 +47,10 @@ export async function ContactsRex({
   const active = params.id && params.id !== NEW_ID ? data.find((c) => c.id === params.id) : undefined;
   const filtered = !!(params.q || params.type || params.visibility);
   const closeHref = contactListHref(params, { id: null });
+  const { openChange, changeHref, lockKey } = await editLock("contact", active?.id ?? null, {
+    id: user?.id ?? "",
+    canApprove: user?.canApprove,
+  });
 
   return (
     <>
@@ -110,7 +115,16 @@ export async function ContactsRex({
       </section>
 
       {params.id === NEW_ID && <ContactDetail key={NEW_ID} contact={null} closeHref={closeHref} canDelete={false} />}
-      {active && <ContactDetail key={active.id} contact={active} closeHref={closeHref} canDelete={canDelete} />}
+      {active && (
+        <ContactDetail
+          key={`${active.id}:${lockKey}`}
+          contact={active}
+          closeHref={closeHref}
+          canDelete={canDelete}
+          openChange={openChange}
+          changeHref={changeHref}
+        />
+      )}
     </>
   );
 }

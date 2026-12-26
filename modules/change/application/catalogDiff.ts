@@ -1,4 +1,5 @@
 import { DATA_TYPE_LABELS } from "@/modules/attribute-definition/application/attributeList";
+import { CONTACT_TYPES } from "@/modules/contact/domain";
 import { BRIEF_KIND_LABEL, type BriefField } from "@/modules/service/domain/brief-fields";
 import { SERVICE_LINES } from "@/modules/service/domain/line";
 
@@ -59,6 +60,36 @@ const ENUMS: Record<string, Record<string, string>> = {
   title_align: { left: "Trái", center: "Giữa", right: "Phải" },
   line: Object.fromEntries(Object.entries(SERVICE_LINES).map(([key, info]) => [key, info.label])),
 };
+const ENTITY_LABELS: Record<string, Record<string, string>> = {
+  branch: {
+    name: "Tên chi nhánh",
+    name_align: "Căn tên trên trang",
+    slug: "Đường dẫn",
+    address: "Số nhà, tên đường",
+    province_name: "Tỉnh/thành",
+    ward_name: "Phường/xã",
+    postal_code: "Mã bưu chính",
+    phone: "Số điện thoại",
+    email: "Email",
+    maps_url: "Link Google Maps",
+    maps_embed: "Mã nhúng bản đồ",
+    images: "Ảnh",
+    is_published: "Hiển thị trên website",
+    order_index: "Thứ tự",
+    meta_title: "Tiêu đề SEO",
+    meta_description: "Mô tả SEO",
+    description: "Giới thiệu",
+  },
+  contact: {
+    type: "Loại kênh",
+    label: "Nhãn hiện cho khách",
+    value: "Số, địa chỉ",
+    is_active: "Hiện trên website",
+    order_index: "Thứ tự",
+  },
+};
+ENUMS.name_align = ENUMS.title_align;
+ENUMS.type = Object.fromEntries(CONTACT_TYPES.map((t) => [t.value, t.label]));
 const FACT_LABELS: Record<string, string> = {
   province: "Tỉnh / thành phố",
   ward: "Phường / xã",
@@ -128,7 +159,8 @@ function facts(value: Record<string, unknown>): string {
 function show(key: string, value: unknown, names: FieldNames, entity: string): string {
   const list = Array.isArray(value) ? value : null;
   if (key === "category_ids" && list?.length === 0 && entity === "attribute_definition") return "Mọi danh mục";
-  if (value === null || value === undefined || value === "" || list?.length === 0) return EMPTY;
+  const blank = typeof value === "object" && value !== null && !list && Object.keys(value).length === 0;
+  if (value === null || value === undefined || value === "" || list?.length === 0 || blank) return EMPTY;
   const named = (field: string, id: string) => names[field]?.[id] ?? id;
   if (key === "images") {
     return (value as Image[]).map((i, n) => [`Ảnh ${n + 1}`, i.alt, i.caption, i.role].filter(Boolean).join(" · ")).join("\n");
@@ -185,10 +217,11 @@ export function catalogRows(
 ): FieldDiff[] {
   const removing = action === "delete" || action === "restore";
   const source = (removing ? before : payload) ?? {};
-  const rows = Object.keys(LABELS)
+  const labels = ENTITY_LABELS[entity] ?? LABELS;
+  const rows = Object.keys(labels)
     .filter((key) => key in source)
     .flatMap((key): FieldDiff[] => {
-      const label = entity !== "attribute_definition" && (key === "category_ids" || (key === "categories" && entity === "project")) ? "Danh mục" : LABELS[key];
+      const label = entity !== "attribute_definition" && (key === "category_ids" || (key === "categories" && entity === "project")) ? "Danh mục" : labels[key];
       const row = { key, label, before: show(key, before?.[key], names, entity) };
       if (removing) return row.before === EMPTY ? [] : [{ ...row, after: null, ...rich(key, before?.[key], null) }];
       const after = show(key, payload?.[key], names, entity);

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { Branch, CreateBranchInput, UpdateBranchInput, BranchFilter, Json, ImageAsset } from "../domain";
+import { isPending } from "@/modules/change/presentation/pending";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 import { normalizeTitleAlign } from "@/shared/lib/title-align";
 
@@ -151,6 +152,7 @@ export async function createBranchAction(input: CreateBranchInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể tạo chi nhánh") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoBranchResponse;
     revalidatePath("/admin/branches");
@@ -180,6 +182,7 @@ export async function updateBranchAction(input: UpdateBranchInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Không thể cập nhật chi nhánh") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
 
     const row = (await res.json()) as GoBranchResponse;
     revalidatePath("/admin/branches");
@@ -204,6 +207,7 @@ export async function deleteBranchAction(id: string) {
     if (!res.ok) {
       return { success: false, error: await extractErrorMessage(res, "Không thể xóa chi nhánh") };
     }
+    if (await isPending(res)) return { success: true, error: null, pending: true };
 
     revalidatePath("/admin/branches");
     revalidatePath("/thong-tin");

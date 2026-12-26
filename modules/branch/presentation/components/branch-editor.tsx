@@ -7,6 +7,11 @@ import { useState, useTransition } from "react";
 import { Controller } from "react-hook-form";
 import { toast } from "sonner";
 
+import { removedMessage } from "@/modules/change/application/doneMessage";
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
+
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
@@ -58,26 +63,39 @@ const ALIGNS = [
 export function BranchEditor({
   branch,
   canDelete,
+  openChange = null,
+  changeHref,
+  resubmit,
 }: {
   branch: Branch | null;
   canDelete: boolean;
+  openChange?: OpenChange | null;
+  changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
   const [confirm, setConfirm] = useState(false);
-  const isNew = !branch;
-  const { form, saveMutation } = useBranchEditForm(branch, () =>
-    // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    branch ? router.refresh() : router.push("/admin/branches"),
+  const isNew = resubmit ? resubmit.isCreate : !branch;
+  const { form, saveMutation } = useBranchEditForm(
+    branch,
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (branch) router.refresh();
+      else router.push("/admin/branches");
+    },
+    resubmit,
   );
   const { control, formState, handleSubmit, reset, setValue, watch } = form;
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing;
   const slug = watch("slug");
 
   const save = handleSubmit(
-    (values) => saveMutation.mutate(values),
+    (values) => {
+      if (!openChange) saveMutation.mutate(values);
+    },
     (errors) =>
       toast.error(`Chưa lưu được: ${Object.values(errors)[0]?.message ?? "còn ô chưa hợp lệ"}.`),
   );
@@ -87,16 +105,18 @@ export function BranchEditor({
     startRemoving(async () => {
       const res = await deleteBranchAction(branch.id);
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã xoá chi nhánh.");
+      toast.success(removedMessage(res, "Đã xoá chi nhánh."));
       router.push("/admin/branches");
     });
   }
 
-  const note = !dirty
-    ? "Chưa có thay đổi."
-    : branch
-      ? "Có thay đổi chưa lưu. Lưu là lên website ngay."
-      : "Chưa lưu. Thêm xong là lên website ngay nếu bật hiển thị.";
+  const note = openChange
+    ? "Đang có yêu cầu mở, chưa lưu được."
+    : !dirty
+      ? "Chưa có thay đổi."
+      : branch
+        ? "Có thay đổi chưa lưu."
+        : "Chưa lưu.";
 
   const saveButtons = (
     <>
@@ -108,8 +128,8 @@ export function BranchEditor({
       >
         Bỏ thay đổi
       </Button>
-      <Button onClick={save} disabled={!dirty || busy} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : branch ? "Lưu thay đổi" : "Thêm chi nhánh"}
+      <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : branch ? "Lưu thay đổi" : "Thêm chi nhánh"}
       </Button>
     </>
   );
@@ -118,15 +138,16 @@ export function BranchEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/branches"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/branches"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Chi nhánh
+          {resubmit ? "Yêu cầu" : "Chi nhánh"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {branch?.name ?? "Thêm chi nhánh"}
+          {resubmit ? "Sửa yêu cầu" : (branch?.name ?? "Thêm chi nhánh")}
         </h1>
+        {openChange && <OpenChangeAlert change={openChange} noun="Chi nhánh" href={changeHref} />}
       </div>
 
       <div className="flex min-w-0 flex-col gap-1.5 lg:flex-row lg:items-start">
@@ -405,7 +426,7 @@ export function BranchEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {branch && (
+          {branch && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/thong-tin/${slug}`}
@@ -420,7 +441,7 @@ export function BranchEditor({
                 <Button
                   variant="ghost"
                   onClick={() => setConfirm(true)}
-                  disabled={busy}
+                  disabled={busy || !!openChange}
                   className={cn("w-full text-destructive hover:text-destructive", FOCUS)}
                 >
                   Xoá chi nhánh
@@ -443,7 +464,7 @@ export function BranchEditor({
         <AlertDialogContent size="sm">
           <AlertDialogHeader>
             <AlertDialogTitle>Xoá chi nhánh “{branch?.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>Chi nhánh biến mất khỏi website ngay.</AlertDialogDescription>
+            <AlertDialogDescription>Chi nhánh biến mất khỏi website.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel variant="secondary" className={FOCUS}>

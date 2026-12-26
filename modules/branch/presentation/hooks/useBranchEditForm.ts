@@ -3,6 +3,9 @@ import { useMutation } from "@tanstack/react-query";
 import { type Resolver, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
+import { resend, type Resubmit } from "@/modules/change/presentation/resubmit";
+
 import {
   type Branch,
   type CreateBranchInput,
@@ -37,7 +40,7 @@ function branchFormValues(p: Branch | null): BranchFormValues {
 }
 
 /** Form trang sửa chi nhánh (giao diện mới): cùng schema và cùng action với hộp thoại cũ. */
-export function useBranchEditForm(p: Branch | null, onSaved: () => void) {
+export function useBranchEditForm(p: Branch | null, onSaved: () => void, resubmit?: Resubmit) {
   const form = useForm<BranchFormValues>({
     resolver: standardSchemaResolver(createBranchSchema) as unknown as Resolver<BranchFormValues>,
     defaultValues: branchFormValues(p),
@@ -51,13 +54,14 @@ export function useBranchEditForm(p: Branch | null, onSaved: () => void) {
         // khi gửi Server Action (xem useBranchForm.ts).
         description: JSON.parse(JSON.stringify(values.description ?? {})) as Json,
       };
+      if (resubmit) return resend(resubmit, payload);
       return p
         ? updateBranchAction({ ...payload, id: p.id } as UpdateBranchInput)
         : createBranchAction(payload as CreateBranchInput);
     },
     onSuccess: (res) => {
       if (res.error) return void toast.error(res.error);
-      toast.success(p ? "Đã cập nhật chi nhánh." : "Đã thêm chi nhánh.");
+      toast.success(savedMessage(res, p ? "Đã cập nhật chi nhánh." : "Đã thêm chi nhánh."));
       onSaved();
     },
     onError: (e) => toast.error(e instanceof Error ? e.message : "Đã xảy ra lỗi"),

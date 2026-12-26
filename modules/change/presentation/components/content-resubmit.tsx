@@ -4,9 +4,13 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { toast } from "sonner";
 
+import type { Branch } from "@/modules/branch/domain/types";
+import { BranchEditor } from "@/modules/branch/presentation/components/branch-editor";
 import { CatalogPageEditor } from "@/modules/catalog/presentation/components/catalog-page-editor";
 import type { CatalogPage } from "@/modules/catalog/domain";
 import type { CategoryWithGroup } from "@/modules/category/domain/types";
+import type { Contact } from "@/modules/contact/domain";
+import { ContactDetail } from "@/modules/contact/presentation/components/contact-detail";
 import { FaqRow } from "@/modules/faq/presentation/components/product-faq-pane";
 import type { HpPage } from "@/modules/hp-page/domain";
 import { HpPageEditor } from "@/modules/hp-page/presentation/components/hp-page-editor";
@@ -92,6 +96,20 @@ export function ContentResubmit({
   if (entityType === "news") {
     const news = { ...draft, images: draft.images ?? [] } as unknown as News;
     return <NewsEditor news={news} categories={options.categories} canDelete={false} resubmit={resubmit} />;
+  }
+  if (entityType === "branch") {
+    const branch = { ...draft, images: draft.images ?? [] } as unknown as Branch;
+    return <BranchEditor branch={branch} canDelete={false} resubmit={resubmit} />;
+  }
+  if (entityType === "contact") {
+    return (
+      <ContactDetail
+        contact={draft as unknown as Contact}
+        closeHref={`/admin/changes/${changeId}`}
+        canDelete={false}
+        resubmit={resubmit}
+      />
+    );
   }
   if (entityType === "page") {
     return <PageEditor page={draft as unknown as Page} canDelete={false} resubmit={resubmit} />;

@@ -23,7 +23,7 @@ function pageFormValues(p: Page | null): PageFormValues {
 }
 
 /** Form trang sửa trang tĩnh (giao diện mới): cùng schema và cùng action với hộp thoại cũ. */
-export function usePageEditForm(p: Page | null, onSaved: () => void) {
+export function usePageEditForm(p: Page | null, onSaved: () => void, send?: (input: object) => Promise<{ error: string | null }>) {
   const form = useForm<PageFormValues>({
     resolver: standardSchemaResolver(createPageSchema) as unknown as Resolver<PageFormValues>,
     defaultValues: pageFormValues(p),
@@ -37,6 +37,7 @@ export function usePageEditForm(p: Page | null, onSaved: () => void) {
         // khi gửi Server Action (xem usePageForm.ts).
         content: JSON.parse(JSON.stringify(values.content ?? {})) as Json,
       };
+      if (send) return { ...(await send(payload)), resent: true };
       return p ? updatePageAction({ ...payload, id: p.id }) : createPageAction(payload);
     },
     onSuccess: (res) => {

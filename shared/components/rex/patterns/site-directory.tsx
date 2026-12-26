@@ -11,25 +11,31 @@ export type DirectoryGroup = { label: string; items: DirectoryLink[]; all?: { hr
 
 const ROW = "block rounded-md px-3 py-1 text-sm break-words text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus aria-[current=page]:text-foreground";
 
+function Links({ group, current, ...props }: { group: DirectoryGroup; current: string } & React.ComponentProps<"ul">) {
+  return (
+    <ul {...props}>
+      {group.items.map((item) => (
+        <li key={item.href}>
+          <Link href={item.href} prefetch={false} title={item.title} aria-current={item.href === current ? "page" : undefined} className={ROW}>
+            <span className="line-clamp-2">{item.title}</span>
+          </Link>
+        </li>
+      ))}
+      {group.all && (
+        <li>
+          <Link href={group.all.href} prefetch={false} className={`${ROW} underline underline-offset-4`}>{group.all.label}</Link>
+        </li>
+      )}
+    </ul>
+  );
+}
+
 function Group({ group, current }: { group: DirectoryGroup; current: string }) {
   const id = useId();
   return (
     <div className="flex flex-col gap-3">
       <p id={id} className="px-3 text-xs text-muted-foreground">{group.label}</p>
-      <ul aria-labelledby={id} className="flex flex-col">
-        {group.items.map((item) => (
-          <li key={item.href}>
-            <Link href={item.href} prefetch={false} title={item.title} aria-current={item.href === current ? "page" : undefined} className={ROW}>
-              <span className="line-clamp-2">{item.title}</span>
-            </Link>
-          </li>
-        ))}
-        {group.all && (
-          <li>
-            <Link href={group.all.href} prefetch={false} className={`${ROW} underline underline-offset-4`}>{group.all.label}</Link>
-          </li>
-        )}
-      </ul>
+      <Links group={group} current={current} aria-labelledby={id} className="flex flex-col" />
     </div>
   );
 }
@@ -58,18 +64,21 @@ export function SiteDirectoryRail({ groups, current }: { groups: DirectoryGroup[
   );
 }
 
-export function SiteDirectoryCollapsible({ groups, current }: { groups: DirectoryGroup[]; current: string }) {
+export function SiteDirectoryCards({ groups, current }: { groups: DirectoryGroup[]; current: string }) {
+  const holdsCurrent = (group: DirectoryGroup) => group.items.some((item) => item.href === current);
   return (
-    <Collapsible className="border-y border-border docs:hidden">
-      <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-md text-left text-sm focus-visible:outline-2 focus-visible:outline-focus">
-        Các trang khác
-        <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-panel-open:rotate-180 motion-reduce:transition-none" />
-      </CollapsibleTrigger>
-      <CollapsibleContent keepMounted className="detail-collapse">
-        <nav aria-label="Các trang khác" className="pt-2 pb-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center">
-          <Groups groups={groups} current={current} />
-        </nav>
-      </CollapsibleContent>
-    </Collapsible>
+    <nav aria-label="Các trang khác" className="flex flex-col gap-3 docs:hidden">
+      {groups.toSorted((a, b) => Number(holdsCurrent(b)) - Number(holdsCurrent(a))).map((group) => (
+        <Collapsible key={group.label} className="rounded-xl border border-border bg-card">
+          <CollapsibleTrigger className="group flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-4 text-left text-sm focus-visible:outline-2 focus-visible:outline-focus">
+            {group.label}
+            <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-panel-open:rotate-180 motion-reduce:transition-none" />
+          </CollapsibleTrigger>
+          <CollapsibleContent keepMounted className="detail-collapse">
+            <Links group={group} current={current} aria-label={group.label} className="px-1 pb-3 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" />
+          </CollapsibleContent>
+        </Collapsible>
+      ))}
+    </nav>
   );
 }

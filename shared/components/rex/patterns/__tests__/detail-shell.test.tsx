@@ -52,10 +52,24 @@ describe("khung trang chi tiết", () => {
     expect(html).toContain('"name":"Trang chủ"');
   });
 
-  it("phẳng: không pane hay thẻ nào ngoài mục lục bên phải", () => {
+  it("phẳng: chỉ card mục lục và card danh sách trang có bề mặt", () => {
     const toc = [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }];
-    expect(render()).not.toContain("bg-card");
-    expect(render({ toc }).match(/bg-card/g)).toHaveLength(1);
+    const host = document.createElement("div");
+    host.innerHTML = render({ toc });
+    const cards = [...host.querySelectorAll(".bg-card")];
+    expect(cards).toHaveLength(3);
+    for (const card of cards) expect(card.closest('nav[aria-label="Các trang khác"], .detail-toc')).not.toBeNull();
+    expect(cards.find((c) => c.closest(".detail-toc"))!.textContent).toContain("Bài B");
+  });
+
+  it("'Các trang khác': mỗi nhóm một card đóng sẵn, nhóm của trang đang xem đứng đầu, liên kết có trong HTML", () => {
+    const host = document.createElement("div");
+    host.innerHTML = render();
+    const cards = [...host.querySelectorAll('nav[aria-label="Các trang khác"] > [data-slot="collapsible"]')];
+    expect(cards.map((c) => c.querySelector("button")!.textContent)).toEqual(["Tin tức", "Dịch vụ"]);
+    for (const card of cards) expect(card.querySelector("button")!.getAttribute("aria-expanded")).toBe("false");
+    expect(cards[1].querySelector('a[href="/dich-vu/a"]')).not.toBeNull();
+    expect(host.querySelector('.detail-side .bg-card')).toBeNull();
   });
 
   it("ngày và chia sẻ nằm sau thân bài", () => {

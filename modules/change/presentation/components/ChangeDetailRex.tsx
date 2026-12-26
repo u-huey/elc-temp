@@ -29,12 +29,13 @@ import { Skeleton } from "@/shared/components/rex/ui/skeleton";
 import { formatDateTime } from "@/shared/lib/format";
 
 import { catalogRows } from "../../application/catalogDiff";
-import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
+import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, RESUBMIT_CONTENT, STATUS_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
 import { catalogDraft, productLineDraft } from "../../application/draft";
 import { getChangeAction } from "../actions";
 import { catalogNames } from "../catalogNames";
 import { contentNames } from "../contentNames";
+import { contentResubmitForm } from "../contentResubmitForm";
 import { CatalogResubmit } from "./catalog-resubmit";
 import { ChangeAuthorActions } from "./change-author-actions";
 import { ChangeDecision } from "./change-decision";
@@ -96,7 +97,7 @@ export async function ChangeDetailRex({
   const open = change.status === "pending" || change.status === "rejected";
   const isCatalog = CATALOG_ENTITIES.has(change.entityType);
   const editable =
-    (isProduct || isCatalog || change.entityType === "product_line") &&
+    (isProduct || isCatalog || RESUBMIT_CONTENT.has(change.entityType) || change.entityType === "product_line") &&
     (change.action === "create" || change.action === "update");
 
   if (isProduct && isAuthor && open && editable && sua) {
@@ -129,6 +130,8 @@ export async function ChangeDetailRex({
       />
     );
   }
+
+  if (RESUBMIT_CONTENT.has(change.entityType) && isAuthor && open && editable && sua) return contentResubmitForm(change);
 
   let catalogForm = null;
   if (isCatalog && isAuthor && open && editable && sua) {

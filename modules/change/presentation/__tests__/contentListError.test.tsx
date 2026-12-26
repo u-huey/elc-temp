@@ -10,6 +10,9 @@ vi.mock("@/modules/auth/server", () => ({ getCurrentUser: async () => ({ id: "u1
 vi.mock("@/modules/auth/infrastructure/authRepo", () => ({ authRepo: {} }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: load("danh mục") }));
 vi.mock("@/modules/news/presentation/actions", () => ({}));
+vi.mock("@/modules/brand/presentation/actions", () => ({ getBrandsAction: load("thương hiệu") }));
+vi.mock("@/modules/attribute-definition/presentation/actions", () => ({ getAttributeDefinitionsAction: load("thuộc tính") }));
+vi.mock("../components/content-resubmit", () => ({ ContentResubmit: () => "FORM" }));
 vi.mock("@/modules/service/presentation/actions", () => ({ getServicesAction: load("dịch vụ") }));
 vi.mock("@/modules/project/presentation/actions", () => ({ getProjectsAction: load("dự án") }));
 vi.mock("@/modules/project-type/presentation/actions", () => ({ getProjectTypesAction: load("loại công trình") }));
@@ -45,6 +48,15 @@ describe.each(forms)("%s", (_, render, lists) => {
     failed.list = list;
     const out = await html();
     expect(out).not.toContain("FORM");
+    expect(out).toContain("Chưa cho sửa");
+  });
+});
+
+describe("form sửa lại", () => {
+  it.each(["news", "hp_page"])("%s: tải lỗi danh mục thì không có form", async (entityType) => {
+    failed.list = "danh mục";
+    const { contentResubmitForm } = await import("../contentResubmitForm");
+    const out = renderToStaticMarkup(await contentResubmitForm({ entityType, id: "c1" } as never));
     expect(out).toContain("Chưa cho sửa");
   });
 });

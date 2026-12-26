@@ -9,6 +9,7 @@ import { toast } from "sonner";
 
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -62,22 +63,29 @@ export function PageEditor({
   canDelete,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
   page: Page | null;
   canDelete: boolean;
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
   const [confirm, setConfirm] = useState(false);
-  const isNew = !page;
-  const { form, saveMutation } = usePageEditForm(page, () =>
-    // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    page ? router.refresh() : router.push("/admin/pages"),
+  const isNew = resubmit ? resubmit.isCreate : !page;
+  const { form, saveMutation } = usePageEditForm(
+    page,
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (page) router.refresh();
+      else router.push("/admin/pages");
+    },
+    resubmit?.send,
   );
   const { control, formState, handleSubmit, reset, setValue, watch } = form;
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing;
   const slug = watch("slug");
@@ -119,7 +127,7 @@ export function PageEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : page ? "Lưu thay đổi" : "Thêm trang tĩnh"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : page ? "Lưu thay đổi" : "Thêm trang tĩnh"}
       </Button>
     </>
   );
@@ -128,14 +136,14 @@ export function PageEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/pages"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/pages"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Trang tĩnh
+          {resubmit ? "Yêu cầu" : "Trang tĩnh"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {page?.title ?? "Thêm trang tĩnh"}
+          {resubmit ? "Sửa yêu cầu" : (page?.title ?? "Thêm trang tĩnh")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Trang" href={changeHref} />}
       </div>
@@ -331,7 +339,7 @@ export function PageEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {page && (
+          {page && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/${slug}`}

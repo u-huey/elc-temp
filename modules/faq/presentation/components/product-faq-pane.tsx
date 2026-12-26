@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowDownIcon, ArrowUpIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { toast } from "sonner";
 
@@ -38,6 +39,7 @@ import {
   getAdminFAQsAction,
   updateFAQAction,
 } from "../actions";
+import { getFaqChangesAction } from "../pendingFaqs";
 
 const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
@@ -58,7 +60,24 @@ type RowProps = {
   onMove?: (dir: -1 | 1) => void;
   /** Không truyền thì không có nút xoá (vai không được xoá). */
   onDelete?: () => void;
+  change?: { status: "pending" | "rejected"; href?: string };
+  neighborLocked?: { up: boolean; down: boolean };
 };
+
+const WAITING = { pending: "Đang chờ duyệt", rejected: "Bị trả về" };
+
+function ChangeNote({ status, href }: { status: "pending" | "rejected"; href?: string }) {
+  return (
+    <p className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+      <span>{WAITING[status]}</span>
+      {href && (
+        <Link href={href} className={`underline ${FOCUS}`}>
+          Xem yêu cầu
+        </Link>
+      )}
+    </p>
+  );
+}
 
 /** Một câu hỏi: ô hỏi, ô đáp, công tắc hiện/ẩn, nút lên/xuống/xoá. Lưu riêng từng câu vì FAQ nằm ở API riêng. */
 function FaqRow({
@@ -69,6 +88,8 @@ function FaqRow({
   onSave,
   onMove,
   onDelete,
+  change,
+  neighborLocked,
 }: RowProps) {
   const id = useId();
   const [draft, setDraft] = useState<Draft>({
@@ -111,6 +132,7 @@ function FaqRow({
         />
         {touched && issue && <FieldError>{issue}</FieldError>}
       </div>
+      {change && <ChangeNote {...change} />}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm">
           <Switch
@@ -129,7 +151,7 @@ function FaqRow({
                 size="icon"
                 className={`size-9 ${FOCUS}`}
                 aria-label={`Đưa câu hỏi ${index + 1} lên`}
-                disabled={busy || index === 0}
+                disabled={busy || !!change || index === 0 || neighborLocked?.up}
                 onClick={() => onMove(-1)}
               >
                 <ArrowUpIcon aria-hidden />
@@ -140,7 +162,7 @@ function FaqRow({
                 size="icon"
                 className={`size-9 ${FOCUS}`}
                 aria-label={`Đưa câu hỏi ${index + 1} xuống`}
-                disabled={busy || index === count - 1}
+                disabled={busy || !!change || index === count - 1 || neighborLocked?.down}
                 onClick={() => onMove(1)}
               >
                 <ArrowDownIcon aria-hidden />
@@ -156,7 +178,7 @@ function FaqRow({
               aria-label={
                 saved ? `Xoá câu hỏi ${index + 1}` : "Bỏ câu hỏi đang soạn"
               }
-              disabled={busy}
+              disabled={busy || !!change}
               onClick={onDelete}
             >
               <Trash2Icon aria-hidden />
@@ -166,7 +188,7 @@ function FaqRow({
             type="button"
             size="sm"
             className={FOCUS}
-            disabled={busy || !dirty}
+            disabled={busy || !!change || !dirty}
             onClick={() => {
               setTouched(true);
               if (!issue) onSave(draft);
@@ -218,7 +240,22 @@ export function ProductFaqPane({
     },
   });
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey });
+  const ids = (faqs ?? []).map((f) => f.id);
+  const changesKey = ["faq-changes", ownerType, productId];
+  const changes = useQuery({
+    queryKey: [...changesKey, ids],
+    queryFn: () => getFaqChangesAction(ownerType, productId, ids),
+    enabled: !!faqs,
+    keepPreviousData: true,
+  });
+  const openChanges = changes.data?.open ?? {};
+  const added = changes.data?.added ?? [];
+
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey }),
+      queryClient.invalidateQueries({ queryKey: changesKey }),
+    ]);
   const fail = (message: string) => toast.error(`Chưa lưu được: ${message}`);
 
   const create = useMutation({
@@ -228,7 +265,7 @@ export function ProductFaqPane({
         ownerId: productId,
         question: d.question.trim(),
         answer: d.answer.trim(),
-        orderIndex: nextOrderIndex(faqs ?? []),
+        orderIndex: nextOrderIndex([...(faqs ?? []), ...added]),
         isPublished: d.isPublished,
       }),
     onSuccess: async (res) => {
@@ -288,6 +325,7 @@ export function ProductFaqPane({
   });
 
   const busy =
+    changes.isFetching ||
     create.isPending ||
     update.isPending ||
     reorder.isPending ||
@@ -335,7 +373,7 @@ export function ProductFaqPane({
           </div>
         ) : (
           <>
-            {list.length === 0 && !adding && (
+            {list.length === 0 && added.length === 0 && !adding && (
               <p className="text-sm text-muted-foreground">
                 Chưa có câu hỏi. Nên có vài câu cụ thể: hợp phòng bao nhiêu m²,
                 loại gas, bảo hành.
@@ -352,10 +390,20 @@ export function ProductFaqPane({
                   onSave={(draft) => update.mutate({ id: f.id, draft })}
                   onMove={(dir) => {
                     const u = swapOrder(list, i, dir);
+                    if (u?.some((x) => openChanges[x.id])) return void toast.error("Có câu đang chờ duyệt, chưa đổi thứ tự được.");
                     if (u) reorder.mutate(u);
                   }}
                   onDelete={canDelete ? () => setDeleting(f) : undefined}
+                  change={openChanges[f.id]}
+                  neighborLocked={{ up: !!openChanges[list[i - 1]?.id], down: !!openChanges[list[i + 1]?.id] }}
                 />
+              ))}
+              {added.map((a) => (
+                <li key={a.id} className="flex flex-col gap-1.5 rounded-lg bg-muted p-3 text-sm [overflow-wrap:anywhere] @sm:p-4">
+                  <span>{a.question}</span>
+                  <span className="whitespace-pre-line text-muted-foreground">{a.answer}</span>
+                  <ChangeNote status={a.status} href={`/admin/changes/${a.id}`} />
+                </li>
               ))}
               {adding && (
                 <FaqRow

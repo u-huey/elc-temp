@@ -27,6 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/re
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/components/rex/ui/empty";
 import { Skeleton } from "@/shared/components/rex/ui/skeleton";
 import { formatDateTime } from "@/shared/lib/format";
+import { cn } from "@/shared/lib/utils";
 
 import { catalogRows } from "../../application/catalogDiff";
 import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
@@ -215,11 +216,11 @@ export async function ChangeDetailRex({
                   <dt className="text-sm text-muted-foreground">{row.label}</dt>
                   {shownAs === "update" ? (
                     <>
-                      <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3 @3xl:col-span-1">
+                      <dd className={cn("min-w-0 break-words whitespace-pre-line @xl:col-span-3", !row.docs && "@3xl:col-span-1")}>
                         <span className="block text-xs text-muted-foreground">Trước</span>
                         <ChangeValue row={row} side="before" />
                       </dd>
-                      <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3 @xl:col-start-2 @3xl:col-span-2 @3xl:col-start-auto">
+                      <dd className={cn("min-w-0 break-words whitespace-pre-line @xl:col-span-3 @xl:col-start-2", !row.docs && "@3xl:col-span-2 @3xl:col-start-auto")}>
                         <span className="block text-xs text-muted-foreground">Sau</span>
                         <ChangeValue row={row} side="after" />
                       </dd>

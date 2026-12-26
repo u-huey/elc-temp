@@ -75,3 +75,10 @@ describe("xem trước và sau nội dung đợt 4", () => {
     ]);
   });
 });
+
+describe("thứ tự đọc", () => {
+  it("tiêu đề đứng đầu, bài viết đứng cuối", () => {
+    const after = { content: doc("Mới"), excerpt: "x", title: "B" };
+    expect(rows("create", null, after, names, "news").map((r) => r[0])).toEqual(["Tiêu đề", "Tóm tắt", "Bài viết"]);
+  });
+});

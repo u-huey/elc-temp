@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 
+import { editLock } from "@/modules/change/presentation/editLock";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import {
@@ -37,11 +38,15 @@ export async function PageEditRex({ id }: { id: string | null }) {
   }
   if (id && !found?.data) notFound();
 
+  const { openChange, changeHref, lockKey } = await editLock("page", id, user);
+
   return (
     <PageEditor
       // Lưu xong trang tải lại: dựng form mới theo dữ liệu vừa lưu.
-      key={found?.data?.updatedAt ?? "moi"}
+      key={`${found?.data?.updatedAt ?? "moi"}:${lockKey}`}
       page={found?.data ?? null}
+      openChange={openChange}
+      changeHref={changeHref}
       canDelete={!!id && canDeleteContent(user.role)}
     />
   );

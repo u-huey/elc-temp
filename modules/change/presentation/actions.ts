@@ -92,6 +92,11 @@ export async function listMyChangesAction(params: ChangeListParams) {
   return list(query);
 }
 
+export async function listMyOpenChangesAction(entityType: string) {
+  const { data } = await list(new URLSearchParams({ mine: "true", entity_type: entityType, limit: "100" }));
+  return data.filter((c) => c.status === "pending" || c.status === "rejected");
+}
+
 export async function countPendingChangesAction() {
   return (await list(new URLSearchParams({ status: "pending", limit: "1" }))).total;
 }

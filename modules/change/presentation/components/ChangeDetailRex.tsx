@@ -29,14 +29,16 @@ import { Skeleton } from "@/shared/components/rex/ui/skeleton";
 import { formatDateTime } from "@/shared/lib/format";
 
 import { catalogRows } from "../../application/catalogDiff";
-import { ACTION_LABEL, CATALOG_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
+import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
 import { catalogDraft, productLineDraft } from "../../application/draft";
 import { getChangeAction } from "../actions";
 import { catalogNames } from "../catalogNames";
+import { contentNames } from "../contentNames";
 import { CatalogResubmit } from "./catalog-resubmit";
 import { ChangeAuthorActions } from "./change-author-actions";
 import { ChangeDecision } from "./change-decision";
+import { ChangeValue } from "./change-value";
 import { ProductLineResubmit } from "./product-line-resubmit";
 
 const byId = (rows: { id: string; name: string }[]) => Object.fromEntries(rows.map((r) => [r.id, r.name]));
@@ -83,8 +85,10 @@ export async function ChangeDetailRex({
   const revives = change.action === "create" && !!change.before?.deleted_at;
   const shownAs = revives ? "update" : change.action;
   const rows = CATALOG_ENTITIES.has(change.entityType)
-    ? catalogRows(shownAs, change.before, change.payload, await catalogNames())
-    : diffFields(change.action, change.before, change.payload, {
+    ? catalogRows(shownAs, change.before, change.payload, await catalogNames(), change.entityType)
+    : CONTENT_ENTITIES.has(change.entityType)
+      ? catalogRows(shownAs, change.before, change.payload, await contentNames({ ...change.before, ...change.payload }), change.entityType)
+      : diffFields(change.action, change.before, change.payload, {
         brand_id: byId(brands.data),
         category_id: byId(categories.data),
       });
@@ -210,15 +214,15 @@ export async function ChangeDetailRex({
                     <>
                       <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3 @3xl:col-span-1">
                         <span className="block text-xs text-muted-foreground">Trước</span>
-                        {row.before}
+                        <ChangeValue row={row} side="before" />
                       </dd>
                       <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3 @xl:col-start-2 @3xl:col-span-2 @3xl:col-start-auto">
                         <span className="block text-xs text-muted-foreground">Sau</span>
-                        {row.after}
+                        <ChangeValue row={row} side="after" />
                       </dd>
                     </>
                   ) : (
-                    <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3">{row.after ?? row.before}</dd>
+                    <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3"><ChangeValue row={row} side={row.after === null ? "before" : "after"} /></dd>
                   )}
                 </div>
               ))}

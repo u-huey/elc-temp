@@ -1,7 +1,14 @@
 import type { ChangeAction, ChangeData } from "../domain/types";
 
 export type FieldNames = Record<string, Record<string, string>>;
-export type FieldDiff = { key: string; label: string; before: string; after: string | null };
+export type FieldDiff = {
+  key: string;
+  label: string;
+  before: string;
+  after: string | null;
+  docs?: { before: unknown; after: unknown };
+  images?: { before: string[]; after: string[] };
+};
 
 const LABELS: Record<string, string> = {
   brand_id: "Thương hiệu",

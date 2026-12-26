@@ -6,6 +6,7 @@ import { useTransition } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 
+import { savedMessage } from "@/modules/change/application/doneMessage";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
@@ -55,7 +56,7 @@ export function CatalogPageEditor({ page }: { page: CatalogPage | null }) {
         metaDescription: values.metaDescription.trim() || null,
       });
       if (res.error) return void toast.error(res.error);
-      toast.success("Đã lưu trang Tất cả sản phẩm.");
+      toast.success(savedMessage(res, "Đã lưu trang Tất cả sản phẩm."));
       router.refresh();
     }),
   );

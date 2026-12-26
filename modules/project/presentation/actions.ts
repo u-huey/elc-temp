@@ -10,6 +10,7 @@ import {
   EMPTY_FACTS,
 } from "../domain/index";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
+import { isPending } from "@/modules/change/presentation/pending";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { ImageAsset } from "@/shared/lib/image-asset";
@@ -404,6 +405,7 @@ export async function createProjectAction(input: CreateProjectInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create project") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
     const row = (await res.json()) as GoProjectResponse;
     const data = mapGoProject(row);
 
@@ -447,6 +449,7 @@ export async function updateProjectAction(input: UpdateProjectInput) {
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update project") };
     }
+    if (await isPending(res)) return { data: null, error: null, pending: true };
     const row = (await res.json()) as GoProjectResponse;
     const data = mapGoProject(row);
 
@@ -474,6 +477,7 @@ export async function deleteProjectAction(id: string) {
     if (!res.ok) {
       return { error: await extractErrorMessage(res, "Failed to delete project") };
     }
+    if (await isPending(res)) return { error: null, pending: true };
     revalidatePaths();
     return { error: null };
   } catch (error) {

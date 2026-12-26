@@ -66,7 +66,7 @@ export function SiteDirectoryCollapsible({ groups, current }: { groups: Director
         <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-panel-open:rotate-180 motion-reduce:transition-none" />
       </CollapsibleTrigger>
       <CollapsibleContent keepMounted className="detail-collapse">
-        <nav aria-label="Các trang khác" className="px-4 pt-2 pb-4">
+        <nav aria-label="Các trang khác" className="px-4 pt-2 pb-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center">
           <Groups groups={groups} current={current} />
         </nav>
       </CollapsibleContent>

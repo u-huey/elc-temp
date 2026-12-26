@@ -48,11 +48,13 @@ export function useSearchMorph(triggerSelector: string = TRIGGER) {
       "startViewTransition" in document &&
       !!trigger?.offsetParent &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hideOpener = () => trigger?.toggleAttribute("data-morph-open", next);
     const focusTrigger = () => {
       if (!next && trigger?.offsetParent) trigger.focus();
     };
 
     if (!canMorph || !trigger) {
+      hideOpener();
       flushSync(() => setOpenState(next));
       if (next) document.querySelector<HTMLInputElement>(`${POPUP} [cmdk-input]`)?.focus();
       setTimeout(focusTrigger, 0);
@@ -72,6 +74,7 @@ export function useSearchMorph(triggerSelector: string = TRIGGER) {
       trigger.style.viewTransitionName = "search";
       const t = document.startViewTransition(() => {
         trigger.style.viewTransitionName = "";
+        hideOpener();
         flushSync(() => setOpenState(true));
         const popup = document.querySelector<HTMLElement>(POPUP);
         if (popup) popup.style.viewTransitionName = "search";
@@ -97,6 +100,7 @@ export function useSearchMorph(triggerSelector: string = TRIGGER) {
           popup.style.visibility = "hidden";
         }
         flushSync(() => setOpenState(false));
+        hideOpener();
         trigger.style.viewTransitionName = "search";
       });
       t.finished.finally(() => {

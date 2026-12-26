@@ -33,7 +33,7 @@ describe("xem trước và sau của danh mục, nhóm, thương hiệu, thuộc
     const many = { category_ids: { a: "Âm trần", b: "Áp trần", t: "Tủ đứng" } };
     expect(rows("update", { category_ids: ["a", "t"] }, { category_ids: ["t", "a"] }, many)).toEqual([]);
     expect(rows("update", { category_ids: ["t", "a"] }, { category_ids: ["b", "a"] }, many)).toEqual([
-      ["Danh mục áp dụng", "Âm trần, Tủ đứng", "Âm trần, Áp trần\nThêm: Áp trần\nBớt: Tủ đứng"],
+      ["Danh mục áp dụng", "Âm trần, Tủ đứng", "Áp trần, Âm trần\nThêm: Áp trần\nBớt: Tủ đứng"],
     ]);
   });
 

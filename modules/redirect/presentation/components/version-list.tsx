@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import type { OpenChange } from "@/modules/change/domain/types";
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -33,7 +34,7 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 
 /** Các phiên bản đã đưa lên, mới nhất trước: ai, khi nào, đổi gì; xem thay đổi và khôi phục (vào nháp). */
-export function VersionList({ versions }: { versions: RedirectVersion[] }) {
+export function VersionList({ versions, openChange = null }: { versions: RedirectVersion[]; openChange?: OpenChange | null }) {
   const router = useRouter();
   const [saving, startSaving] = useTransition();
   const [viewing, setViewing] = useState<number | null>(null);
@@ -86,7 +87,7 @@ export function VersionList({ versions }: { versions: RedirectVersion[] }) {
               <Button variant="secondary" size="sm" onClick={() => setViewing(v.id)} className={FOCUS}>
                 Xem thay đổi
               </Button>
-              <Button variant="secondary" size="sm" onClick={() => setRestoring(v.id)} className={FOCUS}>
+              <Button variant="secondary" size="sm" disabled={openChange?.status === "pending"} onClick={() => setRestoring(v.id)} className={FOCUS}>
                 <RotateCcwIcon aria-hidden />
                 Khôi phục về bản này
               </Button>

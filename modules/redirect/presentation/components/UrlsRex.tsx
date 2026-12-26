@@ -1,3 +1,8 @@
+import { authRepo } from "@/modules/auth/infrastructure/authRepo";
+import { getCurrentUser } from "@/modules/auth/server";
+import { editLock } from "@/modules/change/presentation/editLock";
+import { RELEASE_ID } from "@/modules/redirect/domain/release";
+import { urlDecisionId } from "@/modules/redirect/presentation/urlDecisionId";
 import {
   PAGE_SIZE,
   parseUrlListParams,
@@ -46,6 +51,13 @@ export async function UrlsRex({
   }
   const active = params.path ? data.items.find((u) => u.path === params.path) : undefined;
   const filtered = !!(params.q || params.status !== "all");
+  const user = active ? await getCurrentUser(authRepo) : null;
+  const [decision, draft] = user && active
+    ? await Promise.all([
+        editLock("url_decision", urlDecisionId(active.path), user),
+        editLock("redirect_release", RELEASE_ID, user),
+      ])
+    : [null, null];
   const pageCount = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
   // Link cũ trỏ quá số trang (số dòng giảm): về trang cuối thay vì hiện "trống".
   if (!error && params.page > pageCount) redirect(urlListHref(params, { page: pageCount }));
@@ -106,7 +118,17 @@ export async function UrlsRex({
         )}
       </section>
 
-      {active && <UrlDetail key={active.path} url={active} closeHref={urlListHref(params, { path: null })} />}
+      {active && (
+        <UrlDetail
+          key={active.path}
+          url={active}
+          closeHref={urlListHref(params, { path: null })}
+          decision={decision?.openChange}
+          decisionHref={decision?.changeHref}
+          draft={draft?.openChange}
+          draftHref={draft?.changeHref}
+        />
+      )}
     </>
   );
 }

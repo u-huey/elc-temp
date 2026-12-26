@@ -12,6 +12,8 @@ import { ProductChangeList } from "@/modules/catalog/presentation/components/pro
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
+import { previewDraftAction } from "@/modules/redirect/presentation/actions";
+import { ChangeList } from "@/modules/redirect/presentation/components/change-list";
 import { getGroupsAction } from "@/modules/group/presentation/actions";
 import { Alert, AlertDescription, AlertTitle } from "@/shared/components/rex/ui/alert";
 import { Badge } from "@/shared/components/rex/ui/badge";
@@ -33,6 +35,7 @@ import { catalogRows } from "../../application/catalogDiff";
 import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
 import { catalogDraft, productLineDraft } from "../../application/draft";
+import { releaseRows, ROUTING_ENTITIES, urlDecisionRows } from "../../application/redirectDiff";
 import { getChangeAction } from "../actions";
 import { catalogNames } from "../catalogNames";
 import { contentNames } from "../contentNames";
@@ -41,7 +44,9 @@ import { CatalogResubmit } from "./catalog-resubmit";
 import { ChangeAuthorActions } from "./change-author-actions";
 import { ChangeDecision } from "./change-decision";
 import { ChangeValue } from "./change-value";
+import { NoteResubmit } from "./note-resubmit";
 import { ProductLineResubmit } from "./product-line-resubmit";
+import { ReleaseTable } from "./release-table";
 
 const byId = (rows: { id: string; name: string }[]) => Object.fromEntries(rows.map((r) => [r.id, r.name]));
 
@@ -86,7 +91,10 @@ export async function ChangeDetailRex({
     : [];
   const revives = change.action === "create" && !!change.before?.deleted_at;
   const shownAs = revives ? "update" : change.action;
-  const rows = CATALOG_ENTITIES.has(change.entityType)
+  const isRelease = change.entityType === "redirect_release";
+  const rows = change.entityType === "url_decision"
+    ? urlDecisionRows(change.before, change.payload)
+    : CATALOG_ENTITIES.has(change.entityType)
     ? catalogRows(shownAs, change.before, change.payload, await catalogNames(), change.entityType)
     : CONTENT_ENTITIES.has(change.entityType)
       ? catalogRows(shownAs, change.before, change.payload, await contentNames({ ...change.before, ...change.payload }), change.entityType)
@@ -97,8 +105,10 @@ export async function ChangeDetailRex({
   const isAuthor = change.authors.includes(user.id);
   const open = change.status === "pending" || change.status === "rejected";
   const isCatalog = CATALOG_ENTITIES.has(change.entityType);
+  const isRouting = ROUTING_ENTITIES.has(change.entityType);
+  const preview = isRelease && open ? await previewDraftAction() : null;
   const editable =
-    (isProduct || isCatalog || CONTENT_ENTITIES.has(change.entityType) || change.entityType === "product_line") &&
+    (isProduct || isCatalog || isRouting || CONTENT_ENTITIES.has(change.entityType) || change.entityType === "product_line") &&
     (change.action === "create" || change.action === "update");
 
   if (isProduct && isAuthor && open && editable && sua) {
@@ -173,7 +183,9 @@ export async function ChangeDetailRex({
           </BreadcrumbList>
         </Breadcrumb>
         <h1 className="text-3xl font-normal tracking-tight break-words">
-          {ACTION_LABEL[change.action]} {(ENTITY_LABEL[change.entityType] ?? change.entityType).toLowerCase()} “{change.title}”
+          {isRelease
+            ? change.title
+            : `${ACTION_LABEL[change.action]} ${(ENTITY_LABEL[change.entityType] ?? change.entityType).toLowerCase()} “${change.title}”`}
         </h1>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant="secondary" className="font-normal">{STATUS_LABEL[change.status]}</Badge>
@@ -202,10 +214,15 @@ export async function ChangeDetailRex({
 
       <Card>
         <CardHeader>
-          <CardTitle>{revives ? "Trường bị ghi đè" : change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
+          <CardTitle>{isRelease ? "Dòng nháp đã gửi" : revives ? "Trường bị ghi đè" : change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
         </CardHeader>
         <CardContent>
-          {(isProduct ? productRows : rows).length === 0 ? (
+          {isRelease ? (
+            <div className="flex flex-col gap-4">
+              {!!change.payload?.note && <p className="text-sm break-words">Ghi chú phiên bản: {String(change.payload.note)}</p>}
+              <ReleaseTable rows={releaseRows(change.before)} />
+            </div>
+          ) : (isProduct ? productRows : rows).length === 0 ? (
             <p className="text-sm text-muted-foreground">{revives ? "Không trường nào bị ghi đè." : "Không có trường nào đổi."}</p>
           ) : isProduct ? (
             <ProductChangeList changes={productRows} labels={change.action === "update" ? ["Trước", "Sau"] : undefined} />
@@ -235,6 +252,23 @@ export async function ChangeDetailRex({
         </CardContent>
       </Card>
 
+      {preview && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Hệ quả khi đưa lên</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {preview.data ? (
+              <ChangeList changes={preview.data.changes} showActor={false} />
+            ) : (
+              <p role="alert" className="text-sm text-destructive">
+                Không xem trước được nên chưa duyệt được: {preview.error}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       <Card>
         <CardHeader>
           <CardTitle>Lịch sử</CardTitle>
@@ -260,7 +294,7 @@ export async function ChangeDetailRex({
             Bạn đã viết hoặc sửa yêu cầu này. Cần người duyệt khác.
           </p>
         ) : change.canDecide ? (
-          <ChangeDecision id={change.id} version={change.version} action={change.action} title={change.title} />
+          <ChangeDecision id={change.id} version={change.version} action={change.action} title={change.title} blocked={!!preview && !preview.data} />
         ) : null
       )}
 
@@ -268,6 +302,9 @@ export async function ChangeDetailRex({
         <ChangeAuthorActions id={change.id} version={change.version} action={change.action} editable={editable} />
       )}
       {catalogForm}
+      {isAuthor && open && isRouting && editable && sua && (
+        <NoteResubmit key={change.version} changeId={change.id} version={change.version} payload={change.payload} />
+      )}
       {isAuthor && open && change.entityType === "product_line" && editable && sua && (
         <ProductLineResubmit
           id={change.id}

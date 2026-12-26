@@ -47,12 +47,12 @@ function Groups({ groups, current }: { groups: DirectoryGroup[]; current: string
 export function SiteDirectoryRail({ groups, current }: { groups: DirectoryGroup[]; current: string }) {
   return (
     <aside className="hidden min-w-0 pane2:block">
-      <div className="detail-rail flex flex-col gap-6 px-1 py-3">
+      <div className="detail-rail flex flex-col gap-4 px-1 py-3">
         <PublicSearchButton />
-        <nav aria-label="Các trang">
+        <nav aria-label="Các trang" className="min-h-0 overflow-y-auto overscroll-contain">
           <Groups groups={groups} current={current} />
+          <RevealCurrent current={current} />
         </nav>
-        <RevealCurrent current={current} />
       </div>
     </aside>
   );

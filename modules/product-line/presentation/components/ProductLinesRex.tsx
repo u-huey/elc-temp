@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { DeletedLink } from "@/modules/change/presentation/components/deleted-link";
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
 import { getCurrentUser } from "@/modules/auth/server";
 import { viewableChangeHref } from "@/modules/change/application/access";
@@ -65,14 +66,17 @@ export async function ProductLinesRex({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Dòng sản phẩm</h1>
-        <Link
-          href={productLineListHref(params, { id: NEW_ID })}
-          scroll={false}
-          className={cn(buttonVariants({ size: "sm" }), FOCUS)}
-        >
-          <PlusIcon aria-hidden />
-          Thêm dòng
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeletedLink kind="product_line" />
+          <Link
+            href={productLineListHref(params, { id: NEW_ID })}
+            scroll={false}
+            className={cn(buttonVariants({ size: "sm" }), FOCUS)}
+          >
+            <PlusIcon aria-hidden />
+            Thêm dòng
+          </Link>
+        </div>
       </div>
 
       <section

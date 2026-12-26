@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { DeletedLink } from "@/modules/change/presentation/components/deleted-link";
 import { buttonVariants } from "@/shared/components/rex/ui/button";
 import {
   Empty,
@@ -43,10 +44,13 @@ export async function ServicesRex({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Dịch vụ</h1>
-        <Link href="/admin/services/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
-          <PlusIcon aria-hidden />
-          Thêm dịch vụ
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeletedLink kind="service" />
+          <Link href="/admin/services/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
+            <PlusIcon aria-hidden />
+            Thêm dịch vụ
+          </Link>
+        </div>
       </div>
 
       <section

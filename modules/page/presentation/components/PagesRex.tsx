@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { DeletedLink } from "@/modules/change/presentation/components/deleted-link";
 import { buttonVariants } from "@/shared/components/rex/ui/button";
 import {
   Empty,
@@ -43,10 +44,13 @@ export async function PagesRex({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Trang tĩnh</h1>
-        <Link href="/admin/pages/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
-          <PlusIcon aria-hidden />
-          Thêm trang
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeletedLink kind="page" />
+          <Link href="/admin/pages/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
+            <PlusIcon aria-hidden />
+            Thêm trang
+          </Link>
+        </div>
       </div>
 
       <section

@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { DeletedLink } from "@/modules/change/presentation/components/deleted-link";
 import {
   buildHpPageList,
   PAGE_SIZE,
@@ -45,10 +46,13 @@ export async function HpPagesRex({
             Trang SEO theo mức công suất máy lạnh (ví dụ “Máy lạnh 1HP”), liệt kê sản phẩm trên mọi danh mục.
           </p>
         </div>
-        <Link href="/admin/hp-pages/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
-          <PlusIcon aria-hidden />
-          Thêm trang
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeletedLink kind="hp_page" />
+          <Link href="/admin/hp-pages/new" className={cn(buttonVariants({ size: "sm" }), FOCUS)}>
+            <PlusIcon aria-hidden />
+            Thêm trang
+          </Link>
+        </div>
       </div>
 
       <section

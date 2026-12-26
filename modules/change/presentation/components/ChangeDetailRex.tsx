@@ -95,9 +95,9 @@ export async function ChangeDetailRex({
   const rows = change.entityType === "url_decision"
     ? urlDecisionRows(change.before, change.payload)
     : CATALOG_ENTITIES.has(change.entityType)
-    ? catalogRows(shownAs, change.before, change.payload, await catalogNames(), change.entityType)
+    ? catalogRows(change.action, change.before, change.payload, await catalogNames(), change.entityType)
     : CONTENT_ENTITIES.has(change.entityType)
-      ? catalogRows(shownAs, change.before, change.payload, await contentNames({ ...change.before, ...change.payload }), change.entityType)
+      ? catalogRows(change.action, change.before, change.payload, await contentNames({ ...change.before, ...change.payload }), change.entityType)
       : diffFields(change.action, change.before, change.payload, {
         brand_id: byId(brands.data),
         category_id: byId(categories.data),

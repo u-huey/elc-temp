@@ -672,7 +672,7 @@ export function ProductEditor({
                 aria-label="Trên trang này"
                 className="flex flex-col gap-1 text-sm"
               >
-                {SECTIONS.map((s) => (
+                {SECTIONS.filter((s) => product || s.id !== "faq").map((s) => (
                   <a
                     key={s.id}
                     href={`#${s.id}`}

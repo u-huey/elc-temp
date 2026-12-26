@@ -32,7 +32,8 @@ function brandFormValues(brand: Brand | "new" | null): BrandFormValues {
 
 export function useBrandForm(
   activeBrand: Brand | "new" | null,
-  onClose: () => void
+  onClose: () => void,
+  send?: (input: object) => Promise<{ error: string | null }>
 ) {
   const queryClient = useQueryClient();
   const [uploading, setUploading] = useState(false);
@@ -54,6 +55,7 @@ export function useBrandForm(
         ...values,
         content: values.content ? JSON.parse(JSON.stringify(values.content)) : null,
       };
+      if (send) return { ...(await send(payload)), pending: true };
       if (activeBrand && activeBrand !== "new") {
         return updateBrandAction({
           ...payload,
@@ -67,7 +69,7 @@ export function useBrandForm(
         toast.error(res.error);
         return;
       }
-      if (res.pending) toast.success("Đã gửi, chờ duyệt.");
+      if (res.pending) toast.success(send ? "Đã gửi lại, chờ duyệt." : "Đã gửi, chờ duyệt.");
       else toast.success(activeBrand === "new" ? "Đã tạo thương hiệu" : "Đã cập nhật thương hiệu");
       onClose();
       queryClient.invalidateQueries({ queryKey: ["brands"] });

@@ -35,6 +35,7 @@ import { Switch } from "@/shared/components/rex/ui/switch";
 import { Textarea } from "@/shared/components/rex/ui/textarea";
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { cn } from "@/shared/lib/utils";
 
@@ -56,11 +57,13 @@ export function BrandEditor({
   canDelete,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
   brand: Brand | null;
   canDelete: boolean;
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const [removing, startRemoving] = useTransition();
@@ -68,11 +71,17 @@ export function BrandEditor({
   const { form, saveMutation, handleUpload, uploading, onNameChange } = useBrandForm(
     brand ?? "new",
     // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    () => (brand ? router.refresh() : router.push("/admin/brands")),
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (brand) router.refresh();
+      else router.push("/admin/brands");
+    },
+    resubmit?.send,
   );
+  const isNew = resubmit ? resubmit.isCreate : !brand;
   const { control, formState, handleSubmit, reset, setValue } = form;
   const fileRef = useRef<HTMLInputElement>(null);
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing || uploading;
 
@@ -113,7 +122,7 @@ export function BrandEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : brand ? "Lưu thay đổi" : "Thêm thương hiệu"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : brand ? "Lưu thay đổi" : "Thêm thương hiệu"}
       </Button>
     </>
   );
@@ -122,14 +131,14 @@ export function BrandEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/brands"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/brands"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Thương hiệu
+          {resubmit ? "Yêu cầu" : "Thương hiệu"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {brand?.name ?? "Thêm thương hiệu"}
+          {resubmit ? "Sửa yêu cầu" : (brand?.name ?? "Thêm thương hiệu")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Thương hiệu" href={changeHref} />}
       </div>
@@ -152,7 +161,7 @@ export function BrandEditor({
                       maxLength={100}
                       onChange={(e) => {
                         // Thêm mới: đường dẫn chạy theo tên. Đang sửa: giữ nguyên đường dẫn.
-                        if (!brand) onNameChange(e.target.value);
+                        if (isNew) onNameChange(e.target.value);
                         field.onChange(e);
                       }}
                       aria-invalid={fieldState.invalid || undefined}
@@ -173,17 +182,17 @@ export function BrandEditor({
                     <Input
                       id="duong-dan"
                       {...field}
-                      readOnly={!!brand}
+                      readOnly={!isNew}
                       maxLength={100}
                       aria-invalid={fieldState.invalid || undefined}
-                      className={cn("font-mono", brand && "text-muted-foreground", FOCUS)}
+                      className={cn("font-mono", !isNew && "text-muted-foreground", FOCUS)}
                     />
                     {fieldState.error ? (
                       <FieldError>{fieldState.error.message}</FieldError>
                     ) : (
                       <FieldDescription className="[overflow-wrap:anywhere]">
                         Trang của hãng: /san-pham/{field.value || "…"}
-                        {brand && ". Không đổi được ở đây."}
+                        {!isNew && ". Không đổi được ở đây."}
                       </FieldDescription>
                     )}
                   </Field>
@@ -382,7 +391,7 @@ export function BrandEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {brand && (
+          {brand && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/san-pham/${brand.slug}`}

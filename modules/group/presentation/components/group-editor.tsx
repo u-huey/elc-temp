@@ -35,6 +35,7 @@ import { Switch } from "@/shared/components/rex/ui/switch";
 import { Textarea } from "@/shared/components/rex/ui/textarea";
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { cn } from "@/shared/lib/utils";
 
@@ -63,12 +64,14 @@ export function GroupEditor({
   canDelete,
   openChange = null,
   changeHref,
+  resubmit,
   childCategories,
 }: {
   group: Group | null;
   canDelete: boolean;
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
   childCategories: number | null;
 }) {
   const router = useRouter();
@@ -77,11 +80,17 @@ export function GroupEditor({
   const { form, saveMutation, handleUpload, uploading, onNameChange } = useGroupForm(
     group ?? "new",
     // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    () => (group ? router.refresh() : router.push("/admin/group-categories")),
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (group) router.refresh();
+      else router.push("/admin/group-categories");
+    },
+    resubmit?.send,
   );
+  const isNew = resubmit ? resubmit.isCreate : !group;
   const { control, formState, handleSubmit, reset, setValue } = form;
   const fileRef = useRef<HTMLInputElement>(null);
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing || uploading;
 
@@ -122,7 +131,7 @@ export function GroupEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : group ? "Lưu thay đổi" : "Thêm nhóm"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : group ? "Lưu thay đổi" : "Thêm nhóm"}
       </Button>
     </>
   );
@@ -131,14 +140,14 @@ export function GroupEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/group-categories"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/group-categories"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Nhóm danh mục
+          {resubmit ? "Yêu cầu" : "Nhóm danh mục"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {group?.name ?? "Thêm nhóm"}
+          {resubmit ? "Sửa yêu cầu" : (group?.name ?? "Thêm nhóm")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Nhóm" href={changeHref} />}
       </div>
@@ -161,7 +170,7 @@ export function GroupEditor({
                       maxLength={100}
                       onChange={(e) => {
                         // Thêm mới: đường dẫn chạy theo tên. Đang sửa: giữ nguyên đường dẫn.
-                        if (!group) onNameChange(e.target.value);
+                        if (isNew) onNameChange(e.target.value);
                         field.onChange(e);
                       }}
                       aria-invalid={fieldState.invalid || undefined}
@@ -182,17 +191,17 @@ export function GroupEditor({
                     <Input
                       id="duong-dan"
                       {...field}
-                      readOnly={!!group}
+                      readOnly={!isNew}
                       maxLength={100}
                       aria-invalid={fieldState.invalid || undefined}
-                      className={cn("font-mono", group && "text-muted-foreground", FOCUS)}
+                      className={cn("font-mono", !isNew && "text-muted-foreground", FOCUS)}
                     />
                     {fieldState.error ? (
                       <FieldError>{fieldState.error.message}</FieldError>
                     ) : (
                       <FieldDescription className="[overflow-wrap:anywhere]">
                         Trang nhóm: /san-pham/{field.value || "…"}
-                        {group && ". Không đổi được ở đây."}
+                        {!isNew && ". Không đổi được ở đây."}
                       </FieldDescription>
                     )}
                   </Field>
@@ -391,7 +400,7 @@ export function GroupEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {group && (
+          {group && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/san-pham/${group.slug}`}

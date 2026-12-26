@@ -37,6 +37,7 @@ import { Textarea } from "@/shared/components/rex/ui/textarea";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { uploadImageFile } from "@/shared/lib/upload-image";
 import { cn } from "@/shared/lib/utils";
 
@@ -67,6 +68,7 @@ export function CategoryEditor({
   canDelete,
   openChange = null,
   changeHref,
+  resubmit,
   linked,
 }: {
   category: CategoryWithGroup | null;
@@ -74,6 +76,7 @@ export function CategoryEditor({
   canDelete: boolean;
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
   linked: { products: number; projects: number } | null;
 }) {
   const mobile = useIsMobile();
@@ -83,11 +86,17 @@ export function CategoryEditor({
   const { form, saveMutation, handleUpload, uploading, onNameChange } = useCategoryForm(
     category ?? "new",
     // Thêm xong về danh sách; sửa xong tải lại trang để dựng form theo dữ liệu đã lưu.
-    () => (category ? router.refresh() : router.push("/admin/categories")),
+    () => {
+      if (resubmit) router.push(`/admin/changes/${resubmit.changeId}`);
+      else if (category) router.refresh();
+      else router.push("/admin/categories");
+    },
+    resubmit?.send,
   );
+  const isNew = resubmit ? resubmit.isCreate : !category;
   const { control, formState, handleSubmit, reset, setValue } = form;
   const fileRef = useRef<HTMLInputElement>(null);
-  const dirty = formState.isDirty;
+  const dirty = formState.isDirty || !!resubmit;
   const saving = saveMutation.isPending;
   const busy = saving || removing || uploading;
 
@@ -128,7 +137,7 @@ export function CategoryEditor({
         Bỏ thay đổi
       </Button>
       <Button onClick={save} disabled={!dirty || busy || !!openChange} className={cn("flex-1", FOCUS)}>
-        {saving ? "Đang lưu…" : category ? "Lưu thay đổi" : "Thêm danh mục"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : category ? "Lưu thay đổi" : "Thêm danh mục"}
       </Button>
     </>
   );
@@ -137,14 +146,14 @@ export function CategoryEditor({
     <>
       <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
         <Link
-          href="/admin/categories"
+          href={resubmit ? `/admin/changes/${resubmit.changeId}` : "/admin/categories"}
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }), "-ml-3 w-fit", FOCUS)}
         >
           <ArrowLeftIcon aria-hidden />
-          Danh mục
+          {resubmit ? "Yêu cầu" : "Danh mục"}
         </Link>
         <h1 className="text-3xl font-normal tracking-tight text-pretty">
-          {category?.name ?? "Thêm danh mục"}
+          {resubmit ? "Sửa yêu cầu" : (category?.name ?? "Thêm danh mục")}
         </h1>
         {openChange && <OpenChangeAlert change={openChange} noun="Danh mục" href={changeHref} />}
       </div>
@@ -167,7 +176,7 @@ export function CategoryEditor({
                       maxLength={100}
                       onChange={(e) => {
                         // Thêm mới: đường dẫn chạy theo tên. Đang sửa: giữ nguyên đường dẫn.
-                        if (!category) onNameChange(e.target.value);
+                        if (isNew) onNameChange(e.target.value);
                         field.onChange(e);
                       }}
                       aria-invalid={fieldState.invalid || undefined}
@@ -208,17 +217,17 @@ export function CategoryEditor({
                     <Input
                       id="duong-dan"
                       {...field}
-                      readOnly={!!category}
+                      readOnly={!isNew}
                       maxLength={100}
                       aria-invalid={fieldState.invalid || undefined}
-                      className={cn("font-mono", category && "text-muted-foreground", FOCUS)}
+                      className={cn("font-mono", !isNew && "text-muted-foreground", FOCUS)}
                     />
                     {fieldState.error ? (
                       <FieldError>{fieldState.error.message}</FieldError>
                     ) : (
                       <FieldDescription className="[overflow-wrap:anywhere]">
                         Trang danh mục: /san-pham/{field.value || "…"}
-                        {category && ". Không đổi được ở đây."}
+                        {!isNew && ". Không đổi được ở đây."}
                       </FieldDescription>
                     )}
                   </Field>
@@ -417,7 +426,7 @@ export function CategoryEditor({
             </p>
             <div className="flex gap-2">{saveButtons}</div>
           </div>
-          {category && (
+          {category && !resubmit && (
             <div className="flex flex-col gap-2 rounded-xl bg-card p-6">
               <a
                 href={`/san-pham/${category.slug}`}

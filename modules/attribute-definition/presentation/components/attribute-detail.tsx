@@ -33,6 +33,7 @@ import { cn } from "@/shared/lib/utils";
 
 import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+import type { Resubmit } from "@/modules/change/presentation/resubmit";
 
 import { DATA_TYPE_LABELS, parseOptions } from "../../application/attributeList";
 import type { AttributeDataType, AttributeDefinition } from "../../domain/types";
@@ -75,6 +76,7 @@ export function AttributeDetail({
   canDelete,
   openChange = null,
   changeHref,
+  resubmit,
 }: {
   definition: AttributeDefinition | null;
   categories: { id: string; name: string }[];
@@ -82,6 +84,7 @@ export function AttributeDetail({
   canDelete: boolean;
   openChange?: OpenChange | null;
   changeHref?: string;
+  resubmit?: Resubmit;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -101,10 +104,11 @@ export function AttributeDetail({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const isNew = !definition;
+  const isNew = resubmit ? resubmit.isCreate : !definition;
   const keys = Object.keys(initial) as (keyof typeof initial)[];
   const dirty =
-    isNew ||
+    !definition ||
+    !!resubmit ||
     keys.some((k) => values[k] !== initial[k]) ||
     isRequired !== definition.isRequired ||
     !sameIds(categoryIds, definition.categoryIds);
@@ -136,6 +140,12 @@ export function AttributeDetail({
     }
     startSaving(async () => {
       const { code, dataType, ...editable } = parsed.data;
+      if (resubmit) {
+        const sent = await resubmit.send(isNew ? parsed.data : editable);
+        if (sent.error) return void toast.error(sent.error);
+        toast.success("Đã gửi lại, chờ duyệt.");
+        return close();
+      }
       const res = definition
         ? await updateAttributeDefinitionAction({ id: definition.id, ...editable })
         : await createAttributeDefinitionAction({ code, dataType, ...editable });
@@ -170,7 +180,7 @@ export function AttributeDetail({
 
   const actions = (close: () => void) => (
     <>
-      {!isNew && canDelete && (
+      {definition && canDelete && (
         <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <Button
             variant="ghost"
@@ -210,7 +220,7 @@ export function AttributeDetail({
         disabled={!dirty || saving || !!openChange}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
-        {saving ? "Đang lưu…" : isNew ? "Thêm thuộc tính" : "Lưu thay đổi"}
+        {saving ? "Đang lưu…" : resubmit ? "Gửi lại" : isNew ? "Thêm thuộc tính" : "Lưu thay đổi"}
       </Button>
     </>
   );
@@ -242,7 +252,7 @@ export function AttributeDetail({
 
   return (
     <RowDetail
-      title={definition?.name ?? "Thêm thuộc tính"}
+      title={resubmit ? "Sửa yêu cầu" : (definition?.name ?? "Thêm thuộc tính")}
       description={definition?.code}
       actions={actions}
       closeHref={closeHref}

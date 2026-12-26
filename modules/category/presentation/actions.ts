@@ -130,7 +130,7 @@ export async function getCategoriesAction(filter?: CategoryFilter) {
     if (filter?.includeDeleted) params.set("include_deleted", "true");
 
     const res = await fetch(`${GO_API_URL}/categories?${params.toString()}`, {
-      cache: "no-store",
+      cache: "no-store", headers: filter?.includeDeleted ? await authHeaders() : undefined,
     });
     if (!res.ok) {
       return { data: [] as CategoryWithGroup[], error: await extractErrorMessage(res, "Failed to fetch categories") };

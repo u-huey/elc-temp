@@ -66,7 +66,7 @@ export async function getProductLinesAction(filter?: ProductLineFilter) {
     if (filter?.includeDeleted) params.set("include_deleted", "true");
 
     const res = await fetch(`${GO_API_URL}/product-lines?${params.toString()}`, {
-      cache: "no-store",
+      cache: "no-store", headers: filter?.includeDeleted ? await authHeaders() : undefined,
     });
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res, "Không thể tải danh sách dòng sản phẩm") };

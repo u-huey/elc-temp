@@ -76,7 +76,7 @@ export async function getPagesAction(options?: { isPublished?: boolean }) {
   try {
     const params = new URLSearchParams();
     if (options?.isPublished !== undefined) params.set("is_published", String(options.isPublished));
-    const res = await fetch(`${GO_API_URL}/pages?${params.toString()}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/pages?${params.toString()}`, { cache: "no-store", headers: options?.isPublished === true ? undefined : await authHeaders() });
     if (!res.ok) {
       return { data: [], error: await extractErrorMessage(res, "Không thể tải danh sách trang") };
     }
@@ -219,7 +219,7 @@ export async function getPageByIdAction(id: string) {
     return { data: null as Page | null, error: null };
   }
   try {
-    const res = await fetch(`${GO_API_URL}/pages/${id}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/pages/${id}`, { cache: "no-store", headers: await authHeaders() });
     if (res.status === 404) {
       return { data: null, error: null };
     }

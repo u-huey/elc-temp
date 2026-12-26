@@ -101,7 +101,7 @@ export async function getNewsAction(options?: NewsFilter) {
   }
   try {
     const params = buildNewsFilterParams(options);
-    const res = await fetch(`${GO_API_URL}/news?${params.toString()}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/news?${params.toString()}`, { cache: "no-store", headers: options?.isPublished === true ? undefined : await authHeaders() });
     if (!res.ok) {
       return { data: [] as News[], error: await extractErrorMessage(res, "Failed to fetch news") };
     }
@@ -120,7 +120,7 @@ export async function countNewsAction(options?: NewsFilter) {
   }
   try {
     const params = buildNewsFilterParams(options);
-    const res = await fetch(`${GO_API_URL}/news/count?${params.toString()}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/news/count?${params.toString()}`, { cache: "no-store", headers: options?.isPublished === true ? undefined : await authHeaders() });
     if (!res.ok) {
       return { data: 0, error: await extractErrorMessage(res, "Failed to count news") };
     }
@@ -245,7 +245,7 @@ export async function getNewsByIdAction(id: string) {
     return { data: null, error: null };
   }
   try {
-    const res = await fetch(`${GO_API_URL}/news/${id}`, { cache: "no-store" });
+    const res = await fetch(`${GO_API_URL}/news/${id}`, { cache: "no-store", headers: await authHeaders() });
     if (res.status === 404) {
       return { data: null, error: null };
     }

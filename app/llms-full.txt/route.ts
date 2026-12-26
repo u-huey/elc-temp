@@ -57,7 +57,7 @@ export async function GET() {
     getGroupsAction(),
     getProductsAction({ status: PRODUCT_STATUS.PUBLISHED }),
     getServicesAction({ isPublished: true }),
-    getPagesAction(),
+    getPagesAction({ isPublished: true }),
     getProjectsAction({ isPublished: true }),
     getProjectTypesAction(),
     getNewsAction({ isPublished: true }),

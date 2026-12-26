@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 
+import { DeletedLink } from "@/modules/change/presentation/components/deleted-link";
 import {
   attributeListHref,
   buildAttributeList,
@@ -62,14 +63,17 @@ export async function AttributesRex({
     <>
       <div className="flex flex-wrap items-end justify-between gap-3 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Thuộc tính sản phẩm</h1>
-        <Link
-          href={attributeListHref(params, { id: NEW_ID })}
-          scroll={false}
-          className={cn(buttonVariants({ size: "sm" }), FOCUS)}
-        >
-          <PlusIcon aria-hidden />
-          Thêm thuộc tính
-        </Link>
+        <div className="flex flex-wrap items-center gap-2">
+          <DeletedLink kind="attribute_definition" />
+          <Link
+            href={attributeListHref(params, { id: NEW_ID })}
+            scroll={false}
+            className={cn(buttonVariants({ size: "sm" }), FOCUS)}
+          >
+            <PlusIcon aria-hidden />
+            Thêm thuộc tính
+          </Link>
+        </div>
       </div>
 
       <section

@@ -655,6 +655,9 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 .rex-prose pre code { background: none; padding: 0; }
 
 [data-ui="rex"] .detail-rail { position: sticky; top: calc(var(--header-h) + 0.375rem); max-height: calc(100svh - var(--header-h) - 0.75rem); overflow-y: auto; overscroll-behavior: contain; }
+[data-ui="rex"] .heading-anchor { display: inline-block; width: 1.5rem; height: 1.5rem; margin-left: 0.25rem; vertical-align: middle; background: currentColor; opacity: 0; transition: opacity var(--dur-fast) ease; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") center / 0.875rem no-repeat; }
+[data-ui="rex"] h2:hover > .heading-anchor, [data-ui="rex"] .heading-anchor:focus-visible { opacity: 0.6; }
+@media (hover: none) { [data-ui="rex"] .heading-anchor { opacity: 0.6; } }
 [data-ui="rex"] .detail-collapse { height: var(--collapsible-panel-height); overflow: hidden; transition: height var(--dur-sheet) var(--ease-sheet); }
 [data-ui="rex"] .detail-collapse[data-starting-style], [data-ui="rex"] .detail-collapse[data-ending-style] { height: 0; }
 @media (prefers-reduced-motion: reduce) { [data-ui="rex"] .detail-collapse { transition: none; } }

@@ -33,4 +33,20 @@ describe("mục lục trang đọc", () => {
     const out = renderToStaticMarkup(<DocBody html={html} toc={toc} />);
     expect(out).toContain("[&amp;_a]:min-h-11");
   });
+
+  it("bài dưới 2 tiêu đề thì không có mục lục", () => {
+    expect(renderToStaticMarkup(<DocTocRail items={toc.slice(0, 1)} />)).toBe("");
+    expect(renderToStaticMarkup(<DocBody html={html} toc={toc.slice(0, 1)} />)).not.toContain("Trên trang này");
+  });
+
+  it("cạnh mỗi H2 có một liên kết tới chính nó, H3 thì không", () => {
+    const out = renderToStaticMarkup(<DocBody html={html} toc={toc} />);
+    expect(out).toContain('<h2 id="mot">Một<a class="heading-anchor" href="#mot" aria-label="Liên kết tới mục: Một"></a></h2>');
+    expect(out).toContain('<h3 id="hai">Hai</h3>');
+  });
+
+  it("khối gập phẳng: không viền bao quanh, không nền", () => {
+    const box = renderToStaticMarkup(<DocBody html={html} toc={toc} />).match(/<div[^>]*data-slot="collapsible"[^>]*>/)![0];
+    expect(box).not.toMatch(/rounded|bg-card|border-border pane3|"border /);
+  });
 });

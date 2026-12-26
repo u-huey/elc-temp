@@ -31,6 +31,9 @@ import { Textarea } from "@/shared/components/rex/ui/textarea";
 import { useIsMobile } from "@/shared/hooks/use-mobile";
 import { cn } from "@/shared/lib/utils";
 
+import type { OpenChange } from "@/modules/change/domain/types";
+import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
+
 import { DATA_TYPE_LABELS, parseOptions } from "../../application/attributeList";
 import type { AttributeDataType, AttributeDefinition } from "../../domain/types";
 import { createAttributeDefinitionSchema } from "../../domain/validators";
@@ -46,7 +49,8 @@ const FOCUS =
   "focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus";
 const LABEL = "font-normal text-muted-foreground";
 
-/** Gắn thêm và gỡ bớt danh mục (API tách khỏi tạo/sửa). Trả lỗi đầu tiên gặp phải. */
+const sameIds = (a: string[], b: string[]) => [...a].sort().join() === [...b].sort().join();
+
 async function syncCategories(id: string, before: string[], after: string[]) {
   const added = after.filter((c) => !before.includes(c));
   if (added.length > 0) {
@@ -69,11 +73,15 @@ export function AttributeDetail({
   categories,
   closeHref,
   canDelete,
+  openChange = null,
+  changeHref,
 }: {
   definition: AttributeDefinition | null;
   categories: { id: string; name: string }[];
   closeHref: string;
   canDelete: boolean;
+  openChange?: OpenChange | null;
+  changeHref?: string;
 }) {
   const router = useRouter();
   const mobile = useIsMobile();
@@ -99,7 +107,7 @@ export function AttributeDetail({
     isNew ||
     keys.some((k) => values[k] !== initial[k]) ||
     isRequired !== definition.isRequired ||
-    [...categoryIds].sort().join() !== [...definition.categoryIds].sort().join();
+    !sameIds(categoryIds, definition.categoryIds);
   const set = (key: keyof typeof initial) => (v: string) => {
     setValues((cur) => ({ ...cur, [key]: v }));
     setErrors((cur) => ({ ...cur, [key]: "" }));
@@ -107,6 +115,7 @@ export function AttributeDetail({
   const hasOptions = values.dataType === "select" || values.dataType === "multiselect";
 
   function save(close: () => void) {
+    if (openChange) return;
     const parsed = createAttributeDefinitionSchema.safeParse({
       categoryIds,
       code: values.code.trim(),
@@ -126,16 +135,19 @@ export function AttributeDetail({
       return;
     }
     startSaving(async () => {
-      const { categoryIds: selected, code, dataType, ...editable } = parsed.data;
+      const { code, dataType, ...editable } = parsed.data;
       const res = definition
         ? await updateAttributeDefinitionAction({ id: definition.id, ...editable })
         : await createAttributeDefinitionAction({ code, dataType, ...editable });
+      if (res.pending) {
+        toast.success("Đã gửi, chờ duyệt.");
+        return close();
+      }
       if (res.error || !res.data) return void toast.error(res.error ?? "Chưa lưu được.");
-      const linkError = await syncCategories(
-        res.data.id,
-        definition?.categoryIds ?? [],
-        selected,
-      );
+      const selected = editable.categoryIds;
+      const linkError = sameIds(res.data.categoryIds, selected)
+        ? null
+        : await syncCategories(res.data.id, definition?.categoryIds ?? [], selected);
       if (linkError) toast.error(`Đã lưu thuộc tính nhưng danh mục chưa đổi hết: ${linkError}`);
       else toast.success(isNew ? "Đã thêm thuộc tính." : "Đã lưu thuộc tính.");
       // Thêm mới thì đóng kể cả khi gắn danh mục lỗi, để bấm lại không tạo trùng mã.
@@ -150,7 +162,7 @@ export function AttributeDetail({
       const res = await deleteAttributeDefinitionAction(definition.id);
       if (res.error) return void toast.error(res.error);
       setConfirmDelete(false);
-      toast.success("Đã xoá thuộc tính.");
+      toast.success(res.pending ? "Đã gửi yêu cầu xoá, chờ duyệt." : "Đã xoá thuộc tính.");
       // Danh sách tải lại làm khung này bị gỡ trước khi kịp đóng, nên tự bỏ `?id=`.
       router.replace(closeHref, { scroll: false });
     });
@@ -163,7 +175,7 @@ export function AttributeDetail({
           <Button
             variant="ghost"
             onClick={() => setConfirmDelete(true)}
-            disabled={saving}
+            disabled={saving || !!openChange}
             className={cn("mr-auto text-destructive hover:text-destructive", FOCUS)}
           >
             Xoá thuộc tính
@@ -195,7 +207,7 @@ export function AttributeDetail({
       </Button>
       <Button
         onClick={() => save(close)}
-        disabled={!dirty || saving}
+        disabled={!dirty || saving || !!openChange}
         className={cn("flex-1 sm:flex-none", FOCUS)}
       >
         {saving ? "Đang lưu…" : isNew ? "Thêm thuộc tính" : "Lưu thay đổi"}
@@ -235,6 +247,7 @@ export function AttributeDetail({
       actions={actions}
       closeHref={closeHref}
     >
+      {openChange && <OpenChangeAlert change={openChange} noun="Thuộc tính" href={changeHref} />}
       <FieldGroup className="gap-5">
         {textField("name", "Tên thuộc tính", {
           maxLength: 150,

@@ -1,3 +1,4 @@
+import { ArchiveRestoreIcon } from "lucide-react";
 import { notFound, redirect } from "next/navigation";
 
 import { authRepo } from "@/modules/auth/infrastructure/authRepo";
@@ -11,6 +12,7 @@ import { ProductChangeList } from "@/modules/catalog/presentation/components/pro
 import { ProductEditor } from "@/modules/catalog/presentation/components/product-editor";
 import { getProductLinesAction } from "@/modules/product-line/presentation/actions";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
+import { Alert, AlertDescription, AlertTitle } from "@/shared/components/rex/ui/alert";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import {
   Breadcrumb,
@@ -25,10 +27,12 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/shared/compo
 import { Skeleton } from "@/shared/components/rex/ui/skeleton";
 import { formatDateTime } from "@/shared/lib/format";
 
-import { ACTION_LABEL, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
+import { catalogRows } from "../../application/catalogDiff";
+import { ACTION_LABEL, CATALOG_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
 import { productLineDraft } from "../../application/draft";
 import { getChangeAction } from "../actions";
+import { catalogNames } from "../catalogNames";
 import { ChangeAuthorActions } from "./change-author-actions";
 import { ChangeDecision } from "./change-decision";
 import { ProductLineResubmit } from "./product-line-resubmit";
@@ -74,10 +78,14 @@ export async function ChangeDetailRex({
         attributes: byId(definitions.data.map((d) => ({ id: d.id, name: [d.groupLabel, d.name].filter(Boolean).join(" · ") }))),
       })
     : [];
-  const rows = diffFields(change.action, change.before, change.payload, {
-    brand_id: byId(brands.data),
-    category_id: byId(categories.data),
-  });
+  const revives = change.action === "create" && !!change.before?.deleted_at;
+  const shownAs = revives ? "update" : change.action;
+  const rows = CATALOG_ENTITIES.has(change.entityType)
+    ? catalogRows(shownAs, change.before, change.payload, await catalogNames())
+    : diffFields(change.action, change.before, change.payload, {
+        brand_id: byId(brands.data),
+        category_id: byId(categories.data),
+      });
   const isAuthor = change.authors.includes(user.id);
   const open = change.status === "pending" || change.status === "rejected";
   const editable =
@@ -139,6 +147,16 @@ export async function ChangeDetailRex({
         </div>
       </div>
 
+      {revives && (
+        <Alert>
+          <ArchiveRestoreIcon aria-hidden />
+          <AlertTitle>Khôi phục mục đã xoá</AlertTitle>
+          <AlertDescription>
+            Đường dẫn này thuộc một mục đã xoá. Duyệt là khôi phục mục đó và ghi đè các trường bên dưới.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {change.status === "rejected" && change.reason && (
         <Card>
           <CardHeader>
@@ -150,11 +168,11 @@ export async function ChangeDetailRex({
 
       <Card>
         <CardHeader>
-          <CardTitle>{change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
+          <CardTitle>{revives ? "Trường bị ghi đè" : change.action === "update" ? "Trường thay đổi" : "Nội dung"}</CardTitle>
         </CardHeader>
         <CardContent>
           {(isProduct ? productRows : rows).length === 0 ? (
-            <p className="text-sm text-muted-foreground">Không có trường nào đổi.</p>
+            <p className="text-sm text-muted-foreground">{revives ? "Không trường nào bị ghi đè." : "Không có trường nào đổi."}</p>
           ) : isProduct ? (
             <ProductChangeList changes={productRows} labels={change.action === "update" ? ["Trước", "Sau"] : undefined} />
           ) : (
@@ -162,19 +180,19 @@ export async function ChangeDetailRex({
               {rows.map((row) => (
                 <div key={row.key} className="grid min-w-0 gap-1 @xl:grid-cols-4 @xl:gap-4">
                   <dt className="text-sm text-muted-foreground">{row.label}</dt>
-                  {change.action === "update" ? (
+                  {shownAs === "update" ? (
                     <>
-                      <dd className="min-w-0 break-words @xl:col-span-3 @3xl:col-span-1">
+                      <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3 @3xl:col-span-1">
                         <span className="block text-xs text-muted-foreground">Trước</span>
                         {row.before}
                       </dd>
-                      <dd className="min-w-0 break-words @xl:col-span-3 @xl:col-start-2 @3xl:col-span-2 @3xl:col-start-auto">
+                      <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3 @xl:col-start-2 @3xl:col-span-2 @3xl:col-start-auto">
                         <span className="block text-xs text-muted-foreground">Sau</span>
                         {row.after}
                       </dd>
                     </>
                   ) : (
-                    <dd className="min-w-0 break-words @xl:col-span-3">{row.after ?? row.before}</dd>
+                    <dd className="min-w-0 break-words whitespace-pre-line @xl:col-span-3">{row.after ?? row.before}</dd>
                   )}
                 </div>
               ))}

@@ -11,6 +11,8 @@ export const ENTITY_LABEL: Record<string, string> = {
   attribute_definition: "Thuộc tính",
 };
 
+export const CATALOG_ENTITIES = new Set(["brand", "category", "category_group", "attribute_definition"]);
+
 export const ACTION_LABEL: Record<ChangeAction, string> = {
   create: "Thêm",
   update: "Sửa",

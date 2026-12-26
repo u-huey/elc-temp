@@ -117,6 +117,11 @@ const ID_LISTS = new Set(["category_ids", "brand_ids", "service_ids", "project_i
 const IMAGE_KEYS = new Set(["images", "image", "image_url", "logo_url"]);
 const DOC_KEYS = new Set(["content", "description"]);
 const EMPTY = "—";
+const KEPT_ON_REVIVE: Record<string, string[]> = {
+  category: ["project_type_ids"],
+  category_group: ["categories"],
+  project_type: ["categories", "project_ids"],
+};
 
 type Node = { type?: string; text?: string; content?: Node[] };
 type Child = { name: string; project_type_ids?: string[] | null };
@@ -216,10 +221,12 @@ export function catalogRows(
   entity = "attribute_definition",
 ): FieldDiff[] {
   const removing = action === "delete" || action === "restore";
-  const source = (removing ? before : payload) ?? {};
+  const revives = action === "create" && !!before?.deleted_at;
+  const kept = revives ? (KEPT_ON_REVIVE[entity] ?? []) : [];
+  const source = (removing ? before : revives ? { ...before, ...payload } : payload) ?? {};
   const labels = ENTITY_LABELS[entity] ?? LABELS;
   const rows = Object.keys(labels)
-    .filter((key) => key in source)
+    .filter((key) => key in source && !kept.includes(key))
     .flatMap((key): FieldDiff[] => {
       const label = entity !== "attribute_definition" && (key === "category_ids" || (key === "categories" && entity === "project")) ? "Danh mục" : labels[key];
       const row = { key, label, before: show(key, before?.[key], names, entity) };
@@ -230,7 +237,7 @@ export function catalogRows(
         const delta = key === "category_ids" && action === "update" && entity === "attribute_definition" ? moved(before?.[key], payload?.[key], names) : "";
         return [{ ...changed, after: after + delta }];
       }
-      if (action !== "update" || after === EMPTY) return [];
+      if ((action !== "update" && !revives) || after === EMPTY) return [];
       if (IMAGE_KEYS.has(key)) return sorted(before?.[key]) !== sorted(payload?.[key]) ? [changed] : [];
       const reformatted = DOC_KEYS.has(key) && sorted(before?.[key]) !== sorted(payload?.[key]);
       return reformatted ? [{ ...changed, after: `${after} (đổi định dạng)` }] : [];

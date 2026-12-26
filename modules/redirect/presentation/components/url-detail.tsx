@@ -36,9 +36,9 @@ const ACTION_TEXT: Record<
 > = {
   redirect: {
     button: "Chuyển tới…",
-    hint: "Khách vào địa chỉ này sẽ được chuyển (308) tới địa chỉ mới.",
-    confirm: "Tạo chuyển hướng",
-    done: "Đã tạo chuyển hướng.",
+    hint: "Chuyển hướng (308) được lưu vào nháp. Đưa lên ở trang Chuyển hướng thì khách mới được chuyển.",
+    confirm: "Lưu vào nháp",
+    done: "Đã lưu vào nháp. Đưa lên ở trang Chuyển hướng để có hiệu lực.",
   },
   gone: {
     button: "Gỡ 410",
@@ -110,7 +110,12 @@ export function UrlDetail({
         toast.error(res.error);
         return;
       }
-      toast.success(savedMessage(res, ACTION_TEXT[action].done));
+      toast.success(
+        savedMessage(res, ACTION_TEXT[action].done),
+        action === "redirect"
+          ? { action: { label: "Đến Chuyển hướng", onClick: () => router.push("/admin/redirects") } }
+          : undefined,
+      );
       // Trạng thái đổi nên khung này không còn đúng: về danh sách (giữ bộ lọc) và tải lại.
       router.replace(closeHref, { scroll: false });
       router.refresh();

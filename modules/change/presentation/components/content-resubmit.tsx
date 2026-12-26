@@ -16,7 +16,7 @@ import type { Page } from "@/modules/page/domain";
 import { PageEditor } from "@/modules/page/presentation/components/page-editor";
 import type { ProjectTypeWithCategories } from "@/modules/project-type/domain/types";
 import { ProjectTypeEditor } from "@/modules/project-type/presentation/components/project-type-editor";
-import { mapGoFacts, type GoFactsResponse } from "@/modules/project/application/projectPayload";
+import { mapGoFacts, type GoFactsResponse } from "@/modules/project/application/projectFacts";
 import type { ProjectWithCategory } from "@/modules/project/domain";
 import { ProjectEditor } from "@/modules/project/presentation/components/project-editor";
 import { effectiveBriefFields, parseBriefFields } from "@/modules/service/domain/brief-fields";

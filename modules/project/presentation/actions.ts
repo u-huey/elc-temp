@@ -8,7 +8,8 @@ import {
   ProjectWithCategory,
 } from "../domain/index";
 import { authHeaders } from "@/shared/lib/go-api";
-import { mapGoFacts, toProjectBody, type GoFactsResponse } from "../application/projectPayload";
+import { mapGoFacts, type GoFactsResponse } from "../application/projectFacts";
+import { toProjectBody } from "../application/projectPayload";
 import { isPending } from "@/modules/change/presentation/pending";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";

@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/trang-dang-xem" }));
 vi.mock("next/link", () => ({ default: ({ href, children, prefetch: _, ...r }: { href: string; children: React.ReactNode; prefetch?: boolean }) => <a href={href} {...r}>{children}</a> }));
 
 import type { Contact } from "@/modules/contact/domain";
+import { buttonVariants } from "@/shared/components/rex/ui/button";
 import { AskSubject, AskSubjectProvider, type AskSubjectValue } from "@/shared/providers/ask-subject-provider";
 import { ContactProvider } from "@/shared/providers/contact-provider";
 import { AskElc } from "../ask-elc";
@@ -71,14 +72,15 @@ describe("AskElc", () => {
     ]);
   });
 
-  it("mọi mục cùng một kiểu dòng: icon, nhãn, số bên phải, mũi tên", async () => {
+  it("các kênh là nút secondary cùng cỡ, cuối là một nút primary Gửi yêu cầu", async () => {
     await mount();
     await open();
-    expect(new Set(links().map((a) => a.className)).size).toBe(1);
-    expect(links()[0].className).toContain("min-h-12");
-    expect(links()[0].className).not.toMatch(/bg-primary|rounded-full/);
-    expect(links().map((a) => a.textContent)).toEqual(["Zalo0911 111 111", "Gọi điện0900 000 000", "Messenger", "Facebook", "Email", "Để ELC gọi lại"]);
-    expect(links().every((a) => a.closest("li") && a.querySelectorAll("svg").length === 2)).toBe(true);
+    const channels = links().slice(0, -1);
+    expect(new Set(channels.map((a) => a.className)).size).toBe(1);
+    expect(channels[0].className).toBe(buttonVariants({ variant: "secondary", size: "lg", className: "w-full" }));
+    expect(links().at(-1)!.className).toBe(buttonVariants({ size: "lg", className: "w-full" }));
+    expect(links().map((a) => a.textContent)).toEqual(["Zalo", "Gọi điện 0900 000 000", "Messenger", "Facebook", "Email", "Gửi yêu cầu"]);
+    expect(channels.every((a) => a.querySelector("svg"))).toBe(true);
   });
 
   it("logo mang màu thương hiệu, điện thoại nằm trên ô xanh gọi", async () => {
@@ -116,7 +118,7 @@ describe("AskElc", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     await mount({ kind: "service", id: "s1", name: "Lắp máy lạnh", slug: "lap", line: "thi-cong", briefPrompts: ["Địa chỉ"] });
     await open();
-    expect(links()[0].textContent).toBe("Zalo0911 111 111");
+    expect(links()[0].textContent).toBe("Zalo");
     expect(links()[0].className).toBe(links()[1].className);
     act(() => links()[1].click());
     expect(track).toHaveBeenLastCalledWith(expect.objectContaining({ channel: "hotline", context: { serviceSlug: "lap", serviceLine: "thi-cong", ctaPlacement: "ask-sheet" } }));

@@ -12,8 +12,8 @@ import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { notFound } from "next/navigation";
 import { ProjectDetailRex } from "@/shared/components/rex/project/project-detail-rex";
-import { Breadcrumbs as BreadcrumbsRex } from "@/shared/components/rex/blocks/breadcrumbs";
-import { Prose } from "@/shared/components/rex/blocks/prose";
+import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
+import { renderProse } from "@/shared/components/rex/blocks/prose";
 import { ShareButton as ShareButtonRex } from "@/shared/components/rex/blocks/share-button";
 import { buildFactRows,hasTypedFacts } from "@/modules/project/domain/facts-display";
 
@@ -130,7 +130,11 @@ async function ProjectDetailView({
   const displayCategory =
     project.categories?.[0]?.name || project.projectType?.name || "Dự án";
 
-  const { data: { prev, next } } = await getAdjacentProjectsAction(project.id, project.projectTypeId);
+  const path = `/du-an/${project.slug}`;
+  const [{ data: { prev, next } }, directory] = await Promise.all([
+    getAdjacentProjectsAction(project.id, project.projectTypeId),
+    getSiteDirectory({ group: "projects", href: path, title: project.title }),
+  ]);
 
   const projectSchema = SEOSchema.getProject({
     title: project.title,
@@ -159,30 +163,32 @@ async function ProjectDetailView({
           },
         ]
       : []),
-    { label: project.title, active: true },
+    { label: project.title },
   ];
 
-const facts = hasTypedFacts(project.facts) ? buildFactRows(project) : [];
+  const facts = hasTypedFacts(project.facts) ? buildFactRows(project) : [];
   return (
-    <ProjectDetailRex
-      title={project.title}
-      titleAlign={project.titleAlign}
-      categoryLabel={displayCategory}
-      images={images}
-      facts={facts}
-      body={<Prose content={project.description} fallbackAlt={project.title} />}
-      prev={prev ? { title: prev.title, href: `/du-an/${prev.slug}` } : null}
-      next={next ? { title: next.title, href: `/du-an/${next.slug}` } : null}
-      share={<ShareButtonRex url={`${BASE_URL}/du-an/${project.slug}`} title={project.title} />}
-      related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} />}
-      breadcrumbs={<BreadcrumbsRex items={breadcrumbItems} />}
-    >
+    <>
       <TrackView entityType="project" entityId={project.id} entityName={project.title} />
       <ProjectLeadFloatingBar projectId={project.id} entityName={project.title} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", "@graph": [projectSchema, webPageSchema] }) }}
       />
-    </ProjectDetailRex>
+      <ProjectDetailRex
+        title={project.title}
+        crumbs={breadcrumbItems}
+        categoryLabel={displayCategory}
+        images={images}
+        facts={facts}
+        body={renderProse(project.description, project.title)}
+        prev={prev ? { title: prev.title, href: `/du-an/${prev.slug}` } : null}
+        next={next ? { title: next.title, href: `/du-an/${next.slug}` } : null}
+        share={<ShareButtonRex url={`${BASE_URL}${path}`} title={project.title} className="border-transparent bg-transparent" />}
+        related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} />}
+        directory={directory}
+        current={path}
+      />
+    </>
   );
 }

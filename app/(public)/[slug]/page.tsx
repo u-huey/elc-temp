@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getPageBySlugAction } from "@/modules/page/presentation/actions";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
+import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
 import { DetailShell } from "@/shared/components/rex/patterns/detail-shell";
 import { DocBody } from "@/shared/components/rex/patterns/doc-toc";
 import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
@@ -47,7 +49,7 @@ export default async function StaticPage({ params }: PageProps) {
   const publishedAt = new Date(page.createdAt || "2026-06-10T00:00:00.000Z").toISOString();
   const path = `/${slug}`;
   const directory = await getSiteDirectory({ group: "pages", href: path, title: page.title });
-  const body = renderProse(page.content, page.title);
+  const body = renderProse(await resolveContentVariablesInDoc(page.content, resolveContentVariablesAction), page.title);
 
   return (
     <DetailShell

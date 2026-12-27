@@ -18,7 +18,8 @@ import { BASE_URL } from "@/shared/lib/seo-schema";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { notFound } from "next/navigation";
 import { getFAQsAction } from "@/modules/faq";
-import { Prose } from "@/shared/components/rex/blocks/prose";
+import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
 import { ServiceDetailRex } from "@/shared/components/rex/service/service-detail-rex";
 
 interface PageProps {
@@ -80,15 +81,21 @@ export default async function ServiceSlugPage({ params }: PageProps) {
   const service = await getCachedService(slug);
   if (!service || !service.isPublished) notFound();
 
-const [{ data: faqs }, { data: published }] = await Promise.all([
+  const path = `/dich-vu/${slug}`;
+  const [{ data: faqs }, { data: published }, directory] = await Promise.all([
     getFAQsAction("service", service.id),
     getServicesAction({ isPublished: true }),
+    getSiteDirectory({ group: "services", href: path, title: service.title }),
   ]);
   const related = published.filter((s) => s.line === service.line && s.id !== service.id).slice(0, 3);
   return (
-    <ServiceDetailRex service={service} faqs={faqs} related={related}>
-      {service.content ? <Prose content={service.content} fallbackAlt={service.title} /> : null}
-    </ServiceDetailRex>
+    <ServiceDetailRex
+      service={service}
+      faqs={faqs}
+      related={related}
+      body={service.content ? renderProse(service.content, service.title) : undefined}
+      directory={directory}
+      current={path}
+    />
   );
 }
-

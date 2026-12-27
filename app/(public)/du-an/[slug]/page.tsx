@@ -14,6 +14,8 @@ import { notFound } from "next/navigation";
 import { ProjectDetailRex } from "@/shared/components/rex/project/project-detail-rex";
 import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
+import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
 import { ShareButton as ShareButtonRex } from "@/shared/components/rex/blocks/share-button";
 import { buildFactRows,hasTypedFacts } from "@/modules/project/domain/facts-display";
 
@@ -24,7 +26,7 @@ interface ProjectDetailPageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-function metadataForEntity(entity: ResolvedProjectEntity, slug: string): Metadata {
+async function metadataForEntity(entity: ResolvedProjectEntity, slug: string): Promise<Metadata> {
   if (!entity) return {};
 
   const pageUrl = `${BASE_URL}/du-an/${slug}`;
@@ -61,7 +63,7 @@ function metadataForEntity(entity: ResolvedProjectEntity, slug: string): Metadat
 
   const project = entity.data;
   const title = project.metaTitle || `${project.title} | ${SITE_NAME}`;
-  const description = project.metaDescription || excerptFromRichText(project.description);
+  const description = project.metaDescription || excerptFromRichText(await resolveContentVariablesInDoc(project.description, resolveContentVariablesAction));
   const image = primaryImageUrl(project.images);
   return {
     title,
@@ -136,10 +138,11 @@ async function ProjectDetailView({
     getSiteDirectory({ group: "projects", href: path, title: project.title }),
   ]);
 
+  const content = await resolveContentVariablesInDoc(project.description, resolveContentVariablesAction);
   const projectSchema = SEOSchema.getProject({
     title: project.title,
     slug: project.slug,
-    description: excerptFromRichText(project.description),
+    description: excerptFromRichText(content),
     images: project.images,
     province: project.facts.province ? provinceLabel(project.facts.province) : undefined,
     serviceTypes: (project.services ?? []).map((s) => s.title),
@@ -181,7 +184,7 @@ async function ProjectDetailView({
         categoryLabel={displayCategory}
         images={images}
         facts={facts}
-        body={renderProse(project.description, project.title)}
+        body={renderProse(content, project.title)}
         prev={prev ? { title: prev.title, href: `/du-an/${prev.slug}` } : null}
         next={next ? { title: next.title, href: `/du-an/${next.slug}` } : null}
         share={<ShareButtonRex url={`${BASE_URL}${path}`} title={project.title} className="border-transparent bg-transparent" />}

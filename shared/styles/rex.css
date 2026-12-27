@@ -451,6 +451,8 @@ html:has([data-ui="rex"]) { --contact-call: oklch(0.72 0.17 145); }
 [data-ui="rex"] .contact-pane__link > svg { flex: none; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; }
 html:has([data-ui="rex"]) .call-tile { display: grid; flex: none; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 0.375rem; background: var(--contact-call); color: color-mix(in oklab, var(--color-black) 82%, var(--contact-call)); }
 html:has([data-ui="rex"]) .call-tile svg { width: 1rem; height: 1rem; fill: currentColor; stroke-width: 1.5; }
+html:has([data-ui="rex"]) .call-tile--round { width: 1.25rem; height: 1.25rem; border-radius: 999px; }
+html:has([data-ui="rex"]) .call-tile--round svg { width: 0.75rem; height: 0.75rem; }
 [data-ui="rex"] .contact-pane__link span:not(.call-tile) { font-weight: 500; }
 [data-ui="rex"] .contact-pane__link small { margin-left: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted-foreground); font-size: 0.875rem; }
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { getBranchBySlugAction } from "@/modules/branch/presentation/actions";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
+import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
 import { notFound } from "next/navigation";
 import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
@@ -25,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = branch.metaTitle || `${branch.name} | Điện máy ELC`;
   const description =
-    branch.metaDescription || excerptFromRichText(branch.description) || branch.address;
+    branch.metaDescription || excerptFromRichText(await resolveContentVariablesInDoc(branch.description, resolveContentVariablesAction)) || branch.address;
   const image = primaryImageUrl(branch.images);
   const pageUrl = `${BASE_URL}/thong-tin/${slug}`;
 
@@ -86,7 +88,7 @@ export default async function BranchDetail({ params }: Props) {
         phone={branch.phone || undefined}
         email={branch.email || undefined}
         mapSrc={embed ? getZoomedUrl(embed, "15") : undefined}
-        body={renderProse(branch.description, branch.name)}
+        body={renderProse(await resolveContentVariablesInDoc(branch.description, resolveContentVariablesAction), branch.name)}
         directory={directory}
         current={path}
       />

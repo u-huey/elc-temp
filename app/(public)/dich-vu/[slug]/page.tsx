@@ -19,6 +19,8 @@ import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { notFound } from "next/navigation";
 import { getFAQsAction } from "@/modules/faq";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
+import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
 import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
 import { ServiceDetailRex } from "@/shared/components/rex/service/service-detail-rex";
 
@@ -93,7 +95,7 @@ export default async function ServiceSlugPage({ params }: PageProps) {
       service={service}
       faqs={faqs}
       related={related}
-      body={service.content ? renderProse(service.content, service.title) : undefined}
+      body={service.content ? renderProse(await resolveContentVariablesInDoc(service.content, resolveContentVariablesAction), service.title) : undefined}
       directory={directory}
       current={path}
     />

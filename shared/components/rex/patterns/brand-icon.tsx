@@ -19,9 +19,9 @@ export function BrandIcon({ name, colored = false, ...props }: { name: BrandName
   return <Logo aria-hidden title="" color={colored && name !== "tiktok" ? "default" : "currentColor"} {...props} />;
 }
 
-export function CallTile() {
+export function CallTile({ round = false }: { round?: boolean }) {
   return (
-    <span aria-hidden className="call-tile">
+    <span aria-hidden className={round ? "call-tile call-tile--round" : "call-tile"}>
       <Phone strokeWidth={2} />
     </span>
   );

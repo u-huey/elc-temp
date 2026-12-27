@@ -80,4 +80,11 @@ describe("khung trang chi tiết", () => {
   it("vùng bấm ở 'Các trang khác' cao từ 44px", () => {
     expect(render()).toContain("[&amp;_a]:min-h-11");
   });
+
+  it("tên trong sidebar hiện tối đa 3 dòng, trong card điện thoại vẫn 2", () => {
+    const host = document.createElement("div");
+    host.innerHTML = render();
+    expect(host.querySelector('.detail-side a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-3");
+    expect(host.querySelector('nav[aria-label="Các trang khác"] a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-2");
+  });
 });

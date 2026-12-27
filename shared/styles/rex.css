@@ -261,7 +261,7 @@ html:has([data-ui="rex"]) .menu-layer[data-starting-style] .burger line, html:ha
 /* Lưới pane của trang quảng bá (design-system/adr/0019). Ngưỡng và chiều cao là TOKEN; luật và trang không viết số.
    Số đo từ /rex (iframe ở 23 độ rộng, ba chiều cao cửa sổ 600/800/1000). pane2 = ngưỡng chính 56rem của design-system. */
 @theme {
-  --breakpoint-compact: 30rem; --breakpoint-cards: 36rem; --breakpoint-visual: 40rem; --breakpoint-docs: 46rem; --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
+  --breakpoint-compact: 30rem; --breakpoint-cards: 36rem; --breakpoint-visual: 40rem; --breakpoint-docs: 46rem; --breakpoint-docs-wide: 90rem; --breakpoint-pane2: 56rem;  /* hero và hàng đôi: một cột -> hai cột */
   --breakpoint-pane3: 75rem;  /* hero: hai cột -> ba pane (Rex đổi giữa 1199 và 1200) */
   --breakpoint-wide: 100rem;  /* cột phải hero đủ rộng cho lề chữ 4.0625rem của ELC (Rex không có: pane 3 của Rex là khung điện thoại) */
 }
@@ -654,11 +654,12 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 .rex-prose pre { overflow-x: auto; overscroll-behavior-x: contain; padding: 1rem; background: var(--muted); border-radius: var(--radius-md); }
 .rex-prose pre code { background: none; padding: 0; }
 
-[data-ui="rex"] .detail-page { --detail-measure: clamp(38rem, 38rem + (100vw - 90rem) * 0.2667, 46rem); --detail-side-w: 12.5rem; --detail-side-x: clamp(0.5rem, 50vw - 33rem, 4rem); position: relative; min-height: calc(100svh - var(--header-h)); }
+[data-ui="rex"] .detail-page { --detail-measure: clamp(38rem, 38rem + (100vw - 90rem) * 0.2667, 46rem); --detail-side-w: 12.5rem; --detail-toc-w: 16rem; --detail-side-x: clamp(0.5rem, 50vw - 33rem, 4rem); position: relative; min-height: calc(100svh - var(--header-h)); }
 [data-ui="rex"] .detail-main { min-width: 0; padding: 2.5rem 1.5rem 4rem; }
 [data-ui="rex"] .detail-side, [data-ui="rex"] .detail-toc { position: absolute; top: 0; bottom: 0; width: var(--detail-side-w); }
 [data-ui="rex"] .detail-side { left: var(--detail-side-x); }
-[data-ui="rex"] .detail-toc { right: var(--detail-side-x); }
+[data-ui="rex"] .detail-toc { width: var(--detail-toc-w); right: clamp(0.5rem, 50vw - var(--detail-measure) / 2 - var(--detail-toc-w) - 1rem, 4rem); }
+@media (width >= theme(--breakpoint-docs-wide)) { [data-ui="rex"] .detail-page { --detail-toc-w: 18rem; } }
 [data-ui="rex"] .detail-rail { position: sticky; top: var(--header-h); max-height: calc(100svh - var(--header-h)); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 [data-ui="rex"] .detail-rail nav { scrollbar-width: none; }
 [data-ui="rex"] .detail-toc > * { margin-top: 2.5rem; top: calc(var(--header-h) + 2.5rem); max-height: calc(100svh - var(--header-h) - 3rem); }

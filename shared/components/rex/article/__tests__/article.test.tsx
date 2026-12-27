@@ -56,11 +56,11 @@ describe("tin tức: danh sách (giao diện mới)", () => {
     const el = mount(<NewsHubRex items={items} />);
     expectClean(el);
     expect(el.querySelector("h1")?.textContent).toBe("Tin tức");
-    expect(el.querySelector("main")).toBeNull(); // <main> do trang đặt, tránh hai main
+    expect(el.querySelectorAll("main")).toHaveLength(1);
     const links = [...el.querySelectorAll<HTMLAnchorElement>("ul a")];
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/tin-tuc/a", "/tin-tuc/b"]);
     expect(links[0].textContent).toContain("Cách chọn máy lạnh");
-    expect(links[0].textContent).toContain("Tóm tắt bài một");
+    expect(links[0].closest("li")?.textContent).toContain("Tóm tắt bài một");
     expect(el.querySelector("time")?.getAttribute("datetime")).toBe("2026-12-01T00:00:00Z");
     expect(el.querySelector("img")?.getAttribute("alt")).toBe("Ảnh A");
     expect(el.querySelectorAll("img")).toHaveLength(1);

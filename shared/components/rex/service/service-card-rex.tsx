@@ -6,15 +6,10 @@ import type { ServiceWithRelations } from "@/modules/service/domain/types";
 import { ServiceZaloButton } from "@/shared/components/rex/blocks/service-zalo-button";
 import { Badge } from "@/shared/components/rex/ui/badge";
 
-/**
- * Thẻ dịch vụ (FE mới): ảnh, tên là liên kết phủ cả thẻ, một câu, nhãn, nút Zalo nổi trên lớp phủ.
- * Tên là h3 (dưới h2 của pane). Không giá: dịch vụ báo giá qua Zalo.
- * GAP: chưa có pattern thẻ dịch vụ/thẻ nội dung trong patterns/; dựng riêng cho lane.
- */
 export function ServiceCardRex({ service }: { service: ServiceWithRelations }) {
   const card = mapServiceToCardData(service);
   return (
-    <article className="group relative flex h-full min-w-0 flex-col gap-3 rounded-lg bg-background p-3">
+    <article className="group relative flex h-full min-w-0 flex-col gap-3 rounded-xl p-2 transition-colors hover:bg-accent">
       <div className="relative aspect-video w-full overflow-hidden rounded-md bg-muted">
         {card.image ? (
           <Image src={card.image} alt={card.title} fill sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 50vw, 100vw" className="object-cover" />
@@ -24,7 +19,7 @@ export function ServiceCardRex({ service }: { service: ServiceWithRelations }) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <h3 className="text-base font-normal tracking-tight">
-          <Link href={`/dich-vu/${card.slug}`} className="transition-colors group-hover:text-primary after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-ring">
+          <Link href={`/dich-vu/${card.slug}`} className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-ring">
             {card.title}
           </Link>
         </h3>

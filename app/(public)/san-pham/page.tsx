@@ -11,7 +11,7 @@ import { Prose } from "@/shared/components/rex/blocks/prose";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { BASE_URL,toJsonLdHtml } from "@/shared/lib/seo-schema";
-import { Pane } from "@/shared/components/rex/patterns/pane";
+import { ListingSection, ReadingColumn } from "@/shared/components/rex/patterns/listing-shell";
 import { ProductHubRex } from "@/shared/components/rex/product-list/product-hub-rex";
 
 const PAGE_URL = `${BASE_URL}/san-pham`;
@@ -94,7 +94,7 @@ async function getCachedCategories() {
 // change needed. Checked with real Điện Máy Xanh's own /may-lanh listing
 // (894KB total) for a sanity floor — they bound their own initial grid
 // too (a client-side "Xem thêm" button), just like this page already has.
-const INITIAL_PER_SECTION = 5;
+const INITIAL_PER_SECTION = 4;
 
 async function getCachedCategorySections(): Promise<CategorySectionData[]> {
   const allCategories = await getCachedCategories();
@@ -174,9 +174,11 @@ return (
       {collectionPageScript}
       <ProductHubRex sections={sections}>
         {catalogPage?.content ? (
-          <Pane title="Tìm hiểu thêm về sản phẩm ELC">
-            <Prose content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" anchors={false} />
-          </Pane>
+          <ReadingColumn>
+            <ListingSection title="Tìm hiểu thêm về sản phẩm ELC">
+              <Prose content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" anchors={false} />
+            </ListingSection>
+          </ReadingColumn>
         ) : null}
       </ProductHubRex>
     </>

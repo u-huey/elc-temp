@@ -7,19 +7,14 @@ import { vnd } from "@/modules/catalog/presentation/components/public/rex/money"
 import { Badge } from "@/shared/components/rex/ui/badge";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 
-/**
- * Thẻ sản phẩm trong danh sách (FE mới): ảnh, thương hiệu, tên (h3, liên kết phủ cả thẻ), giá, nút Zalo nổi trên lớp phủ.
- * Giá 0 hoặc không có: "Liên hệ báo giá". Tình trạng chỉ hiện khi khác "Còn hàng" (mặc định không cần nhắc).
- * GAP: patterns/ chưa có thẻ sản phẩm (ProductCard ở PR #143); dựng riêng cho lane trên token pane.
- */
-export function ProductCardRex({ product, priority = false, action }: { product: ProductWithRelations; priority?: boolean; /** Nút Zalo "Mua ngay" do nơi gọi đưa vào (rex/ không import component cũ). */ action?: ReactNode }) {
+export function ProductCardRex({ product, priority = false, action }: { product: ProductWithRelations; priority?: boolean; action?: ReactNode }) {
   const price = resolveProductDisplayPrice(product);
   const variant = resolveDefaultVariant(product);
   const discount = variant?.discountPercent ?? 0;
   const image = primaryImageUrl(product.images);
   const stock = toLegacyStockStatusForBadge(product.displayStockStatus);
   return (
-    <article className="group relative flex h-full min-w-0 flex-col gap-3 rounded-lg bg-background p-3">
+    <article className="group relative flex h-full min-w-0 flex-col gap-3 rounded-xl p-2 transition-colors hover:bg-accent">
       <div className="relative aspect-square w-full overflow-hidden rounded-md bg-white">
         {image && (
           <Image
@@ -38,7 +33,7 @@ export function ProductCardRex({ product, priority = false, action }: { product:
           <Link
             href={`/san-pham/${product.slug}`}
             prefetch={false}
-            className="transition-colors group-hover:text-primary after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-ring"
+            className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-ring"
           >
             {product.name}
           </Link>

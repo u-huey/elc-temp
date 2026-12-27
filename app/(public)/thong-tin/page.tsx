@@ -38,7 +38,7 @@ export default async function InformationHub({
     await getCachedInformationData();
 
 return (
-    <main className="p-1.5">
+    <>
       <ScrollToActiveBranch slug={slug} />
       <InfoHubRex
         pages={allPages.map((p) => ({ id: p.id, href: `/${p.slug}`, label: p.title }))}
@@ -54,6 +54,6 @@ return (
           };
         })}
       />
-    </main>
+    </>
   );
 }

@@ -1,6 +1,7 @@
 import { getProjectsAction } from "@/modules/project/presentation/actions";
-import { Pane } from "@/shared/components/rex/patterns/pane";
-import { ProjectCardRex } from "@/shared/components/rex/project/project-card";
+import { DetailSection } from "@/shared/components/rex/patterns/detail-section";
+import { RelatedCards } from "@/shared/components/rex/patterns/related-cards";
+import { primaryImageUrl } from "@/shared/lib/image-asset";
 
 interface RelatedProjectsProps {
   projectTypeId: string | null;
@@ -41,17 +42,16 @@ export async function RelatedProjects({
   if (related.length === 0) return null;
 
   return (
-    <div id="project-detail-related">
-      <Pane title="Dự án liên quan">
-        <ul className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((project) => (
-            <li key={project.id} className="flex min-w-0 flex-col">
-              <ProjectCardRex project={project} />
-            </li>
-          ))}
-        </ul>
-      </Pane>
-    </div>
+    <DetailSection title="Dự án liên quan">
+      <RelatedCards
+        items={related.map((project) => ({
+          id: project.id,
+          href: `/du-an/${project.slug}`,
+          title: project.title,
+          image: { src: primaryImageUrl(project.images) || "/placeholder.png", alt: "" },
+          meta: project.isFeatured ? "Nổi bật" : undefined,
+        }))}
+      />
+    </DetailSection>
   );
-
 }

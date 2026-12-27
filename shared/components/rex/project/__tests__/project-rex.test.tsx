@@ -3,6 +3,8 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: vi.fn() }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
 import type { ProjectWithCategory } from "@/modules/project/domain/types";
@@ -79,11 +81,13 @@ const rows = [{ label: "Địa điểm", value: "TP.HCM" }, { label: "Bảo hàn
 const detail = (over: Partial<React.ComponentProps<typeof ProjectDetailRex>> = {}) => (
   <ProjectDetailRex
     title="Biệt thự Thảo Điền"
-    titleAlign="left"
     categoryLabel="Biệt thự"
+    crumbs={[{ label: "Dự án", href: "/du-an" }, { label: "Biệt thự Thảo Điền" }]}
+    directory={[]}
+    current="/du-an/biet-thu-thao-dien"
     images={[{ url: "/c.jpg", alt: "Mặt tiền" }, { url: "/d.jpg", alt: "" }]}
     facts={rows}
-    body={<p>Nội dung bài viết</p>}
+    body={{ html: "<p>Nội dung bài viết</p>", toc: [] }}
     prev={{ title: "Văn phòng A", href: "/du-an/van-phong-a" }}
     next={null}
     share={<button type="button">Chia sẻ</button>}
@@ -119,10 +123,13 @@ describe("chi tiết dự án, giao diện mới (elc-temp#115)", () => {
     expect(el2.querySelector("nav[aria-label='Dự án trước và sau']")).toBeNull();
   });
 
-  it("không có thông tin dự án thì không dựng dl rỗng; căn tiêu đề theo titleAlign", () => {
-    const el = mount(detail({ facts: [], titleAlign: "center" }));
+  it("không có thông tin dự án thì không dựng dl rỗng; tiêu đề canh trái; khung chi tiết kèm BreadcrumbList", () => {
+    const el = mount(detail({ facts: [] }));
     expect(el.querySelector("dl")).toBeNull();
-    expect(el.querySelector("h1")!.className).toContain("text-center");
+    expect(el.querySelector("h1")!.className).toBe("");
+    expect(el.querySelector("main#noi-dung")).toBeTruthy();
+    expect(el.innerHTML).toContain('"@type":"BreadcrumbList"');
+    expect(el.querySelectorAll(".bg-pane")).toHaveLength(0);
   });
 });
 

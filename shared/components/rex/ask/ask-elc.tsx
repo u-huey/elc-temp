@@ -48,7 +48,7 @@ export function AskElc() {
   const pathname = usePathname();
   const { active: productDock } = useProductFloating();
   const overHero = useIsOverHero();
-  if (contacts.length === 0 || productDock || overHero) return null;
+  if ((contacts.length === 0 && !subject) || productDock || overHero) return null;
 
   const primary = contacts.filter((c) => c.type === "zalo" || c.type === "phone");
   const others = contacts.filter((c) => !primary.includes(c));

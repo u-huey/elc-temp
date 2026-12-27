@@ -22,12 +22,12 @@ const contacts = [contact("email", "a@b.vn"), contact("facebook", "elc"), contac
 
 let root: Root;
 let host: HTMLElement;
-const mount = async (subject?: AskSubjectValue) => {
+const mount = async (subject?: AskSubjectValue, list = contacts) => {
   host = document.body.appendChild(document.createElement("div"));
   root = createRoot(host);
   await act(async () =>
     root.render(
-      <ContactProvider contacts={contacts}>
+      <ContactProvider contacts={list}>
         <AskSubjectProvider>
           {subject && <AskSubject value={subject} />}
           <AskElc />
@@ -106,6 +106,16 @@ describe("AskElc", () => {
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Lắp máy lạnh"));
     expect(track).toHaveBeenCalledWith(expect.objectContaining({ channel: "zalo", leadType: "service", entityId: "s1", context: { serviceSlug: "lap", serviceLine: "thi-cong", ctaPlacement: "ask-sheet" } }));
     expect(links().at(-1)!.getAttribute("href")).toContain("serviceId=s1");
+  });
+
+  it("không có kênh nào: trang dự án vẫn giữ nút để lại số, trang thường thì ẩn", async () => {
+    await mount(undefined, []);
+    expect(trigger()).toBeUndefined();
+    act(() => root.unmount());
+    document.body.innerHTML = "";
+    await mount({ kind: "project", id: "p1", name: "Nhà A" }, []);
+    await open();
+    expect(links().map((a) => a.getAttribute("href"))).toEqual(["/form?projectId=p1&entityName=Nh%C3%A0+A&entityKind=project&returnTo=%2Ftrang-dang-xem"]);
   });
 
   it("nhường chỗ cho thanh mua ở trang sản phẩm", async () => {

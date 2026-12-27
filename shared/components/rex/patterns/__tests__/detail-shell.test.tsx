@@ -36,9 +36,9 @@ describe("khung trang chi tiết", () => {
     expect(html).toContain("Các trang khác");
   });
 
-  it("các slot: câu dẫn, thông tin, hành động, ảnh bìa, phần sau bài, mục lục", () => {
-    const html = render({ lead: "Câu dẫn", meta: "Ngày", actions: <button type="button">Chia sẻ</button>, cover: <p>Bìa</p>, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }] });
-    for (const piece of ["Câu dẫn", "Ngày", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
+  it("các slot: câu dẫn, ngày, hành động, ảnh bìa, phần sau bài, mục lục", () => {
+    const html = render({ lead: "Câu dẫn", updatedAt: "2026-02-03T00:00:00Z", actions: <button type="button">Chia sẻ</button>, cover: <p>Bìa</p>, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }] });
+    for (const piece of ["Câu dẫn", "Cập nhật", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
     expect(render()).not.toContain('aria-label="Mục lục"');
   });
 
@@ -72,20 +72,30 @@ describe("khung trang chi tiết", () => {
     expect(host.querySelector('.detail-side .bg-card')).toBeNull();
   });
 
-  it("ngày và chia sẻ nằm sau thân bài", () => {
-    const html = render({ meta: "Ngày đăng", actions: <button type="button">Chia sẻ</button> });
-    expect(html.indexOf("Thân bài")).toBeLessThan(html.indexOf("Ngày đăng"));
+  it("ngày nằm ngay dưới tiêu đề, trước câu dẫn; chia sẻ sau thân bài", () => {
+    const html = render({ lead: "Câu dẫn", updatedAt: "2026-02-03T00:00:00Z", actions: <button type="button">Chia sẻ</button> });
+    expect(html.indexOf("</h1>")).toBeLessThan(html.indexOf("Cập nhật"));
+    expect(html.indexOf("Cập nhật")).toBeLessThan(html.indexOf("Câu dẫn"));
+    expect(html.indexOf("Thân bài")).toBeLessThan(html.indexOf("Chia sẻ"));
   });
 
   it("vùng bấm ở 'Các trang khác' cao từ 44px", () => {
     expect(render()).toContain("[&amp;_a]:min-h-11");
   });
 
-  it("tên trong sidebar hiện tối đa 3 dòng, trong card điện thoại vẫn 2", () => {
+  it("tên trong sidebar và card điện thoại cắt một dòng", () => {
     const host = document.createElement("div");
     host.innerHTML = render();
-    expect(host.querySelector('.detail-side a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-3");
-    expect(host.querySelector('nav[aria-label="Các trang khác"] a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-2");
+    expect(host.querySelector('.detail-side a[href="/dich-vu/a"] span')!.className).toBe("block truncate");
+    expect(host.querySelector('nav[aria-label="Các trang khác"] a[href="/dich-vu/a"] span')!.className).toBe("block truncate");
+  });
+
+  it("tên rút gọn hiện ở danh sách, tên đầy đủ cho title và trình đọc màn hình", () => {
+    const host = document.createElement("div");
+    host.innerHTML = render({ directory: [{ label: "Dự án", items: [{ href: "/du-an/a", title: "Tên đầy đủ của dự án", short: "Tên rút gọn" }] }] });
+    const rows = [...host.querySelectorAll('a[href="/du-an/a"]')];
+    expect(rows).toHaveLength(2);
+    for (const a of rows) expect([a.textContent, a.getAttribute("title"), a.getAttribute("aria-label")]).toEqual(["Tên rút gọn", "Tên đầy đủ của dự án", "Tên đầy đủ của dự án"]);
   });
 
   it("phần cha không có đường dẫn thì là chữ, không trỏ về trang chủ", () => {

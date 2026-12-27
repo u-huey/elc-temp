@@ -3,6 +3,7 @@ import type { FAQ } from "@/modules/faq/domain/types";
 import { SERVICE_LINES } from "@/modules/service/domain/line";
 import type { ServiceWithRelations } from "@/modules/service/domain/types";
 import { ServiceDirectorCard } from "@/shared/components/rex/blocks/service-director-card";
+import { ShareButton } from "@/shared/components/rex/blocks/share-button";
 import { FaqPane } from "@/shared/components/rex/article/faq-pane";
 import { DetailCover } from "@/shared/components/rex/patterns/detail-cover";
 import { DetailList } from "@/shared/components/rex/patterns/detail-list";
@@ -37,8 +38,6 @@ export function ServiceDetailRex({
   const imageCaption = image?.caption?.trim();
   const pageUrl = `${BASE_URL}/dich-vu/${service.slug}`;
   const imageUrl = image ? (image.url.startsWith("/") ? `${BASE_URL}${image.url}` : image.url) : undefined;
-  const updatedAt = new Date(service.updatedAt);
-  const hasUpdatedAt = !Number.isNaN(updatedAt.getTime());
   const lineInfo = SERVICE_LINES[service.line];
   const facts = service.labels ?? [];
 
@@ -81,14 +80,8 @@ export function ServiceDetailRex({
             <DetailList caption="Kèm theo dịch vụ" items={facts} />
           </>
         }
-        meta={
-          body.html && hasUpdatedAt ? (
-            <p className="text-sm text-muted-foreground">
-              Cập nhật lần cuối:{" "}
-              <time dateTime={updatedAt.toISOString()}>{new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }).format(updatedAt)}</time>
-            </p>
-          ) : undefined
-        }
+        updatedAt={service.updatedAt}
+        actions={<ShareButton url={pageUrl} title={service.title} label="Chia sẻ dịch vụ này" />}
         toc={body.toc}
         directory={directory}
         current={current}

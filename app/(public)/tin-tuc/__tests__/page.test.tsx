@@ -30,7 +30,7 @@ vi.mock("@/shared/components/rex/blocks/prose", () => ({
   renderProse: () => ({ html: '<p>Thân bài giả</p><h2 id="muc-mot">Mục một</h2><h2 id="muc-hai">Mục hai</h2>', toc: [{ id: "muc-mot", text: "Mục một", level: 2 }, { id: "muc-hai", text: "Mục hai", level: 2 }] }),
   ProseHtml: ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />,
 }));
-vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () => <button type="button">Chia sẻ</button> }));
+vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: ({ label }: { label: string }) => <button type="button">{label}</button> }));
 
 import NewsHub from "../page";
 import NewsDetailPage from "../[slug]/page";
@@ -57,6 +57,9 @@ describe("/tin-tuc", () => {
     expect(html).toContain("Bài viết liên quan");
     expect(html).toContain('href="/tin-tuc/bai-hai"');
     expect(html).toContain('"@type":"Article"');
+    expect(html.indexOf("Thân bài giả")).toBeLessThan(html.indexOf("Chia sẻ bài viết này"));
+    expect(html.indexOf("Chia sẻ bài viết này")).toBeLessThan(html.indexOf("Câu hỏi thường gặp"));
+    expect(html).toContain('Cập nhật <time dateTime="2026-12-02T00:00:00.000Z">02/12/2026</time>');
     expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('href="#muc-mot"');
     expect(html).toContain('aria-current="page"');

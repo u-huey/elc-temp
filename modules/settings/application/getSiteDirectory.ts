@@ -4,12 +4,18 @@ import { getPagesAction } from "@/modules/page/presentation/actions";
 import { getProjectsAction } from "@/modules/project/presentation/actions";
 import { getServicesAction } from "@/modules/service/presentation/actions";
 import type { DirectoryGroup, DirectoryLink } from "@/shared/components/rex/patterns/site-directory";
+import { shortProjectTitle } from "@/shared/lib/short-project-title";
 
 const LATEST = 5;
 
 type Key = "services" | "projects" | "news" | "branches" | "pages";
 
 const link = (prefix: string, slug: string, title: string): DirectoryLink => ({ href: `${prefix}/${slug}`, title: title.replace(/\s+/g, " ").trim() });
+
+function shortened(item: DirectoryLink): DirectoryLink {
+  const short = shortProjectTitle(item.title);
+  return short === item.title ? item : { ...item, short };
+}
 
 async function links<T>(load: Promise<{ data: T[] | null }>, toLink: (row: T) => DirectoryLink): Promise<DirectoryLink[]> {
   try {
@@ -36,9 +42,9 @@ export async function getSiteDirectory(current: DirectoryLink & { group: Key }):
     { key: "pages", label: "Về ELC", items: pages },
   ];
   return groups
-    .map(({ key, items, ...group }) => ({
-      ...group,
-      items: key === current.group && !items.some((i) => i.href === current.href) ? [...items, { href: current.href, title: current.title }] : items,
-    }))
+    .map(({ key, items, ...group }) => {
+      const all = key === current.group && !items.some((i) => i.href === current.href) ? [...items, { href: current.href, title: current.title }] : items;
+      return { ...group, items: key === "projects" ? all.map(shortened) : all };
+    })
     .filter((group) => group.items.length > 0);
 }

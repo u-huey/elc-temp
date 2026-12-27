@@ -9,6 +9,7 @@ import type { ArticleImage } from "./types";
 
 export function BranchDetailRex({
   name,
+  updatedAt,
   image,
   address,
   phone,
@@ -19,6 +20,7 @@ export function BranchDetailRex({
   current,
 }: {
   name: string;
+  updatedAt?: string;
   image?: ArticleImage;
   address?: string;
   phone?: string;
@@ -38,6 +40,7 @@ export function BranchDetailRex({
     <DetailShell
       crumbs={[{ label: "Thông tin", href: "/thong-tin" }, { label: name }]}
       title={name}
+      updatedAt={updatedAt}
       cover={
         <>
           {image && <DetailCover src={image.src} alt={image.alt} />}

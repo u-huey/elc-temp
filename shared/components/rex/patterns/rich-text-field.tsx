@@ -80,7 +80,7 @@ export function RichTextField({
       // Dán từ Word/web: bỏ màu, cỡ chữ, phông lạ; giữ cấu trúc và đậm/nghiêng/liên kết.
       transformPastedHTML: cleanPastedHtml,
       attributes: {
-        class: "rich-text min-h-64 px-4 py-3 text-sm focus:outline-none",
+        class: "rex-prose mx-auto min-h-64 px-3 py-3 focus:outline-none",
         role: "textbox",
         "aria-multiline": "true",
         "aria-label": label,

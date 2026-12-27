@@ -22,7 +22,6 @@ vi.mock("@/modules/page/presentation/actions", () => ({
   getPageBySlugAction: async (slug: string) => ({ data: slug === "ho-so-nang-luc" ? { id: "p2", title: "Hồ sơ năng lực", slug, titleAlign: "center", isPublished: true, createdAt: "2026-06-10T00:00:00Z", content: '<h2>Công ty</h2><p>Một</p><h2>Công trình</h2>' } : null, error: null }),
 }));
 vi.mock("@/modules/settings", () => ({ getPublicLayoutData: async () => ({ contacts: [], branches: [] }) }));
-vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Mô tả giả</p> }));
 vi.mock("../ScrollToActiveBranch", () => ({ ScrollToActiveBranch: () => null }));
 
 import InformationHub from "../page";

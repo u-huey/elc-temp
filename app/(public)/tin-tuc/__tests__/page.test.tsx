@@ -26,7 +26,6 @@ vi.mock("@/shared/components/rex/product-list/product-card-rex", () => ({ Produc
 vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: () => null }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => { await new Promise((r) => setTimeout(r, 0)); order.push("faq xong"); return { data: [{ id: "f", question: "Hỏi?", answer: "Đáp" }] }; }, FAQAccordion: () => null }));
-vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Thân bài giả</p> }));
 vi.mock("@/shared/components/rex/blocks/prose", () => ({
   renderProse: () => ({ html: '<p>Thân bài giả</p><h2 id="muc-mot">Mục một</h2><h2 id="muc-hai">Mục hai</h2>', toc: [{ id: "muc-mot", text: "Mục một", level: 2 }, { id: "muc-hai", text: "Mục hai", level: 2 }] }),
   ProseHtml: ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />,

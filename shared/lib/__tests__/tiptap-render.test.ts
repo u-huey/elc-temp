@@ -107,3 +107,26 @@ describe("normalizeTiptapJson: empty text nodes", () => {
     expect(html).toContain("<p></p>");
   });
 });
+
+describe("bảng có hàng đầu in đậm", () => {
+  const cell = (value: string, bold: boolean) => ({ type: "tableCell", content: [paragraph(text(value, bold ? [{ type: "bold" }] : undefined))] });
+  const row = (...cells: unknown[]) => ({ type: "tableRow", content: cells });
+  const table = (...rows: unknown[]) => ({ type: "table", content: rows });
+  const types = (node: unknown) => {
+    const out = normalizeTiptapJson({ type: "doc", content: [node] }) as { content: { content: { content: { type: string }[] }[] }[] };
+    return out.content[0].content.map((r) => r.content.map((c) => c.type));
+  };
+
+  it("thành hàng tiêu đề, để trình soạn và trang công khai hiện giống nhau", () => {
+    expect(types(table(row(cell("A", true), cell("B", true)), row(cell("1", false), cell("2", false))))).toEqual([
+      ["tableHeader", "tableHeader"],
+      ["tableCell", "tableCell"],
+    ]);
+  });
+
+  it("giữ nguyên khi chỉ có một hàng, một cột hoặc một ô không đậm", () => {
+    expect(types(table(row(cell("A", true), cell("B", true))))).toEqual([["tableCell", "tableCell"]]);
+    expect(types(table(row(cell("A", true)), row(cell("1", false))))).toEqual([["tableCell"], ["tableCell"]]);
+    expect(types(table(row(cell("A", true), cell("B", false)), row(cell("1", false), cell("2", false))))[0]).toEqual(["tableCell", "tableCell"]);
+  });
+});

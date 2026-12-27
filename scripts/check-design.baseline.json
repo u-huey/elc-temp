@@ -29,8 +29,6 @@
   "shared/components/organisms/layout/user/top-progress-bar.tsx literal-color": 1,
   "shared/components/organisms/layout/user/top-progress-bar.tsx motion": 1,
   "shared/components/organisms/layout/user/top-progress-bar.tsx inline-px": 1,
-  "shared/components/organisms/link-preview/link-preview-card.tsx shadow": 4,
-  "shared/components/organisms/link-preview/with-link-preview.tsx motion": 1,
   "shared/components/rex/home/contact-pane.tsx tailwind-arbitrary": 1,
   "shared/components/rex/home/features-grid.tsx tailwind-arbitrary": 1,
   "shared/components/rex/home/home-rex.tsx tailwind-arbitrary": 5,

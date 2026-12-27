@@ -21,6 +21,8 @@
 //  - Images have no loading/decoding hints, so every image in a long article
 //    is fetched immediately.
 
+import { codeTokens } from "@/shared/lib/code-highlight";
+
 // A start tag, tolerant of ">" inside quoted attribute values.
 const ATTRS = `(?:[^>"']|"[^"]*"|'[^']*')*`;
 const LINK_TAG = new RegExp(`<a\\b${ATTRS}>`, "g");
@@ -119,6 +121,31 @@ function wrapTables(html: string): string {
   );
 }
 
+const CODE_BLOCK = /<pre><code\b([^>]*)>([\s\S]*?)<\/code><\/pre>/g;
+const ENTITIES: Record<string, string> = { lt: "<", gt: ">", quot: '"', "#39": "'", nbsp: "\u00a0", amp: "&" };
+const decodeText = (html: string) => html.replace(/&(lt|gt|quot|#39|nbsp|amp);/g, (_, name: string) => ENTITIES[name]);
+const encodeText = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function colorCode(inner: string): string {
+  if (inner.includes("<")) return inner;
+  const code = decodeText(inner);
+  let out = "";
+  let end = 0;
+  for (const { from, to, kind } of codeTokens(code)) {
+    out += `${encodeText(code.slice(end, from))}<span class="tok-${kind}">${encodeText(code.slice(from, to))}</span>`;
+    end = to;
+  }
+  return out + encodeText(code.slice(end));
+}
+
+function buildCodeBlocks(html: string): string {
+  return html.replace(
+    CODE_BLOCK,
+    (_, attrs: string, inner: string) =>
+      `<div class="code-block"><pre tabindex="0"><code${attrs}>${colorCode(inner)}</code></pre><button type="button" class="copy-code" aria-label="Chép mã" data-md-ignore></button></div>`,
+  );
+}
+
 export function enhanceTiptapHtml(html: string): string {
-  return lazyImages(secureExternalLinks(wrapTables(escapeAttributeValues(html))));
+  return lazyImages(secureExternalLinks(wrapTables(buildCodeBlocks(escapeAttributeValues(html)))));
 }

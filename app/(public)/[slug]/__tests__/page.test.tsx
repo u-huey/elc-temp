@@ -10,7 +10,6 @@ vi.mock("@/modules/page/presentation/actions", () => ({
     error: null,
   }),
 }));
-vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Nội dung giả</p> }));
 vi.mock("@/shared/components/rex/blocks/prose", () => ({
   renderProse: () => ({ html: "<p>Nội dung giả</p>", toc: [] }),
   ProseHtml: ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />,

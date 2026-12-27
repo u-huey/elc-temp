@@ -7,7 +7,7 @@ import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import {
 type CategorySectionData
 } from "@/shared/components/organisms/layout/user/category-sections-grid";
-import { PreviewContent } from "@/shared/components/organisms/layout/user/preview-content";
+import { Prose } from "@/shared/components/rex/blocks/prose";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { BASE_URL,toJsonLdHtml } from "@/shared/lib/seo-schema";
@@ -175,7 +175,7 @@ return (
       <ProductHubRex sections={sections}>
         {catalogPage?.content ? (
           <Pane title="Tìm hiểu thêm về sản phẩm ELC">
-            <PreviewContent content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" size="sm" />
+            <Prose content={catalogPage.content} fallbackAlt="Tất cả sản phẩm" anchors={false} />
           </Pane>
         ) : null}
       </ProductHubRex>

@@ -149,12 +149,28 @@ function dropEmptyTextNodes(node: TiptapNode): TiptapNode {
   return kept.length > 0 ? { ...rest, content: kept } : rest;
 }
 
+function isBoldCell(cell: TiptapNode): boolean {
+  const [block, ...rest] = cell.content ?? [];
+  if (cell.type !== "tableCell" || Number(cell.attrs?.rowspan ?? 1) > 1 || rest.length > 0 || block?.type !== "paragraph") return false;
+  const texts = block.content ?? [];
+  return texts.length > 0 && texts.every((node) => node.marks?.some((mark) => mark.type === "bold"));
+}
+
+function promoteBoldHeaderRow(node: TiptapNode): TiptapNode {
+  if (!node.content) return node;
+  if (node.type !== "table") return { ...node, content: node.content.map(promoteBoldHeaderRow) };
+  const [first, ...rows] = node.content;
+  const cells = first?.content ?? [];
+  if (rows.length === 0 || cells.length < 2 || !cells.every(isBoldCell)) return node;
+  return { ...node, content: [{ ...first, content: cells.map((cell) => ({ ...cell, type: "tableHeader" })) }, ...rows] };
+}
+
 export function normalizeTiptapJson(value: unknown): unknown {
   if (!value || typeof value !== "object") return value;
   const doc = value as TiptapNode;
   if (!doc.content || doc.content.length === 0) return doc;
 
-  return dropEmptyTextNodes({ ...doc, content: doc.content.map(normalizeHeadingAttrs) });
+  return promoteBoldHeaderRow(dropEmptyTextNodes({ ...doc, content: doc.content.map(normalizeHeadingAttrs) }));
 }
 
 // Exported (not just inlined into sharedNodeExtensions below) so

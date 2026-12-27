@@ -23,7 +23,7 @@ describe.each(CASES)("giá trị thuộc tính có ký tự < >: %s", (_, node) 
   it.each(VALUES)("giữ nguyên cấu trúc (mẫu %#)", (value) => {
     const out = enhanceTiptapHtml(render(node(value)));
     expect(handlers(out)).toEqual([]);
-    expect(shape(out)).toEqual(shape(render(node("/a"))));
+    expect(shape(out)).toEqual(shape(enhanceTiptapHtml(render(node("/a")))));
   });
 });
 

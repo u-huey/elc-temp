@@ -106,33 +106,8 @@
   opacity: 0.5;
 }
 
-/* Tiptap Table Wrapper */
-.table-wrapper,
-.tiptap .tableWrapper {
-  overflow-x: auto;
-  width: 100%;
-  margin: 1.5rem 0;
-  -webkit-overflow-scrolling: touch;
-}
-
-.tiptap table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 600px !important; /* Force a minimum width to ensure scrolling on small screens, overriding Tiptap inline styles */
-}
-
 .tiptap table td,
 .tiptap table th {
-  /* No border/padding/font-weight/background here — typeset.css already
-     owns those for every td/th (its own :is(tbody, tfoot) :is(td, th) and
-     thead th rules). This block used to duplicate them with different
-     values (8px/12px padding vs typeset's 0.75em/1em rhythm, bold vs 500
-     weight) and silently won by specificity, so tables in the editor and
-     public render never actually looked like the rest of typeset's
-     typography. min-width/box-sizing/position stay: they're structural —
-     position: relative is load-bearing for .selectedCell/.column-resize-
-     handle below, which position themselves against it. */
-  min-width: 1em;
   box-sizing: border-box;
   position: relative;
 }

@@ -1,0 +1,34 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const read = (path: string) => readFileSync(path, "utf8");
+const css = read("shared/styles/rex.css");
+const rule = (selector: string) => css.split("\n").find((line) => line.startsWith(`${selector} {`)) ?? "";
+
+describe("một kiểu chữ cho mọi nội dung tiptap (ADR-0025)", () => {
+  it("thân 15px, dòng 1,5, độ đậm 450, chữ mờ, cột 36rem", () => {
+    const base = rule(".rex-prose");
+    for (const part of ["font-size: 0.9375rem", "line-height: 1.5", "font-weight: 450", "color: var(--muted-foreground)", "max-width: 36rem", "var(--font-geist)"]) expect(base).toContain(part);
+  });
+
+  it("tiêu đề, chữ đậm và liên kết giữ một độ đậm, chỉ đổi màu", () => {
+    expect(rule(".rex-prose h2")).toContain("font-size: 1.125rem");
+    expect(rule(".rex-prose h3")).toContain("font-size: 0.9375rem");
+    expect(rule(".rex-prose :is(a, strong, b)")).toContain("font-weight: inherit");
+    expect(rule(".rex-prose a")).toContain("text-decoration-color: var(--faint)");
+    expect(rule(".rex-prose li::marker")).toContain("color: var(--faint)");
+  });
+
+  it("không còn bộ kiểu thứ hai cho trang chi tiết hay trình soạn", () => {
+    expect(css).not.toMatch(/\.detail-main \.rex-prose (h2|h3|h4|li|a|:is)/);
+    expect(css).not.toContain(".rich-text");
+    expect(read("app/globals.css")).not.toMatch(/\.tiptap table \{|\.tiptap \.tableWrapper \{/);
+    expect(read("shared/components/rex/patterns/rich-text-field.tsx")).toContain("rex-prose");
+  });
+
+  it("/san-pham dùng chung Prose", () => {
+    const page = read("app/(public)/san-pham/page.tsx");
+    expect(page).toContain("<Prose ");
+    expect(page).not.toContain("PreviewContent");
+  });
+});

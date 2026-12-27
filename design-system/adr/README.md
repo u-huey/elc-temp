@@ -24,4 +24,5 @@
 | 0022 | Một khung chung cho trang chi tiết | Accepted (chủ dự án, 2026-12-27) |
 | 0023 | Một nút "Hỏi ELC" thay nút nổi "+" | Accepted (chủ dự án, 2026-12-27) |
 | 0024 | Mục liên quan là card (thay một phần mục 2 của 0022) | Accepted (chủ dự án, 2026-12-27) |
+| 0025 | Một kiểu chữ cho mọi nội dung tiptap, thân 15px độ đậm 450 (thay mục 11 của 0022) | Accepted (2026-12-27) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

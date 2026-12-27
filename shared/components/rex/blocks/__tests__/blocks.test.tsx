@@ -55,7 +55,7 @@ describe("Prose", () => {
     expect(html).toContain('class="rex-prose');
     expect(html).not.toContain("[&amp;");
     const css = readFileSync("shared/styles/rex.css", "utf8");
-    expect(css).toMatch(/\.rex-prose \.table-wrapper \{[^}]*overflow-x: auto/);
+    expect(css).toMatch(/\.rex-prose :is\(\.table-wrapper[^{]*\{[^}]*overflow-x: auto/);
     expect(css).toMatch(/\.rex-prose img[^{]*\{[^}]*max-width: 100%/);
     expect(css).toMatch(/\.rex-prose iframe \{[^}]*aspect-ratio: 16 \/ 9/);
   });

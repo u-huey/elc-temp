@@ -1,7 +1,7 @@
 "use client";
 
 import { SiZaloHex } from "@icons-pack/react-simple-icons";
-import { MessageCircle, X } from "lucide-react";
+import { ArrowUpRight, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -14,7 +14,6 @@ import { BrandIcon, CallTile, isBrand } from "@/shared/components/rex/patterns/b
 import { Button, buttonVariants } from "@/shared/components/rex/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/shared/components/rex/ui/drawer";
 import { useIsOverHero } from "@/shared/hooks/use-is-over-hero";
-import { cn } from "@/shared/lib/utils";
 import { useAskSubject, type AskSubjectValue } from "@/shared/providers/ask-subject-provider";
 import { useContacts } from "@/shared/providers/contact-provider";
 import { useProductFloating } from "@/shared/providers/product-floating-provider";
@@ -36,15 +35,14 @@ function ChannelIcon({ type }: { type: string }) {
   return isBrand(type) ? <BrandIcon name={type} colored className="size-5" /> : <CallTile round />;
 }
 
-function ContactButton({ contact, href, onClick }: { contact: Contact; href: string; onClick: () => void }) {
+function ContactRow({ contact, href, onClick }: { contact: Contact; href: string; onClick: () => void }) {
   return (
-    <a href={href} target={contact.isExternal ? "_blank" : undefined} rel={contact.isExternal ? "noopener noreferrer" : undefined} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full text-foreground")} onClick={onClick}>
-      <span className="flex w-44 items-center gap-2">
-        <span className="grid size-6 shrink-0 place-items-center">
-          <ChannelIcon type={contact.type} />
-        </span>
-        {NAME[contact.type] ?? contact.type}
+    <a href={href} target={contact.isExternal ? "_blank" : undefined} rel={contact.isExternal ? "noopener noreferrer" : undefined} className="group flex min-h-12 items-center gap-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" onClick={onClick}>
+      <span className="grid size-6 shrink-0 place-items-center">
+        <ChannelIcon type={contact.type} />
       </span>
+      <span className="min-w-0 truncate">{NAME[contact.type] ?? contact.type}</span>
+      <ArrowUpRight aria-hidden className="ml-auto size-4 shrink-0 text-muted-foreground group-hover:text-foreground" />
     </a>
   );
 }
@@ -52,7 +50,7 @@ function ContactButton({ contact, href, onClick }: { contact: Contact; href: str
 function Channel({ contact, subject }: { contact: Contact; subject: AskSubjectValue | null }) {
   const channel = TRACKED[contact.type];
   return (
-    <ContactButton
+    <ContactRow
       contact={contact}
       href={contact.href}
       onClick={() => {
@@ -64,7 +62,7 @@ function Channel({ contact, subject }: { contact: Contact; subject: AskSubjectVa
 
 function ServiceZaloAction({ contact, subject }: { contact: Contact; subject: Extract<AskSubjectValue, { kind: "service" }> }) {
   const zalo = useServiceZalo({ id: subject.id, title: subject.name, slug: subject.slug, line: subject.line, briefPrompts: subject.briefPrompts, placement: "ask-sheet" });
-  return <ContactButton contact={contact} {...zalo} />;
+  return <ContactRow contact={contact} {...zalo} />;
 }
 
 export function AskElc() {
@@ -94,18 +92,20 @@ export function AskElc() {
             <X aria-hidden />
           </DrawerClose>
         </DrawerHeader>
-        <ul className="flex min-h-0 flex-col gap-2 overflow-y-auto p-4">
-          {contacts.map((c) => (
-            <li key={c.id}>
-              {c.type === "zalo" && subject?.kind === "service" ? <ServiceZaloAction contact={c} subject={subject} /> : <Channel contact={c} subject={subject} />}
-            </li>
-          ))}
-          <li>
-            <Link href={leadHref} className={buttonVariants({ size: "lg", className: "w-full" })}>
-              Gửi yêu cầu
-            </Link>
-          </li>
-        </ul>
+        <div className="min-h-0 overflow-y-auto p-4">
+          {contacts.length > 0 && (
+            <ul className="mb-3 divide-y">
+              {contacts.map((c) => (
+                <li key={c.id}>
+                  {c.type === "zalo" && subject?.kind === "service" ? <ServiceZaloAction contact={c} subject={subject} /> : <Channel contact={c} subject={subject} />}
+                </li>
+              ))}
+            </ul>
+          )}
+          <Link href={leadHref} className={buttonVariants({ size: "lg", className: "w-full" })}>
+            Gửi yêu cầu
+          </Link>
+        </div>
       </DrawerContent>
     </Drawer>
   );

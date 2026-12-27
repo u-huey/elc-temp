@@ -1,5 +1,5 @@
 # ADR-0023: một nút "Hỏi ELC" thay nút nổi "+"
-- **Trạng thái:** Accepted (chủ dự án, 2026-12-27, elc-temp#414)
+- **Trạng thái:** Accepted (chủ dự án, 2026-12-27, elc-temp#414); mục 3 superseded by 0026
 - **Ngày:** 2026-12-27 · **Người quyết:** chủ dự án
 
 ## Bối cảnh

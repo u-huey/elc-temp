@@ -1,8 +1,6 @@
 "use client";
 
-import { Phone } from "lucide-react";
-
-import { BrandIcon, isBrand } from "@/shared/components/rex/patterns/brand-icon";
+import { BrandIcon, CallTile, isBrand } from "@/shared/components/rex/patterns/brand-icon";
 import { formatPhone } from "@/shared/lib/format-phone";
 import { useContacts } from "@/shared/providers/contact-provider";
 
@@ -22,7 +20,7 @@ export function ContactPane() {
           return (
             <li key={c.id}>
               <a href={c.href} className="contact-pane__link" {...(c.isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
-                {isBrand(c.type) ? <BrandIcon name={c.type} colored size={24} /> : <span aria-hidden className={`contact-pane__tile contact-pane__tile--${c.type}`}><Phone strokeWidth={2} /></span>}
+                {isBrand(c.type) ? <BrandIcon name={c.type} colored size={24} /> : <CallTile />}
                 <span>{c.type === "phone" ? "Gọi điện" : NAME[c.type] ?? c.label ?? c.value}</span>
                 {hint ? <small>{hint}</small> : null}
               </a>

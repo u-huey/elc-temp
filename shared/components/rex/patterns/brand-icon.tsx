@@ -1,3 +1,4 @@
+import { Phone } from "lucide-react";
 import { SiFacebook, SiGmail, SiMessenger, SiTiktok, SiYoutube, SiZalo } from "@icons-pack/react-simple-icons";
 
 const BRANDS = {
@@ -16,4 +17,12 @@ export const isBrand = (type: string): type is BrandName => Object.hasOwn(BRANDS
 export function BrandIcon({ name, colored = false, ...props }: { name: BrandName; colored?: boolean } & Omit<React.ComponentProps<typeof SiZalo>, "color" | "title">) {
   const Logo = BRANDS[name];
   return <Logo aria-hidden title="" color={colored && name !== "tiktok" ? "default" : "currentColor"} {...props} />;
+}
+
+export function CallTile() {
+  return (
+    <span aria-hidden className="call-tile">
+      <Phone strokeWidth={2} />
+    </span>
+  );
 }

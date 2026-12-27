@@ -57,10 +57,10 @@ describe("AskElc", () => {
     expect(sheet()).toBeNull();
   });
 
-  it("thẻ mở đầu bằng Cứ hỏi, Zalo và hotline đứng trước, rồi Messenger, Facebook, email, cuối là form", async () => {
+  it("thẻ tên Thông tin liên hệ, Zalo và hotline đứng trước, rồi Messenger, Facebook, email, cuối là form", async () => {
     await mount();
     await open();
-    expect(sheet()!.querySelector("h2")!.textContent).toBe("Cứ hỏi, chưa cần mua");
+    expect(sheet()!.querySelector("h2")!.textContent).toBe("Thông tin liên hệ");
     expect(links().map((a) => a.getAttribute("href"))).toEqual([
       "https://x.test/zalo",
       "https://x.test/phone",
@@ -69,6 +69,23 @@ describe("AskElc", () => {
       "https://x.test/email",
       "/form?returnTo=%2Ftrang-dang-xem",
     ]);
+  });
+
+  it("mọi mục cùng một kiểu dòng: icon, nhãn, số bên phải, mũi tên", async () => {
+    await mount();
+    await open();
+    expect(new Set(links().map((a) => a.className)).size).toBe(1);
+    expect(links()[0].className).toContain("min-h-12");
+    expect(links()[0].className).not.toMatch(/bg-primary|rounded-full/);
+    expect(links().map((a) => a.textContent)).toEqual(["Zalo0911 111 111", "Gọi điện0900 000 000", "Messenger", "Facebook", "Email", "Để ELC gọi lại"]);
+    expect(links().every((a) => a.closest("li") && a.querySelectorAll("svg").length === 2)).toBe(true);
+  });
+
+  it("logo mang màu thương hiệu, điện thoại nằm trên ô xanh gọi", async () => {
+    await mount();
+    await open();
+    expect(links()[0].querySelector("svg")!.getAttribute("fill")).toMatch(/^#/);
+    expect(links()[1].querySelector(".call-tile svg")).toBeTruthy();
   });
 
   it("có nút đóng, Esc đóng và trả focus về nút", async () => {
@@ -99,7 +116,8 @@ describe("AskElc", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     await mount({ kind: "service", id: "s1", name: "Lắp máy lạnh", slug: "lap", line: "thi-cong", briefPrompts: ["Địa chỉ"] });
     await open();
-    expect(links()[0].querySelector("svg")).toBeTruthy();
+    expect(links()[0].textContent).toBe("Zalo0911 111 111");
+    expect(links()[0].className).toBe(links()[1].className);
     act(() => links()[1].click());
     expect(track).toHaveBeenLastCalledWith(expect.objectContaining({ channel: "hotline", context: { serviceSlug: "lap", serviceLine: "thi-cong", ctaPlacement: "ask-sheet" } }));
     act(() => links()[0].click());

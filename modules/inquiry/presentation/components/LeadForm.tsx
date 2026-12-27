@@ -26,6 +26,20 @@ interface LeadFormProps {
   className?: string;
 }
 
+export function useLeadFormHref({ productId, projectId, serviceId, entityName, entityKind }: Pick<LeadFormProps, "productId" | "projectId" | "serviceId" | "entityName" | "entityKind">) {
+  const pathname = usePathname();
+
+  const params = new URLSearchParams();
+  if (productId) params.set("productId", productId);
+  if (projectId) params.set("projectId", projectId);
+  if (serviceId) params.set("serviceId", serviceId);
+  if (entityName) params.set("entityName", entityName);
+  if (entityKind) params.set("entityKind", entityKind);
+  if (pathname) params.set("returnTo", pathname);
+
+  return `/form?${params.toString()}`;
+}
+
 // Navigates to the full-screen, one-question-at-a-time consultation form at
 // /form (see LeadFormScreen) instead of opening a dialog/drawer.
 // At most one of productId/projectId/serviceId should be passed; enforced
@@ -43,17 +57,7 @@ export function LeadForm({
   showIcon = true,
   className,
 }: LeadFormProps) {
-  const pathname = usePathname();
-
-  const params = new URLSearchParams();
-  if (productId) params.set("productId", productId);
-  if (projectId) params.set("projectId", projectId);
-  if (serviceId) params.set("serviceId", serviceId);
-  if (entityName) params.set("entityName", entityName);
-  if (entityKind) params.set("entityKind", entityKind);
-  if (pathname) params.set("returnTo", pathname);
-
-  const href = `/form?${params.toString()}`;
+  const href = useLeadFormHref({ productId, projectId, serviceId, entityName, entityKind });
 
   return (
     <Link href={href} className={cn(buttonVariants({ variant: triggerVariant, size: triggerSize }), className)}>

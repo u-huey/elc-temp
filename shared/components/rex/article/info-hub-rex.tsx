@@ -38,10 +38,10 @@ export function InfoHubRex({ pages, branches }: { pages: { id: string; href: str
                   actions={
                     tel && (
                       <>
-                        <ContactAnchor contactType="phone" href={`tel:${tel}`} className="font-mono tabular-nums hover:underline">
+                        <ContactAnchor contactType="phone" href={`tel:${tel}`} className="flex min-h-9 items-center rounded-full border px-3 transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring font-mono tabular-nums">
                           {b.phone}
                         </ContactAnchor>
-                        <ContactAnchor contactType="zalo" href={`https://zalo.me/${tel}`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">
+                        <ContactAnchor contactType="zalo" href={`https://zalo.me/${tel}`} target="_blank" rel="noopener noreferrer" className="flex min-h-9 items-center rounded-full border px-3 transition-colors hover:bg-background focus-visible:outline-2 focus-visible:outline-ring">
                           Nhắn Zalo
                         </ContactAnchor>
                       </>

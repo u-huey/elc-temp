@@ -65,24 +65,28 @@ export function ProductListView({
         )}
         {quickNavGroups.length > 0 && (
           <nav aria-label="Xem nhanh theo phân khúc" className="flex min-w-0 flex-col gap-2">
-            {quickNavGroups.map((group, i) => (
+            {quickNavGroups.map((group, i) => {
+              const short = group.items.map((item) => item.label.match(/[\d.,]+\s*HP$/i)?.[0]);
+              const useShort = short.every(Boolean) && new Set(short).size === short.length;
+              return (
               <div key={group.label} className="flex min-w-0 flex-col gap-1 md:flex-row md:items-center md:gap-4">
                 <MonoLabel id={`quick-nav-${i}`} className="shrink-0 md:w-48">{group.label}</MonoLabel>
                 <ul aria-labelledby={`quick-nav-${i}`} className="-mx-1 flex min-w-0 gap-1 overflow-x-auto p-1">
-                  {group.items.map((item) => (
+                  {group.items.map((item, j) => (
                     <li key={item.id} className="shrink-0">
                       <Link
                         href={`/san-pham/${item.slug}`}
                         aria-label={item.name}
                         className="flex min-h-11 items-center rounded-full border px-4 text-sm whitespace-nowrap transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
                       >
-                        {item.label.match(/[\d.,]+\s*HP$/i)?.[0] ?? item.label}
+                        {useShort ? short[j] : item.label}
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
-            ))}
+              );
+            })}
           </nav>
         )}
         </div>

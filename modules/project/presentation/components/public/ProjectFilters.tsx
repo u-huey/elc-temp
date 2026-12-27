@@ -260,16 +260,18 @@ export function ProjectFilters({
     ];
     return (
       <div className="flex min-h-11 flex-wrap items-center gap-2">
-        {groups.filter((g) => g.items.length > 0).map((g) => {
+        {groups.map((g) => {
+          const options = g.items.filter((i) => i.count === undefined || i.count > 0 || g.selected.includes(i.slug));
+          if (options.length === 0) return null;
           const picked = g.items.filter((i) => g.selected.includes(i.slug));
           return (
             <DropdownMenu key={g.label}>
-              <DropdownMenuTrigger render={<Button variant={picked.length ? "secondary" : "outline"} className="rounded-full" />}>
+              <DropdownMenuTrigger render={<Button variant={picked.length ? "secondary" : "outline"} className="rounded-full" aria-label={picked.length ? `${g.label}: ${picked.map((i) => i.name).join(", ")}` : undefined} />}>
                 {picked.length === 1 ? picked[0].name : picked.length ? `${g.label} (${picked.length})` : g.label}
                 <ChevronDown data-icon="inline-end" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-72">
-                {g.items.filter((i) => i.count === undefined || i.count > 0).map((i) => (
+                {options.map((i) => (
                   <DropdownMenuCheckboxItem key={i.id} checked={g.selected.includes(i.slug)} disabled={isPending} onCheckedChange={() => g.toggle(i.slug)}>
                     {i.name}
                   </DropdownMenuCheckboxItem>

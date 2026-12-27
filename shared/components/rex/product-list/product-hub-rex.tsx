@@ -23,7 +23,7 @@ export function ProductHubRex({ sections, children }: { sections: ProductHubSect
           key={section.categoryId}
           title={section.categoryName}
           action={
-            <Link href={`/san-pham/${section.categorySlug}`} prefetch={false} className="shrink-0 text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
+            <Link href={`/san-pham/${section.categorySlug}`} prefetch={false} className="-mx-2 shrink-0 rounded-lg px-2 py-1 text-sm text-muted-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring">
               Xem tất cả {section.totalCount} sản phẩm
             </Link>
           }

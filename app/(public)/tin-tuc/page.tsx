@@ -15,10 +15,18 @@ const metadata: Metadata = {
   alternates: { canonical: `${BASE_URL}/tin-tuc` },
 };
 
+const PAGE_SIZE = 20;
+
+const pageCount = (total: number) => Math.max(1, Math.ceil(total / PAGE_SIZE));
+
+const pageWithin = (wanted: number, total: number) => Math.min(Math.max(1, wanted), pageCount(total));
+
 type NewsHubProps = { searchParams?: Promise<{ trang?: string }> };
 
 export async function generateMetadata({ searchParams }: NewsHubProps = {}): Promise<Metadata> {
-  const page = Math.floor(Number((await searchParams)?.trang)) || 1;
+  const wanted = Math.floor(Number((await searchParams)?.trang)) || 1;
+  if (wanted <= 1) return metadata;
+  const page = pageWithin(wanted, (await getCachedNewsHubData()).allNews.length);
   if (page <= 1) return metadata;
   return { ...metadata, title: `Tin tức, trang ${page} | Điện máy ELC`, alternates: { canonical: `${BASE_URL}/tin-tuc?trang=${page}` } };
 }
@@ -52,20 +60,18 @@ function buildItemListSchema(allNews: Awaited<ReturnType<typeof getCachedNewsHub
 }
 
 export default async function NewsHub({ searchParams }: NewsHubProps = {}) {
-  const pageSize = 20;
   const wanted = Math.floor(Number((await searchParams)?.trang)) || 1;
   const { allNews } = await getCachedNewsHubData();
-  const pages = Math.max(1, Math.ceil(allNews.length / pageSize));
-  const current = Math.min(Math.max(1, wanted), pages);
+  const current = pageWithin(wanted, allNews.length);
 
-return (
+  return (
     <>
       {allNews.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml(buildItemListSchema(allNews)) }} />
       )}
       <NewsHubRex
-        pager={<ListingPager current={current} total={pages} href={(page) => `/tin-tuc?trang=${page}`} />}
-        items={allNews.slice((current - 1) * pageSize, current * pageSize).map((n) => {
+        pager={<ListingPager current={current} total={pageCount(allNews.length)} href={(page) => (page === 1 ? "/tin-tuc" : `/tin-tuc?trang=${page}`)} />}
+        items={allNews.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE).map((n) => {
           const image = primaryImageUrl(n.images);
           return {
             id: n.id,

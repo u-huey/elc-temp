@@ -56,6 +56,9 @@ describe("/tin-tuc", () => {
     expect((await page("1")).match(/<li id=|<time /g)).toHaveLength(20);
     expect((await page("99")).match(/<time /g)).toHaveLength(5);
     expect((await hubMetadata({ searchParams: Promise.resolve({ trang: "2" }) })).alternates?.canonical).toMatch(/\/tin-tuc\?trang=2$/);
+    expect((await hubMetadata({ searchParams: Promise.resolve({ trang: "99" }) })).alternates?.canonical).toMatch(/\/tin-tuc\?trang=2$/);
+    expect(await page("2")).toContain('href="/tin-tuc"');
+    expect(await page("2")).not.toContain("trang=1\"");
     expect((await hubMetadata({ searchParams: Promise.resolve({}) })).alternates?.canonical).toMatch(/\/tin-tuc$/);
     news.list = keep;
   });

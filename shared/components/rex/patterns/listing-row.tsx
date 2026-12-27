@@ -33,7 +33,7 @@ export function ListingRow({
           {title}
         </Link>
         {description && <p className="line-clamp-2 text-sm text-muted-foreground md:line-clamp-3">{description}</p>}
-        {actions && <div className="relative z-10 flex w-fit flex-wrap gap-x-4 text-sm">{actions}</div>}
+        {actions && <div className="relative flex w-fit flex-wrap gap-2 text-sm">{actions}</div>}
       </div>
       {image && (
         <span className="relative block aspect-video w-24 shrink-0 overflow-hidden rounded-lg bg-muted sm:w-40">

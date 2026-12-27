@@ -3,13 +3,13 @@
 import { Phone } from "lucide-react";
 
 import { BrandIcon, isBrand } from "@/shared/components/rex/patterns/brand-icon";
+import { formatPhone } from "@/shared/lib/format-phone";
 import { useContacts } from "@/shared/providers/contact-provider";
 
 // Ô 04 của hero (elc-temp#115): pane liên hệ, nằm dưới ô 03 trong cột phải (ô 03 chữ chạy, ô 04 liên hệ). Mỗi kênh đang bật trong bảng liên hệ (cùng nguồn với chân trang) là một dòng:
 // biểu tượng (logo thương hiệu, hoặc ô xanh lá cho điện thoại, ADR-0016), tên, giá trị. Không có dữ liệu thì không vẽ pane.
 const CHANNELS = ["zalo", "phone", "messenger", "facebook", "email", "youtube", "tiktok"];
 const NAME: Record<string, string> = { zalo: "Zalo", messenger: "Messenger", facebook: "Facebook", youtube: "YouTube", tiktok: "TikTok", email: "Email" };
-const formatPhone = (v: string) => (/^\d{10}$/.test(v) ? `${v.slice(0, 4)} ${v.slice(4, 7)} ${v.slice(7)}` : v);
 
 export function ContactPane() {
   const channels = useContacts().filter((c) => c.isActive !== false && CHANNELS.includes(c.type)).sort((a, b) => CHANNELS.indexOf(a.type) - CHANNELS.indexOf(b.type));

@@ -20,7 +20,7 @@ interface Props {
   placement: CtaPlacement
   answers?: Record<string, string>
   product?: { name: string; slug: string }
-  label?: string
+  label?: React.ReactNode
   variant?: React.ComponentProps<typeof Button>["variant"]
   size?: React.ComponentProps<typeof Button>["size"]
   className?: string

@@ -21,7 +21,7 @@ interface TrackContactClickInput {
 const CONTACT_CLICK_ENDPOINT = "/api/contact-click";
 
 // Call this from the onClick of any Zalo/Messenger/Hotline contact link —
-// see ContactLink.tsx (the generic case) and OrderButton/BuyNowButton/
+// see ask-elc.tsx (the generic case) and OrderButton/BuyNowButton/
 // ProductFloatingBar/ZaloContactModal (already have their own onClick for
 // the copy-message/modal flow, this just adds to it). Records the click as
 // a lead server-side (see app/api/contact-click/route.ts) and fires the

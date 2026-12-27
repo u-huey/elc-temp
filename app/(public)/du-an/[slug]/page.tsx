@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { TrackView } from "@/modules/event";
-import { ProjectLeadFloatingBar } from "@/modules/inquiry/presentation/components/ProjectLeadFloatingBar";
+import { AskSubject } from "@/shared/providers/ask-subject-provider";
 import { getAdjacentProjectsAction } from "@/modules/project/presentation/actions";
 import { ResolvedProjectEntity,resolveProjectPathFromDb } from "@/modules/project/presentation/resolveProjectPath";
 import { ProjectWithCategory } from "@/modules/project/domain/types";
@@ -170,7 +170,7 @@ async function ProjectDetailView({
   return (
     <>
       <TrackView entityType="project" entityId={project.id} entityName={project.title} />
-      <ProjectLeadFloatingBar projectId={project.id} entityName={project.title} />
+      <AskSubject value={{ kind: "project", id: project.id, name: project.title }} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", "@graph": [projectSchema, webPageSchema] }) }}

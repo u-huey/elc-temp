@@ -4,7 +4,8 @@ import { FilterTransitionProvider } from "@/shared/providers/filter-transition-p
 import { ProductFloatingProvider } from "@/shared/providers/product-floating-provider";
 import { ContactProvider } from "@/shared/providers/contact-provider";
 import { TopProgressBar } from "@/shared/components/organisms/layout/user/top-progress-bar";
-import { StickyContactActions } from "@/shared/components/organisms/sections/sticky-contact-actions";
+import { AskElc } from "@/shared/components/rex/ask/ask-elc";
+import { AskSubjectProvider } from "@/shared/providers/ask-subject-provider";
 import { SEOSchema,toJsonLdHtml } from "@/shared/lib/seo-schema";
 import { ConsentBanner } from "@/shared/components/rex/patterns/consent/consent-banner";
 import { DEFAULT_CONSENT,toGtagConsentPayload } from "@/shared/lib/consent";
@@ -44,6 +45,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
   return (
     <ContactProvider contacts={contacts || []}>
     <ProductFloatingProvider>
+    <AskSubjectProvider>
     <FilterTransitionProvider>
       {/* Organization + WebSite — the only two site-wide JSON-LD entities,
           scoped to the public tree since only public pages need them. */}
@@ -109,11 +111,12 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
           />
           <div id="main" className="flex-1">{children}</div>
           <SiteFooter />
+          <AskElc />
         </div>
-        <StickyContactActions contacts={contacts || []} />
       </div>
       <ConsentBanner initialConsent={storedConsent} />
     </FilterTransitionProvider>
+    </AskSubjectProvider>
     </ProductFloatingProvider>
     </ContactProvider>
   );

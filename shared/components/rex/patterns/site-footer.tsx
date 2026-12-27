@@ -10,7 +10,7 @@ const FOOTER_LINK = "nav-link -mx-2 inline-flex min-h-8 w-fit items-center round
 
 export function SiteFooter() {
   return (
-    <footer className="px-4 pt-12 pb-6 lg:px-6">
+    <footer className="px-4 pt-12 pb-24 lg:px-6">
       <div className="flex w-full flex-col gap-3 xl:flex-row xl:items-center xl:gap-4">
         <div className="flex items-center gap-4 xl:flex-1">
           <Logo twoTone />

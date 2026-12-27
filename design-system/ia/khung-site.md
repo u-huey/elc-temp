@@ -55,7 +55,7 @@ Nút **Menu** mở sheet bên phải (`MobileNav`, đang ở PR #144, chưa vào
 | Banner đồng ý cookie | chưa | app cũ có `consent-banner`; làm theo quy định, quyết sau |
 | Thanh tiến trình chuyển trang | chưa | app cũ có; cân nhắc, không bắt buộc |
 | Nút lên đầu trang | chưa | app cũ có `scroll-to-top`; không cần nếu trang ngắn |
-| Zalo nổi (floating) | chưa | app cũ dùng modal liên hệ Zalo và thanh nổi trên trang sản phẩm; thay bằng `ActionBar` (đang ở PR #143, chưa vào `main`) |
+| Liên hệ nổi | có | nút "Hỏi ELC" mở thẻ liên hệ (ADR-0023); trang sản phẩm dùng thanh mua ở đáy |
 | Trạng thái 404/500/403/hết phiên/mất mạng | có | `StatusPage` theo khung |
 
 ## 6. Việc của khung trong code

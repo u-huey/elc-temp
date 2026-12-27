@@ -80,10 +80,16 @@ describe("Breadcrumbs", () => {
 });
 
 describe("ShareButton", () => {
+  it("một dòng có chữ, kẻ trên dưới, icon bên phải", () => {
+    const el = mount(<ShareButton url="https://x.vn/a" title="Bài" label="Chia sẻ bài viết này" />);
+    const btn = el.querySelector("button")!;
+    expect(btn.textContent).toBe("Chia sẻ bài viết này");
+    expect(btn.className).toContain("border-y");
+    expect(btn.lastElementChild?.getAttribute("class")).toContain("lucide-forward");
+  });
   it("mở danh sách chia sẻ khi không có navigator.share", async () => {
-    const el = mount(<ShareButton url="https://x.vn/a" title="Bài" />);
-    const btn = el.querySelector("button[aria-label='Chia sẻ']") as HTMLButtonElement;
-    expect(btn).toBeTruthy();
+    const el = mount(<ShareButton url="https://x.vn/a" title="Bài" label="Chia sẻ bài viết này" />);
+    const btn = el.querySelector("button") as HTMLButtonElement;
     await act(async () => btn.click());
     expect(document.body.textContent).toContain("Sao chép liên kết");
     expect(document.body.innerHTML).toContain("facebook.com/sharer");
@@ -91,7 +97,7 @@ describe("ShareButton", () => {
   it("dùng bảng chia sẻ của máy khi có navigator.share", async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "share", { value: share, configurable: true });
-    const el = mount(<ShareButton url="https://x.vn/a" title="Bài" />);
+    const el = mount(<ShareButton url="https://x.vn/a" title="Bài" label="Chia sẻ bài viết này" />);
     await act(async () => (el.querySelector("button") as HTMLButtonElement).click());
     expect(share).toHaveBeenCalledWith({ title: "Bài", url: "https://x.vn/a" });
     delete (navigator as { share?: unknown }).share;

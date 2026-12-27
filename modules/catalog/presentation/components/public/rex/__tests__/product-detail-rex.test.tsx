@@ -213,17 +213,21 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(btn.textContent).toContain("Thu gọn");
   });
 
-  it("chia sẻ: Zalo, Facebook, Messenger, Sao chép liên kết", () => {
+  const shareRow = (el: HTMLElement) => [...el.querySelectorAll("button")].find((b) => b.textContent === "Chia sẻ sản phẩm này")!;
+
+  it("chia sẻ: một dòng, bấm mở Zalo, Facebook, Messenger, Sao chép liên kết", async () => {
     const el = mount(<ProductDetailView {...props()} />);
-    const share = el.querySelector('[aria-label="Chia sẻ"]')!;
-    expect([...share.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Zalo", "Facebook", "Messenger", "Sao chép liên kết"]);
-    expect(share.querySelector('a[href*="facebook.com/sharer"]')).not.toBeNull();
+    await act(async () => shareRow(el).click());
+    const items = [...document.querySelectorAll('[data-slot="popover-content"] li')];
+    expect(items.map((li) => li.textContent)).toEqual(["Zalo", "Facebook", "Messenger", "Sao chép liên kết"]);
+    expect(document.querySelector('a[href*="facebook.com/sharer"]')).not.toBeNull();
   });
 
   it("chép liên kết xong thì nút đổi sang trạng thái đã chép", async () => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn().mockResolvedValue(undefined) } });
     const el = mount(<ProductDetailView {...props()} />);
-    const btn = [...el.querySelectorAll("button")].find((b) => b.textContent === "Sao chép liên kết")!;
+    await act(async () => shareRow(el).click());
+    const btn = [...document.querySelectorAll("button")].find((b) => b.textContent === "Sao chép liên kết")!;
     await act(async () => btn.click());
     expect(btn.textContent).toBe("Đã sao chép");
   });

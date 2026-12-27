@@ -58,7 +58,7 @@ export function DetailShell({
             {cover}
           </header>
           <div className="min-w-0">{children}</div>
-          {actions && <footer className="flex justify-end">{actions}</footer>}
+          {actions && <footer>{actions}</footer>}
         </article>
         {after}
         <SiteDirectoryCards groups={directory} current={current} />

@@ -13,7 +13,7 @@ import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
 import { Pane } from "@/shared/components/rex/patterns/pane"
 import { ProductGallery } from "@/shared/components/rex/patterns/product-gallery"
 import { RevealMore } from "@/shared/components/rex/patterns/reveal-more"
-import { ShareList } from "@/shared/components/rex/patterns/share-list"
+import { ShareButton } from "@/shared/components/rex/blocks/share-button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/components/rex/ui/accordion"
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/shared/components/rex/ui/breadcrumb"
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableRow } from "@/shared/components/rex/ui/table"
@@ -192,10 +192,9 @@ export function ProductDetailView({ product, attributeGroups, description, relat
         </Pane>
       )}
 
-      <section aria-label="Chia sẻ" className="flex flex-col gap-2 rounded-xl bg-card p-6">
-        <MonoLabel as="h2">Chia sẻ</MonoLabel>
-        <ShareList url={shareUrl} title={product.name} className="grid gap-x-6 md:grid-cols-2 lg:grid-cols-4" />
-      </section>
+      <div className="rounded-xl bg-card px-6">
+        <ShareButton url={shareUrl} title={product.name} label="Chia sẻ sản phẩm này" className="border-0" />
+      </div>
 
       <RecentlyViewed productId={product.id} />
       <ProductDock product={product} />

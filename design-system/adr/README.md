@@ -22,7 +22,10 @@
 | 0020 | Bỏ app `v2/`, chỉ còn một app (thay 0007) | Accepted (2026-12-25) |
 | 0021 | Logo thương hiệu: Simple Icons (thay mục logo của 0016) | Accepted (2026-12-25) |
 | 0022 | Một khung chung cho trang chi tiết | Accepted (chủ dự án, 2026-12-27) |
-| 0023 | Một nút "Hỏi ELC" thay nút nổi "+" | Accepted (chủ dự án, 2026-12-27) |
+| 0023 | Một nút "Hỏi ELC" thay nút nổi "+" | Accepted (chủ dự án, 2026-12-27); mục 3 thay bởi 0026 |
 | 0024 | Mục liên quan là card (thay một phần mục 2 của 0022) | Accepted (chủ dự án, 2026-12-27) |
 | 0025 | Một kiểu chữ cho mọi nội dung tiptap, thân 15px độ đậm 450 (thay mục 11 của 0022) | Accepted (2026-12-27) |
+| 0026 | Thẻ "Hỏi ELC": mỗi kênh một dòng (thay mục 3 của 0023) | Accepted (chủ dự án, 2026-12-27) |
+| 0027 | Ngày và chia sẻ trên trang chi tiết (thay một phần mục 4 của 0022) | Accepted (chủ dự án, 2026-12-27) |
+| 0028 | Mỗi mục trong danh sách trang một dòng, tên dự án bỏ phần mở đầu lặp lại (thay một phần mục 5 của 0022) | Accepted (2026-12-27) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

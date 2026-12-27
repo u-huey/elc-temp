@@ -142,7 +142,7 @@ function buildCodeBlocks(html: string): string {
   return html.replace(
     CODE_BLOCK,
     (_, attrs: string, inner: string) =>
-      `<div class="code-block"><pre tabindex="0"><code${attrs}>${colorCode(inner)}</code></pre><button type="button" class="copy-code" aria-label="Chép mã" data-md-ignore></button></div>`,
+      `<div class="code-block"><pre><code tabindex="0"${attrs}>${colorCode(inner)}</code></pre><button type="button" class="copy-code" aria-label="Chép mã" data-md-ignore></button></div>`,
   );
 }
 

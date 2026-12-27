@@ -15,7 +15,7 @@ import { getSiteDirectory } from "@/modules/settings/application/getSiteDirector
 import { renderProse } from "@/shared/components/rex/blocks/prose";
 import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
 import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
-import { ShareButton as ShareButtonRex } from "@/shared/components/rex/blocks/share-button";
+import { ShareButton } from "@/shared/components/rex/blocks/share-button";
 import { buildFactRows,hasTypedFacts } from "@/modules/project/domain/facts-display";
 
 const SITE_NAME = "Điện máy ELC";
@@ -176,12 +176,13 @@ async function ProjectDetailView({
       />
       <ProjectDetailRex
         title={project.title}
+        updatedAt={project.updatedAt || project.createdAt}
         crumbs={breadcrumbItems}
         categoryLabel={displayCategory}
         images={images}
         facts={facts}
         body={renderProse(content, project.title)}
-        share={<ShareButtonRex url={`${BASE_URL}${path}`} title={project.title} className="border-transparent bg-transparent" />}
+        share={<ShareButton url={`${BASE_URL}${path}`} title={project.title} label="Chia sẻ dự án này" />}
         related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} />}
         directory={directory}
         current={path}

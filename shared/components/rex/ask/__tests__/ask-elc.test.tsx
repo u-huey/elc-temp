@@ -12,7 +12,6 @@ vi.mock("next/link", () => ({ default: ({ href, children, prefetch: _, ...r }: {
 
 import type { Contact } from "@/modules/contact/domain";
 import { buttonVariants } from "@/shared/components/rex/ui/button";
-import { cn } from "@/shared/lib/utils";
 import { AskSubject, AskSubjectProvider, type AskSubjectValue } from "@/shared/providers/ask-subject-provider";
 import { ContactProvider } from "@/shared/providers/contact-provider";
 import { AskElc } from "../ask-elc";
@@ -73,26 +72,30 @@ describe("AskElc", () => {
     ]);
   });
 
-  it("các kênh là nút secondary cùng cỡ, cuối là một nút primary Gửi yêu cầu", async () => {
+  it("mỗi kênh một dòng cao tối thiểu 48px, có đường kẻ giữa, cuối là một nút primary Gửi yêu cầu", async () => {
     await mount();
     await open();
-    const channels = links().slice(0, -1);
-    expect(new Set(channels.map((a) => a.className)).size).toBe(1);
-    expect(channels[0].className).toBe(cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full text-foreground"));
+    const rows = links().slice(0, -1);
+    expect(new Set(rows.map((a) => a.className)).size).toBe(1);
+    expect(rows[0].className).toContain("min-h-12");
+    expect(rows[0].className).not.toContain("justify-center");
+    const list = rows[0].closest("ul")!;
+    expect(list.className).toContain("divide-y");
+    expect([...list.children].map((li) => li.querySelector("a"))).toEqual(rows);
     expect(links().at(-1)!.className).toBe(buttonVariants({ size: "lg", className: "w-full" }));
     expect(links().map((a) => a.textContent)).toEqual(["Zalo", "Hotline", "Messenger", "Facebook", "Email", "Gửi yêu cầu"]);
-    expect(channels.every((a) => a.querySelector("svg"))).toBe(true);
   });
 
-  it("icon nằm trong ô 24px của một khối bề rộng cố định, chữ bắt đầu cùng vị trí", async () => {
+  it("mỗi dòng: icon trong ô 24px đứng đầu, chữ ở giữa, mũi tên đẩy sang phải", async () => {
     await mount();
     await open();
-    const blocks = links().slice(0, -1).map((a) => a.firstElementChild!);
-    expect(links().slice(0, -1).every((a) => a.children.length === 1)).toBe(true);
-    expect(new Set(blocks.map((b) => b.className)).size).toBe(1);
-    expect(blocks[0].className).toContain("w-44");
-    expect(new Set(blocks.map((b) => b.firstElementChild!.className)).size).toBe(1);
-    expect(blocks[0].firstElementChild!.className).toContain("size-6");
+    for (const row of links().slice(0, -1)) {
+      expect(row.firstElementChild!.className).toContain("size-6");
+      expect(row.firstElementChild!.querySelector("svg")).toBeTruthy();
+      expect(row.lastElementChild!.getAttribute("class")).toContain("lucide-arrow-up-right");
+      expect(row.lastElementChild!.getAttribute("class")).toContain("ml-auto");
+      expect(row.lastElementChild!.getAttribute("aria-hidden")).toBe("true");
+    }
   });
 
   it("logo mang màu thương hiệu, điện thoại nằm trên ô xanh gọi", async () => {

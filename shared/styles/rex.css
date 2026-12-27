@@ -632,6 +632,9 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 .rex-prose pre .tok-function { color: var(--code-function); }
 .rex-prose pre .tok-variable { color: var(--code-variable); }
 .rex-prose .code-block { position: relative; }
+.rex-prose .code-block pre { overflow: hidden; padding-right: 2.5rem; }
+.rex-prose .code-block pre code { display: block; overflow-x: auto; overscroll-behavior-x: contain; }
+.rex-prose .code-block pre code:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rex-prose .copy-code { position: absolute; top: 0.375rem; right: 0.375rem; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: 999px; background: var(--pane); color: var(--faint); cursor: pointer; transition: color var(--dur-fast) ease; }
 .rex-prose .copy-code:hover, .rex-prose .copy-code:focus-visible { color: var(--ink); }
 .rex-prose .copy-code:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -644,6 +647,7 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 @keyframes code-pop { 50% { scale: 1.008; } }
 @media (prefers-reduced-motion: reduce) { .rex-prose .code-block[data-copied], .rex-prose .code-block[data-copied]::after { animation: none; } }
 .rex-prose.ProseMirror { max-width: 37.5rem; }
+.rex-prose.ProseMirror [data-content-variable] { padding: 0 0.2em; border: 1px dashed var(--faint); border-radius: 0.25rem; background: var(--chip); color: var(--foreground); }
 .rex-prose .selectedCell { background: var(--muted); }
 .rex-prose .ProseMirror-selectednode { outline: 2px solid var(--focus); outline-offset: 2px; }
 .rex-prose p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: left; height: 0; pointer-events: none; }

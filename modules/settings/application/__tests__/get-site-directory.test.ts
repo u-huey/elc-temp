@@ -29,6 +29,14 @@ describe("danh sách trang ở sidebar", () => {
     expect(groups.find((g) => g.label === "Tin tức")?.items.map((i) => i.href)).toEqual(["/tin-tuc/moi", "/tin-tuc/cu"]);
   });
 
+  it("dự án có tên rút gọn, giữ tên đầy đủ; tin giữ nguyên", async () => {
+    const title = "Điện máy ELC hoàn thành hệ thống điều hòa cho quán cà phê";
+    const projects = await getSiteDirectory({ group: "projects", href: "/du-an/cu", title });
+    expect(projects.find((g) => g.label === "Dự án")?.items.at(-1)).toEqual({ href: "/du-an/cu", title, short: "Điều hòa cho quán cà phê" });
+    const news = await getSiteDirectory({ group: "news", href: "/tin-tuc/cu", title });
+    expect(news.find((g) => g.label === "Tin tức")?.items.at(-1)).toEqual({ href: "/tin-tuc/cu", title });
+  });
+
   it("bài vừa gỡ biến khỏi danh sách ngay lần tải kế tiếp", async () => {
     const current = { group: "services", href: "/dich-vu/rieng", title: "Riêng" } as const;
     expect((await getSiteDirectory(current))[0].items.map((i) => i.href)).toEqual(["/dich-vu/lap", "/dich-vu/rieng"]);

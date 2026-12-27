@@ -13,6 +13,7 @@ import type { TocItem } from "@/shared/lib/doc-toc";
 
 export function ProjectDetailRex({
   title,
+  updatedAt,
   crumbs,
   categoryLabel,
   images,
@@ -24,6 +25,7 @@ export function ProjectDetailRex({
   current,
 }: {
   title: string;
+  updatedAt?: string;
   crumbs: BreadcrumbStep[];
   categoryLabel: string;
   images: { url: string; alt?: string | null }[];
@@ -39,6 +41,7 @@ export function ProjectDetailRex({
     <DetailShell
       crumbs={crumbs}
       title={title}
+      updatedAt={updatedAt}
       cover={
         <>
           <MonoLabel>Danh mục: {categoryLabel}</MonoLabel>

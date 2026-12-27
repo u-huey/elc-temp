@@ -312,7 +312,7 @@ export async function ProjectListModule({
       image={projectType?.image ? { src: projectType.image, alt: projectType.name } : null}
       filters={
         <Suspense fallback={null}>
-          <ProjectFilters {...filterProps} showTitle={false} />
+          <ProjectFilters {...filterProps} bar />
         </Suspense>
       }
       mobileFilters={

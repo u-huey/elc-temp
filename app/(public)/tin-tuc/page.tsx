@@ -1,3 +1,4 @@
+import { ListingPager } from "@/shared/components/rex/patterns/listing-pager";
 import type { Metadata } from "next";
 import { getNewsAction } from "@/modules/news/presentation/actions";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
@@ -7,12 +8,20 @@ import { BASE_URL,toJsonLdHtml } from "@/shared/lib/seo-schema";
 import { formatArticleDate } from "@/shared/components/rex/article/format";
 import { NewsHubRex } from "@/shared/components/rex/article/news-hub-rex";
 
-export const metadata: Metadata = {
+const metadata: Metadata = {
   title: "Tin tức & kiến thức điện lạnh | Điện máy ELC",
   description:
     "Cập nhật kiến thức kỹ thuật, hướng dẫn sử dụng và bảo trì máy lạnh, điều hòa, hệ thống khí tươi từ đội ngũ kỹ sư Điện máy ELC.",
   alternates: { canonical: `${BASE_URL}/tin-tuc` },
 };
+
+type NewsHubProps = { searchParams?: Promise<{ trang?: string }> };
+
+export async function generateMetadata({ searchParams }: NewsHubProps = {}): Promise<Metadata> {
+  const page = Math.floor(Number((await searchParams)?.trang)) || 1;
+  if (page <= 1) return metadata;
+  return { ...metadata, title: `Tin tức, trang ${page} | Điện máy ELC`, alternates: { canonical: `${BASE_URL}/tin-tuc?trang=${page}` } };
+}
 
 async function getCachedNewsHubData() {
   const allNews = await getNewsAction({
@@ -42,16 +51,21 @@ function buildItemListSchema(allNews: Awaited<ReturnType<typeof getCachedNewsHub
   };
 }
 
-export default async function NewsHub() {
+export default async function NewsHub({ searchParams }: NewsHubProps = {}) {
+  const pageSize = 20;
+  const wanted = Math.floor(Number((await searchParams)?.trang)) || 1;
   const { allNews } = await getCachedNewsHubData();
+  const pages = Math.max(1, Math.ceil(allNews.length / pageSize));
+  const current = Math.min(Math.max(1, wanted), pages);
 
 return (
-    <main className="p-1.5">
+    <>
       {allNews.length > 0 && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml(buildItemListSchema(allNews)) }} />
       )}
       <NewsHubRex
-        items={allNews.map((n) => {
+        pager={<ListingPager current={current} total={pages} href={(page) => `/tin-tuc?trang=${page}`} />}
+        items={allNews.slice((current - 1) * pageSize, current * pageSize).map((n) => {
           const image = primaryImageUrl(n.images);
           return {
             id: n.id,
@@ -64,6 +78,6 @@ return (
           };
         })}
       />
-    </main>
+    </>
   );
 }

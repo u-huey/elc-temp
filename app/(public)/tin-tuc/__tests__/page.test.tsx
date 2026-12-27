@@ -32,7 +32,7 @@ vi.mock("@/shared/components/rex/blocks/prose", () => ({
 }));
 vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: ({ label }: { label: string }) => <button type="button">{label}</button> }));
 
-import NewsHub from "../page";
+import NewsHub, { generateMetadata as hubMetadata } from "../page";
 import NewsDetailPage from "../[slug]/page";
 
 const hub = async () => renderToStaticMarkup(await NewsHub());
@@ -47,6 +47,17 @@ describe("/tin-tuc", () => {
     expect(html).toContain("application/ld+json");
     expect(html).toContain('"@type":"ItemList"');
     expect(html).not.toMatch(/type-(headline|title|heading)|animate-fade-in-up|Quay lại đầu trang/);
+  });
+
+  it("phân trang: 20 bài một trang, trang sau có canonical riêng, số trang quá lớn về trang cuối", async () => {
+    const keep = news.list;
+    news.list = Array.from({ length: 25 }, (_, i) => news.mk(`${i}`, `bai-${i}`, `Bài ${i}`));
+    const page = async (trang: string) => renderToStaticMarkup(await NewsHub({ searchParams: Promise.resolve({ trang }) }));
+    expect((await page("1")).match(/<li id=|<time /g)).toHaveLength(20);
+    expect((await page("99")).match(/<time /g)).toHaveLength(5);
+    expect((await hubMetadata({ searchParams: Promise.resolve({ trang: "2" }) })).alternates?.canonical).toMatch(/\/tin-tuc\?trang=2$/);
+    expect((await hubMetadata({ searchParams: Promise.resolve({}) })).alternates?.canonical).toMatch(/\/tin-tuc$/);
+    news.list = keep;
   });
 
   it("chi tiết: h1 là tiêu đề bài, thân bài, bài liên quan, giữ JSON-LD Article, đường dẫn Tin tức", async () => {

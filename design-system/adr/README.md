@@ -28,4 +28,5 @@
 | 0026 | Thẻ "Hỏi ELC": mỗi kênh một dòng (thay mục 3 của 0023) | Accepted (chủ dự án, 2026-12-27) |
 | 0027 | Ngày và chia sẻ trên trang chi tiết (thay một phần mục 4 của 0022) | Accepted (chủ dự án, 2026-12-27) |
 | 0028 | Mỗi mục trong danh sách trang một dòng, tên dự án bỏ phần mở đầu lặp lại (thay một phần mục 5 của 0022) | Accepted (2026-12-27) |
+| 0029 | Một khung chung cho trang danh sách (thay một phần 0019) | Accepted (chủ dự án, 2026-12-27) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

@@ -52,9 +52,9 @@ describe("danh sách dự án, giao diện mới (elc-temp#115)", () => {
     expect(el.querySelector("[data-surface='marketing']")).toBeTruthy();
   });
 
-  it("bộ lọc nằm trong aside có tên; dự án nổi bật có nhãn chữ", () => {
+  it("bộ lọc là một nhóm có tên; dự án nổi bật có nhãn chữ", () => {
     const el = mount(list());
-    expect(el.querySelector("aside[aria-label='Bộ lọc dự án'] [data-testid=filters]")).toBeTruthy();
+    expect(el.querySelector("[role=group][aria-label='Bộ lọc dự án'] [data-testid=filters]")).toBeTruthy();
     expect(el.textContent).toContain("Nổi bật");
   });
 

@@ -5,13 +5,12 @@ import Link from "next/link";
 import type { ProjectWithCategory } from "@/modules/project/domain/types";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 
-/** Thẻ dự án (giao diện mới): ảnh 16:9 bo góc, tên dưới ảnh; cả thẻ là một liên kết về `/du-an/<slug>`. */
 export function ProjectCardRex({ project, priority = false }: { project: ProjectWithCategory; priority?: boolean }) {
   const image = primaryImageUrl(project.images);
   return (
     <Link
       href={`/du-an/${project.slug}`}
-      className="group flex min-w-0 flex-col gap-3 rounded-xl bg-pane p-2 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
+      className="group flex min-w-0 flex-col gap-3 rounded-xl p-2 transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring"
     >
       <span className="relative block aspect-video w-full overflow-hidden rounded-lg bg-muted">
         {image ? (
@@ -34,7 +33,7 @@ export function ProjectCardRex({ project, priority = false }: { project: Project
           </span>
         )}
       </span>
-      <span className="line-clamp-2 px-2 pb-2 text-sm">{project.title}</span>
+      <span className="line-clamp-2 text-sm">{project.title}</span>
     </Link>
   );
 }

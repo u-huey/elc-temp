@@ -8,11 +8,12 @@ import {
 } from "@/shared/components/rex/ui/accordion";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import { Button } from "@/shared/components/rex/ui/button";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/shared/components/rex/ui/dropdown-menu";
 import { Checkbox } from "@/shared/components/rex/ui/checkbox";
 import { Separator } from "@/shared/components/rex/ui/separator";
 import { cn } from "@/shared/lib/utils";
 import { useFilterTransition } from "@/shared/providers/filter-transition-provider";
-import { Check, X } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -49,6 +50,7 @@ interface ProjectFiltersProps {
   // The mobile sheet already has its own SheetTitle; it passes false so the
   // sheet does not end up with two identical titles.
   showTitle?: boolean;
+  bar?: boolean;
 }
 
 export function ProjectFilters({
@@ -61,6 +63,7 @@ export function ProjectFilters({
   currentCondition = "",
   onFilterChange,
   showTitle = true,
+  bar = false,
 }: ProjectFiltersProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -247,6 +250,43 @@ export function ProjectFilters({
     ...(localProjectTypeSlug ? ["Loại công trình"] : []),
     ...(localCondition ? ["Tình trạng sản phẩm"] : []),
   ];
+
+  if (bar) {
+    const groups = [
+      { label: "Loại công trình", items: projectTypes, selected: [localProjectTypeSlug], toggle: (slug: string) => handleProjectTypeSelect(localProjectTypeSlug === slug ? null : slug) },
+      { label: "Dịch vụ", items: services, selected: localServiceSlugs, toggle: handleServiceToggle },
+      { label: "Loại sản phẩm", items: categories, selected: localCategorySlugs, toggle: handleCategoryToggle },
+      { label: "Tình trạng", items: [{ id: "new", slug: "new", name: "Mới" }, { id: "used", slug: "used", name: "Cũ" }] as ProjectTypeItem[], selected: [localCondition], toggle: handleConditionToggle },
+    ];
+    return (
+      <div className="flex min-h-11 flex-wrap items-center gap-2">
+        {groups.filter((g) => g.items.length > 0).map((g) => {
+          const picked = g.items.filter((i) => g.selected.includes(i.slug));
+          return (
+            <DropdownMenu key={g.label}>
+              <DropdownMenuTrigger render={<Button variant={picked.length ? "secondary" : "outline"} className="rounded-full" />}>
+                {picked.length === 1 ? picked[0].name : picked.length ? `${g.label} (${picked.length})` : g.label}
+                <ChevronDown data-icon="inline-end" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-72">
+                {g.items.filter((i) => i.count === undefined || i.count > 0).map((i) => (
+                  <DropdownMenuCheckboxItem key={i.id} checked={g.selected.includes(i.slug)} disabled={isPending} onCheckedChange={() => g.toggle(i.slug)}>
+                    {i.name}
+                  </DropdownMenuCheckboxItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          );
+        })}
+        {hasAnyFilter && (
+          <Button variant="ghost" onClick={clearAllFilters} disabled={isPending}>
+            <X data-icon="inline-start" />
+            Xóa lọc
+          </Button>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2">

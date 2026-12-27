@@ -37,8 +37,6 @@ export function ServiceDetailRex({
   const imageCaption = image?.caption?.trim();
   const pageUrl = `${BASE_URL}/dich-vu/${service.slug}`;
   const imageUrl = image ? (image.url.startsWith("/") ? `${BASE_URL}${image.url}` : image.url) : undefined;
-  const updatedAt = new Date(service.updatedAt);
-  const hasUpdatedAt = !Number.isNaN(updatedAt.getTime());
   const lineInfo = SERVICE_LINES[service.line];
   const facts = service.labels ?? [];
 
@@ -81,14 +79,7 @@ export function ServiceDetailRex({
             <DetailList caption="Kèm theo dịch vụ" items={facts} />
           </>
         }
-        meta={
-          body.html && hasUpdatedAt ? (
-            <p className="text-sm text-muted-foreground">
-              Cập nhật lần cuối:{" "}
-              <time dateTime={updatedAt.toISOString()}>{new Intl.DateTimeFormat("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" }).format(updatedAt)}</time>
-            </p>
-          ) : undefined
-        }
+        updatedAt={service.updatedAt}
         toc={body.toc}
         directory={directory}
         current={current}

@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import { PRODUCT_STATUS,resolveProductDisplayPrice } from "@/modules/catalog/domain";
-import { Prose } from "@/shared/components/rex/blocks/prose";
+import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { DetailShell } from "@/shared/components/rex/patterns/detail-shell";
+import { DocBody } from "@/shared/components/rex/patterns/doc-toc";
+import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
 import { ShareButton as ShareButtonRex } from "@/shared/components/rex/blocks/share-button";
 import { ProductCardRex } from "@/shared/components/rex/product-list/product-card-rex";
 import { BuyNowButton } from "@/shared/components/organisms/layout/user/buy-now-button";
@@ -20,8 +23,7 @@ import { getFAQsAction } from "@/modules/faq";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { Pane } from "@/shared/components/rex/patterns/pane";
-import { ArticlePage } from "@/shared/components/rex/article/article-page";
+import { DetailSection } from "@/shared/components/rex/patterns/detail-section";
 import { FaqPane } from "@/shared/components/rex/article/faq-pane";
 import { formatArticleDate } from "@/shared/components/rex/article/format";
 import { RelatedNews } from "@/shared/components/rex/article/related-news";
@@ -190,19 +192,18 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
   // FAQ rows for this article. Each answer is the paragraph already shown under
   // the matching question heading, so the FAQPage markup mirrors visible text.
-  const { data: faqs } = await getFAQsAction("news", newsItem.id);
+  const title = newsItem.title || "Tin tức";
+  const path = `/tin-tuc/${slug}`;
+  const [{ data: faqs }, directory] = await Promise.all([
+    getFAQsAction("news", newsItem.id),
+    getSiteDirectory({ group: "news", href: path, title }),
+  ]);
   const faqSchema = faqs.length > 0 ? SEOSchema.getFAQPage(faqs) : null;
 
-  const title = newsItem.title || "Tin tức";
   const createdAt = newsItem.createdAt || "";
 
-  const formattedDate = createdAt
-    ? new Date(createdAt).toLocaleDateString("vi-VN", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "";
+  const formattedDate = formatArticleDate(createdAt);
+  const body = renderProse(newsItem.content, title);
 
   const articleSchema = SEOSchema.getArticle({
     title,
@@ -214,8 +215,8 @@ export default async function NewsDetailPage({ params }: PageProps) {
     dateModified: newsItem.updatedAt,
   });
 
-return (
-    <main className="p-1.5">
+  return (
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...articleSchema }) }}
@@ -226,20 +227,26 @@ return (
           dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...faqSchema }) }}
         />
       )}
-      <ArticlePage
-        back={{ href: "/tin-tuc", label: "Tất cả tin tức" }}
+      <DetailShell
         crumbs={[{ label: "Tin tức", href: "/tin-tuc" }, { label: title }]}
         title={title}
-        titleAlign={newsItem.titleAlign}
-        dateISO={createdAt}
-        dateLabel={formattedDate}
-        share={<ShareButtonRex url={`${BASE_URL}/tin-tuc/${slug}`} title={title} />}
-        body={<Prose content={newsItem.content} fallbackAlt={title} />}
-        extras={
+        meta={
+          formattedDate ? (
+            <time dateTime={createdAt} className="font-mono text-xs text-muted-foreground uppercase">
+              {formattedDate}
+            </time>
+          ) : undefined
+        }
+        actions={<ShareButtonRex url={`${BASE_URL}${path}`} title={title} className="border-transparent bg-transparent" />}
+        toc={body.toc}
+        directory={directory}
+        current={path}
+        after={
           <>
-            <FaqPane faqs={faqs} />
+            <FaqPane faqs={faqs} flat />
             {relatedProducts.length > 0 && (
-              <Pane
+              <DetailSection
+                className="@container"
                 title="Sản phẩm liên quan"
                 action={
                   relatedProductsEntity && relatedProductsTotal > relatedProducts.length ? (
@@ -254,14 +261,14 @@ return (
                   ) : undefined
                 }
               >
-                <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+                <ul className="grid grid-cols-2 gap-4 @xl:grid-cols-3 @4xl:grid-cols-5">
                   {relatedProducts.map((p) => (
                     <li key={p.id} className="min-w-0">
                       <ProductCardRex product={p} action={<BuyNowButton productId={p.id} productName={p.name} productSlug={p.slug} salePrice={resolveProductDisplayPrice(p)} className="w-full" />} />
                     </li>
                   ))}
                 </ul>
-              </Pane>
+              </DetailSection>
             )}
             <RelatedNews
               items={relatedNews.map((n) => {
@@ -278,7 +285,9 @@ return (
             />
           </>
         }
-      />
-    </main>
+      >
+        <DocBody title={title} html={body.html} toc={body.toc} />
+      </DetailShell>
+    </>
   );
 }

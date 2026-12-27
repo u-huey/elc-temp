@@ -1,8 +1,13 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+const order = vi.hoisted(() => [] as string[]);
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/modules/service/presentation/actions", () => ({ getServicesAction: async () => { order.push("danh sách"); return { data: [], error: null }; } }));
+vi.mock("@/modules/project/presentation/actions", () => ({ getProjectsAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/branch/presentation/actions", () => ({ getBranchesAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/page/presentation/actions", () => ({ getPagesAction: async () => ({ data: [], error: null }) }));
 
 const news = vi.hoisted(() => {
   const mk = (id: string, slug: string, title: string, extra = {}) => ({
@@ -15,12 +20,17 @@ vi.mock("@/modules/news/presentation/actions", () => ({
   getNewsAction: async () => ({ data: news.list, error: null }),
   getNewsBySlugAction: async (slug: string) => ({ data: news.list.find((n) => n.slug === slug) ?? null, error: null }),
 }));
-vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [], totalCount: 0 }) }));
-vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [], error: null }) }));
+vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [{ id: "sp", name: "Máy", slug: "may" }], totalCount: 1 }) }));
+vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [{ id: "c1", name: "Bài", slug: "danh-muc" }], error: null }) }));
+vi.mock("@/shared/components/rex/product-list/product-card-rex", () => ({ ProductCardRex: () => <p>Thẻ sản phẩm</p> }));
+vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: () => null }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
-vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
+vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => { await new Promise((r) => setTimeout(r, 0)); order.push("faq xong"); return { data: [{ id: "f", question: "Hỏi?", answer: "Đáp" }] }; }, FAQAccordion: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/preview-content", () => ({ PreviewContent: () => <p>Thân bài giả</p> }));
-vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Thân bài giả</p> }));
+vi.mock("@/shared/components/rex/blocks/prose", () => ({
+  renderProse: () => ({ html: '<p>Thân bài giả</p><h2 id="muc-mot">Mục một</h2><h2 id="muc-hai">Mục hai</h2>', toc: [{ id: "muc-mot", text: "Mục một", level: 2 }, { id: "muc-hai", text: "Mục hai", level: 2 }] }),
+  ProseHtml: ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />,
+}));
 vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () => <button type="button">Chia sẻ</button> }));
 
 import NewsHub from "../page";
@@ -48,8 +58,32 @@ describe("/tin-tuc", () => {
     expect(html).toContain("Bài viết liên quan");
     expect(html).toContain('href="/tin-tuc/bai-hai"');
     expect(html).toContain('"@type":"Article"');
-    expect(html).toContain('aria-label="Đường dẫn"');
+    expect(html).toContain('"@type":"BreadcrumbList"');
+    expect(html).toContain('href="#muc-mot"');
+    expect(html).toContain('aria-current="page"');
     expect(html).not.toMatch(/type-(headline|title|heading)|animate-fade-in-up/);
+  });
+
+  it("chi tiết: tải danh sách trang song song với hỏi đáp", async () => {
+    order.length = 0;
+    await detail("bai-mot");
+    expect(order).toEqual(["danh sách", "faq xong"]);
+  });
+
+  it("chi tiết: sản phẩm liên quan chia cột theo bề rộng khung, không theo màn hình", async () => {
+    const html = await detail("bai-mot");
+    expect(html).toContain("Sản phẩm liên quan");
+    expect(html.match(/<section[^>]*class="[^"]*@container/g)).toHaveLength(1);
+  });
+
+  it("chi tiết: hỏi đáp, sản phẩm, bài liên quan nằm phẳng; card mục lục gốc là tên bài", async () => {
+    const html = await detail("bai-mot");
+    for (const heading of ["Câu hỏi thường gặp", "Sản phẩm liên quan", "Bài viết liên quan"]) expect(html).toContain(heading);
+    const host = document.createElement("div");
+    host.innerHTML = html;
+    for (const heading of host.querySelectorAll("h2.detail-h2")) expect(heading.closest("section")!.outerHTML).not.toContain("bg-card");
+    expect(host.querySelector('article [data-slot="collapsible"] a[href="#noi-dung"]')!.textContent).toBe("Bài một");
+    expect(html.match(/<h2 [^>]*class="detail-h2/g)).toHaveLength(3);
   });
 
   it("chi tiết: bài không tồn tại hoặc chưa đăng thì 404", async () => {

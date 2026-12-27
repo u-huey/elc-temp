@@ -7,7 +7,7 @@ import { resolveContentVariablesAction } from "@/shared/lib/content-variables-ac
 import { DetailShell } from "@/shared/components/rex/patterns/detail-shell";
 import { DocBody } from "@/shared/components/rex/patterns/doc-toc";
 import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
-import { ShareButton as ShareButtonRex } from "@/shared/components/rex/blocks/share-button";
+import { ShareButton } from "@/shared/components/rex/blocks/share-button";
 import { ProductCardRex } from "@/shared/components/rex/product-list/product-card-rex";
 import { BuyNowButton } from "@/shared/components/organisms/layout/user/buy-now-button";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
@@ -215,7 +215,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
         crumbs={[{ label: "Tin tức", href: "/tin-tuc" }, { label: title }]}
         title={title}
         updatedAt={newsItem.updatedAt || createdAt}
-        actions={<ShareButtonRex url={`${BASE_URL}${path}`} title={title} className="border-transparent bg-transparent" />}
+        actions={<ShareButton url={`${BASE_URL}${path}`} title={title} label="Chia sẻ bài viết này" />}
         toc={body.toc}
         directory={directory}
         current={path}

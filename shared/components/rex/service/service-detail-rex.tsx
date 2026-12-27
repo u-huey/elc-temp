@@ -3,6 +3,7 @@ import type { FAQ } from "@/modules/faq/domain/types";
 import { SERVICE_LINES } from "@/modules/service/domain/line";
 import type { ServiceWithRelations } from "@/modules/service/domain/types";
 import { ServiceDirectorCard } from "@/shared/components/rex/blocks/service-director-card";
+import { ShareButton } from "@/shared/components/rex/blocks/share-button";
 import { FaqPane } from "@/shared/components/rex/article/faq-pane";
 import { DetailCover } from "@/shared/components/rex/patterns/detail-cover";
 import { DetailList } from "@/shared/components/rex/patterns/detail-list";
@@ -80,6 +81,7 @@ export function ServiceDetailRex({
           </>
         }
         updatedAt={service.updatedAt}
+        actions={<ShareButton url={pageUrl} title={service.title} label="Chia sẻ dịch vụ này" />}
         toc={body.toc}
         directory={directory}
         current={current}

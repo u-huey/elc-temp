@@ -27,7 +27,7 @@ export function ShortTitleField<T extends FieldValues>({ control, shorten }: { c
         aria-invalid={fieldState.invalid || undefined}
         className="focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-solid focus-visible:outline-focus"
       />
-      {fieldState.error ? <FieldError>{fieldState.error.message}</FieldError> : <FieldDescription>Hiện ở sidebar. Bỏ trống thì web tự rút gọn.</FieldDescription>}
+      {fieldState.error ? <FieldError>{fieldState.error.message}</FieldError> : <FieldDescription>Hiện ở sidebar. Bỏ trống thì {shorten ? "web tự rút gọn" : "dùng tiêu đề"}.</FieldDescription>}
     </Field>
   );
 }

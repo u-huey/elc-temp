@@ -46,11 +46,11 @@ afterEach(() => {
 type Row = typeof entity & { shortTitle?: string };
 
 describe.each([
-  ["tin", "#tieu-de", TITLE, (row: Row) => <NewsEditor news={row} categories={[]} canDelete />],
-  ["trang tĩnh", "#tieu-de", TITLE, (row: Row) => <PageEditor page={row} canDelete />],
-  ["dịch vụ", "#ten", TITLE, (row: Row) => <ServiceEditor service={row} categories={[]} canDelete />],
-  ["dự án", "#ten", "Điều hòa cho quán cà phê", (row: Row) => <ProjectEditor project={row} projectTypes={[]} categories={[]} services={[]} canDelete />],
-] as const)("ô Tên ngắn của %s", (_, titleField, placeholder, editor) => {
+  ["tin", "#tieu-de", TITLE, "dùng tiêu đề", (row: Row) => <NewsEditor news={row} categories={[]} canDelete />],
+  ["trang tĩnh", "#tieu-de", TITLE, "dùng tiêu đề", (row: Row) => <PageEditor page={row} canDelete />],
+  ["dịch vụ", "#ten", TITLE, "dùng tiêu đề", (row: Row) => <ServiceEditor service={row} categories={[]} canDelete />],
+  ["dự án", "#ten", "Điều hòa cho quán cà phê", "web tự rút gọn", (row: Row) => <ProjectEditor project={row} projectTypes={[]} categories={[]} services={[]} canDelete />],
+] as const)("ô Tên ngắn của %s", (_, titleField, placeholder, hint, editor) => {
   function render(row: Row) {
     const el = document.body.appendChild(document.createElement("div"));
     root = createRoot(el);
@@ -67,7 +67,7 @@ describe.each([
     const field = input.closest("[data-slot=field]")!.textContent;
     expect(field).toContain("Tên ngắn (không bắt buộc)");
     expect(field).toContain("0/40");
-    expect(field).toContain("Hiện ở sidebar. Bỏ trống thì web tự rút gọn.");
+    expect(field).toContain(`Hiện ở sidebar. Bỏ trống thì ${hint}.`);
   });
 
   it("hiện tên đã lưu", () => {

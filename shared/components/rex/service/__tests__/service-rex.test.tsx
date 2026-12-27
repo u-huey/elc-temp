@@ -134,3 +134,22 @@ describe("danh sách phẳng cắm vào khung", () => {
     expect(el.innerHTML).toBe("");
   });
 });
+
+describe("dịch vụ không ảnh (elc-temp#416)", () => {
+  const bare = svc({ id: "s9", title: "Không ảnh", slug: "khong-anh", images: [] });
+
+  it("thẻ ở trang danh sách ghi rõ chưa có ảnh, không trỏ tới ảnh không tồn tại", () => {
+    const el = mount(<ServiceHubRex sections={[{ line: "thi-cong", services: [bare] }]} />);
+    expect(el.querySelector("article img")).toBeNull();
+    expect(el.querySelector("article")!.textContent).toContain("Chưa có ảnh");
+  });
+
+  it("thẻ liên quan ghi rõ chưa có ảnh", () => {
+    const el = mount(<ServiceDetailRex service={svc()} related={[bare]} faqs={[]} {...shell} />);
+    const link = el.querySelector("a[href='/dich-vu/khong-anh']")!;
+    expect(link).toBeTruthy();
+    expect(link.querySelector("img")).toBeNull();
+    expect(link.textContent).toContain("Chưa có ảnh");
+    expect(el.innerHTML).not.toContain("placeholder.png");
+  });
+});

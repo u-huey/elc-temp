@@ -5,7 +5,7 @@ import { primaryImageUrl } from "@/shared/lib/image-asset";
 export interface ServiceCardData {
   id: string;
   title: string;
-  image: string;
+  image?: string;
   description: string;
   badges: string[];
   slug: string;
@@ -19,7 +19,7 @@ export function mapServiceToCardData(service: ServiceWithRelations): ServiceCard
   return {
     id: service.id,
     title: service.title,
-    image: primaryImageUrl(service.images) || "/placeholder.png",
+    image: primaryImageUrl(service.images) || undefined,
     description: service.description || "",
     badges: service.labels || [],
     slug: service.slug,

@@ -148,3 +148,11 @@ describe("thư mục rex/project theo token", () => {
     });
   }
 });
+
+describe("dự án không ảnh (elc-temp#416)", () => {
+  it("thẻ danh sách không trỏ tới ảnh không tồn tại, ghi rõ chưa có ảnh", () => {
+    const el = mount(list({ projects: [project(2, { images: [] })] }));
+    expect(el.querySelector("ul[aria-label='Dự án'] img")).toBeNull();
+    expect(el.querySelector("ul[aria-label='Dự án']")!.textContent).toContain("Chưa có ảnh");
+  });
+});

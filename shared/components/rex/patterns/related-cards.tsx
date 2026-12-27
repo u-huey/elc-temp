@@ -5,7 +5,7 @@ export type RelatedCard = {
   id: string;
   href: string;
   title: string;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string } | null;
   meta?: React.ReactNode;
   summary?: string | null;
   tags?: string[];
@@ -20,9 +20,13 @@ export function RelatedCards({ items }: { items: RelatedCard[] }) {
         {items.map((item) => (
           <li key={item.id} className="flex min-w-0 flex-col gap-2">
             <Link href={item.href} prefetch={false} className="group flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-focus">
-              {item.image && (
+              {item.image !== undefined && (
                 <span className="relative block aspect-video w-full overflow-hidden rounded-lg bg-muted">
-                  <Image src={item.image.src} alt={item.image.alt} fill sizes="(max-width: 640px) 100vw, 320px" className="object-cover" />
+                  {item.image ? (
+                    <Image src={item.image.src} alt={item.image.alt} fill sizes="(max-width: 640px) 100vw, 320px" className="object-cover" />
+                  ) : (
+                    <span aria-hidden="true" className="grid size-full place-items-center text-sm text-muted-foreground">Chưa có ảnh</span>
+                  )}
                 </span>
               )}
               {item.meta && <span className="font-mono text-xs text-muted-foreground uppercase">{item.meta}</span>}

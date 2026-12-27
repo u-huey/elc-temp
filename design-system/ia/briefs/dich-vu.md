@@ -22,7 +22,7 @@ Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án ch�
 Hub: title/description riêng, canonical, JSON-LD `ItemList` theo thứ tự trang, `BreadcrumbList`. Chi tiết: metadata theo `metaTitle/metaDescription`, OG/Twitter, canonical; JSON-LD `WebPage`, `Service`, `FAQPage` (khi có hỏi đáp), `Person` (giám đốc), `BreadcrumbList`. Một `<h1>`; `<h2>` cho từng khối.
 
 ## 6. Trạng thái
-Rỗng (hub): "Hiện tại chưa có dịch vụ nào được đăng tải" kèm bước tiếp. Thiếu ảnh: thẻ dùng ảnh thay thế `/placeholder.png`; trang chi tiết bỏ khối ảnh. Thiếu mô tả/nhãn/hỏi đáp/liên quan: bỏ khối, không hiện "—".
+Rỗng (hub): "Hiện tại chưa có dịch vụ nào được đăng tải" kèm bước tiếp. Thiếu ảnh: thẻ giữ khung có chữ "Chưa có ảnh"; trang chi tiết bỏ khối ảnh. Thiếu mô tả/nhãn/hỏi đáp/liên quan: bỏ khối, không hiện "—".
 
 ## 7. Khối dùng lại và thiếu
 Có: `Pane`, `MonoLabel`, `ui/badge`, `ui/breadcrumb`. **Thiếu (lane dựng riêng ở `shared/components/rex/service/`, ghi GAP):** (a) `Breadcrumb` ở patterns (brief khác ghi PR #143); (b) pane đầu trang con có `<h1>`; (c) thẻ dịch vụ/thẻ nội dung có ảnh; (d) hỏi đáp gập theo pattern (đang dùng `<details>` trần).

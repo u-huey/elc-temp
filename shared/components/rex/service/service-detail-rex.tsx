@@ -116,7 +116,7 @@ export function ServiceDetailRex({
                     id: card.id,
                     href: `/dich-vu/${card.slug}`,
                     title: card.title,
-                    image: { src: card.image, alt: card.title },
+                    image: card.image ? { src: card.image, alt: card.title } : null,
                     summary: card.description,
                     tags: card.badges,
                     action: <ServiceZaloButton id={card.id} title={card.title} slug={card.slug} line={card.line} briefPrompts={card.briefPrompts} placement="related-card" className="w-full" />,

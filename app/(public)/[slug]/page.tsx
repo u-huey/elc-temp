@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getPageBySlugAction } from "@/modules/page/presentation/actions";
-import { Prose } from "@/shared/components/rex/blocks/prose";
+import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { DetailShell } from "@/shared/components/rex/patterns/detail-shell";
+import { DocBody } from "@/shared/components/rex/patterns/doc-toc";
+import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
 import { notFound } from "next/navigation";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { BASE_URL } from "@/shared/lib/seo-schema";
-import { ArticlePage } from "@/shared/components/rex/article/article-page";
 import { formatArticleDate } from "@/shared/components/rex/article/format";
 
 interface PageProps {
@@ -42,19 +44,21 @@ export default async function StaticPage({ params }: PageProps) {
     notFound();
   }
 
-  const publishedAt = new Date(page.createdAt || "2026-06-10T00:00:00.000Z");
+  const publishedAt = new Date(page.createdAt || "2026-06-10T00:00:00.000Z").toISOString();
+  const path = `/${slug}`;
+  const directory = await getSiteDirectory({ group: "pages", href: path, title: page.title });
+  const body = renderProse(page.content, page.title);
 
-return (
-    <main className="p-1.5">
-      <ArticlePage
-        back={{ href: "/thong-tin", label: "Thông tin" }}
-        crumbs={[{ label: "Thông tin", href: "/thong-tin" }, { label: page.title }]}
-        title={page.title}
-        titleAlign={page.titleAlign}
-        dateISO={publishedAt.toISOString()}
-        dateLabel={formatArticleDate(publishedAt.toISOString())}
-        body={<Prose content={page.content} fallbackAlt={page.title} />}
-      />
-    </main>
+  return (
+    <DetailShell
+      crumbs={[{ label: "Thông tin", href: "/thong-tin" }, { label: page.title }]}
+      title={page.title}
+      meta={<time dateTime={publishedAt} className="font-mono text-xs text-muted-foreground uppercase">{formatArticleDate(publishedAt)}</time>}
+      toc={body.toc}
+      directory={directory}
+      current={path}
+    >
+      <DocBody title={page.title} html={body.html} toc={body.toc} />
+    </DetailShell>
   );
 }

@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { getBranchBySlugAction } from "@/modules/branch/presentation/actions";
-import { Prose } from "@/shared/components/rex/blocks/prose";
+import { renderProse } from "@/shared/components/rex/blocks/prose";
 import { notFound } from "next/navigation";
-import { getPublicLayoutData } from "@/modules/settings";
+import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { excerptFromRichText } from "@/shared/lib/rich-text";
 import { unwrapActionResult } from "@/shared/lib/action-result";
@@ -18,8 +18,6 @@ interface Props {
   params: Promise<{ slug: string }>;
 }
 
-// Lighter than getBranchData below (which also fetches getPublicLayoutData
-// for the header/footer) — generateMetadata only needs the branch itself.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const branch = await getBranchBySlugAction(slug).then(unwrapActionResult);
@@ -45,19 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-async function getBranchData(slug: string) {
-  const branch = await getBranchBySlugAction(slug).then(unwrapActionResult);
-  const { contacts, branches } = await getPublicLayoutData();
-  return {
-    branch,
-    branches,
-    contacts,
-  };
-}
-
 export default async function BranchDetail({ params }: Props) {
   const { slug } = await params;
-  const { branch } = await getBranchData(slug);
+  const branch = await getBranchBySlugAction(slug).then(unwrapActionResult);
 
   if (!branch || !branch.isPublished) {
     notFound();
@@ -81,24 +69,27 @@ export default async function BranchDetail({ params }: Props) {
     mapsUrl: branch.mapsUrl,
   });
 
-const embed = branch.mapsEmbed ? branch.mapsEmbed.match(/src="([^"]+)"/)?.[1] || branch.mapsEmbed : undefined;
+  const embed = branch.mapsEmbed ? branch.mapsEmbed.match(/src="([^"]+)"/)?.[1] || branch.mapsEmbed : undefined;
   const image = primaryImageUrl(branch.images);
+  const path = `/thong-tin/${slug}`;
+  const directory = await getSiteDirectory({ group: "branches", href: path, title: branch.name });
   return (
-    <main className="p-1.5">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...localBusinessSchema }) }}
       />
       <BranchDetailRex
         name={branch.name}
-        nameAlign={branch.nameAlign}
         image={image ? { src: image, alt: branch.images[0]?.alt || branch.name } : undefined}
         address={branch.address || undefined}
         phone={branch.phone || undefined}
         email={branch.email || undefined}
         mapSrc={embed ? getZoomedUrl(embed, "15") : undefined}
-        description={<Prose content={branch.description} fallbackAlt={branch.name} />}
+        body={renderProse(branch.description, branch.name)}
+        directory={directory}
+        current={path}
       />
-    </main>
+    </>
   );
 }

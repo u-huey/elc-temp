@@ -5,6 +5,7 @@ import { generateHTML } from "@tiptap/html/server";
 
 import { getTiptapExtensionsForRender, normalizeTiptapJson } from "@/shared/lib/tiptap-render";
 import { enhanceTiptapHtml } from "@/shared/lib/tiptap-html";
+import { addHeadingIds } from "@/shared/lib/doc-toc";
 import { cn } from "@/shared/lib/utils";
 
 // Ảnh trong thân bài thiếu alt thì lấy tên trang (nội dung cũ chưa có alt).
@@ -19,8 +20,8 @@ function fillMissingImageAlt(node: Record<string, unknown>, fallbackAlt: string)
   return content !== undefined ? { ...node, content } : node;
 }
 
-export function Prose({ content, className, fallbackAlt }: { content: unknown; className?: string; fallbackAlt?: string }) {
-  if (!content) return null;
+export function renderProse(content: unknown, fallbackAlt?: string, anchors = true) {
+  if (!content) return { html: "", toc: [] };
   let html = "";
   try {
     if (typeof content === "string") {
@@ -29,12 +30,19 @@ export function Prose({ content, className, fallbackAlt }: { content: unknown; c
       let doc = normalizeTiptapJson(content) as Record<string, unknown>;
       if (fallbackAlt) doc = fillMissingImageAlt(doc, fallbackAlt);
       html = generateHTML(doc as Parameters<typeof generateHTML>[0], getTiptapExtensionsForRender());
-    } else {
-      return null;
     }
   } catch (error) {
     console.error("Không dựng được thân bài:", error);
-    return null;
   }
-  return <div className={cn("rex-prose", className)} dangerouslySetInnerHTML={{ __html: enhanceTiptapHtml(html) }} />;
+  const enhanced = enhanceTiptapHtml(html);
+  return anchors ? addHeadingIds(enhanced) : { html: enhanced, toc: [] };
+}
+
+export function ProseHtml({ html, className }: { html: string; className?: string }) {
+  if (!html) return null;
+  return <div className={cn("rex-prose", className)} dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+export function Prose({ content, className, fallbackAlt, anchors = true }: { content: unknown; className?: string; fallbackAlt?: string; anchors?: boolean }) {
+  return <ProseHtml html={renderProse(content, fallbackAlt, anchors).html} className={className} />;
 }

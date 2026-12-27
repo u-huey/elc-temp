@@ -33,3 +33,13 @@ describe.each(["content", "description"])("xem trước %s không chạy HTML t�
     expect(html(doc, { html: EVIL }, key, "after").textContent).toBe(JSON.stringify({ html: EVIL }));
   });
 });
+
+describe("màn so sánh", () => {
+  it("hai cột cùng tiêu đề không sinh id, khỏi trùng trong một trang", () => {
+    const doc = { type: "doc", content: [{ type: "heading", attrs: { level: 2 }, content: [{ type: "text", text: "Bảo hành" }] }] };
+    const row = { key: "content", label: "Nội dung", before: "", after: "", docs: { before: doc, after: doc } };
+    const html = (["before", "after"] as const).map((side) => renderToStaticMarkup(<ChangeValue row={row as never} side={side} />)).join("");
+    expect(html.match(/<h2/g)).toHaveLength(2);
+    expect(html).not.toMatch(/<h2[^>]* id=/);
+  });
+});

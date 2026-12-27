@@ -16,7 +16,6 @@ export interface ServiceLineInfo {
   ctaLabel: string;
   /** First line of the pre-filled Zalo message. */
   messageOpener: string;
-  /** Heading of the "what to send" block on the detail page. */
 }
 
 export const SERVICE_LINES: Record<ServiceLine, ServiceLineInfo> = {

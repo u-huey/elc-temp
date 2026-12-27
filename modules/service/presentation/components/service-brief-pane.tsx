@@ -177,7 +177,7 @@ export function ServiceBriefPane({ control }: { control: Control<ServiceFormValu
   return (
     <Pane
       title="Thông tin khách cần gửi để được báo giá"
-      description="Hiện trên trang dịch vụ, trong tin nhắn Zalo và thành các ô khách điền ở form tư vấn (mỗi ô có nút “Chưa biết”). Mục để trống bị bỏ khi lưu."
+      description="Dùng trong tin nhắn Zalo soạn sẵn và thành các ô khách điền ở form tư vấn (mỗi ô có nút “Chưa biết”). Mục để trống bị bỏ khi lưu."
     >
       <Controller
         control={control}

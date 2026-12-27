@@ -44,13 +44,16 @@ export async function RelatedProjects({
   return (
     <DetailSection title="Dự án liên quan">
       <RelatedCards
-        items={related.map((project) => ({
-          id: project.id,
-          href: `/du-an/${project.slug}`,
-          title: project.title,
-          image: { src: primaryImageUrl(project.images) || "/placeholder.png", alt: "" },
-          meta: project.isFeatured ? "Nổi bật" : undefined,
-        }))}
+        items={related.map((project) => {
+          const image = primaryImageUrl(project.images);
+          return {
+            id: project.id,
+            href: `/du-an/${project.slug}`,
+            title: project.title,
+            image: image ? { src: image, alt: "" } : null,
+            meta: project.isFeatured ? "Nổi bật" : undefined,
+          };
+        })}
       />
     </DetailSection>
   );

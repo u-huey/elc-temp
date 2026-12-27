@@ -16,7 +16,11 @@ export function ServiceCardRex({ service }: { service: ServiceWithRelations }) {
   return (
     <article className="group relative flex h-full min-w-0 flex-col gap-3 rounded-lg bg-background p-3">
       <div className="relative aspect-video w-full overflow-hidden rounded-md bg-muted">
-        <Image src={card.image} alt={card.title} fill sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 50vw, 100vw" className="object-cover" />
+        {card.image ? (
+          <Image src={card.image} alt={card.title} fill sizes="(min-width: 64rem) 24rem, (min-width: 40rem) 50vw, 100vw" className="object-cover" />
+        ) : (
+          <p className="grid size-full place-items-center text-sm text-muted-foreground">Chưa có ảnh</p>
+        )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <h3 className="text-base font-normal tracking-tight">

@@ -1,3 +1,8 @@
+function contentVariableText(node: Record<string, unknown>): string {
+  const attrs = (node.attrs ?? {}) as { resolvedText?: string; fallbackText?: string };
+  return attrs.resolvedText || attrs.fallbackText || "";
+}
+
 // Flattens a Tiptap/ProseMirror JSON doc (products.description, pages.content,
 // etc.) into plain text — used wherever we need a text excerpt (meta
 // description fallback, llms-full.txt) rather than the rendered rich content.
@@ -8,6 +13,7 @@ function richTextToPlainText(node: unknown): string {
     if (obj.type === "text" && typeof obj.text === "string") {
       return obj.text;
     }
+    if (obj.type === "contentVariable") return contentVariableText(obj);
     if (Array.isArray(obj.content)) {
       return obj.content.map(richTextToPlainText).join(" ");
     }
@@ -34,6 +40,7 @@ export function excerptFromRichText(node: unknown, maxLength = 160): string | un
 interface TiptapNode {
   type?: string;
   text?: string;
+  attrs?: Record<string, unknown>;
   content?: TiptapNode[];
 }
 
@@ -76,6 +83,9 @@ export function getExcerptFromContent(
         }
         if (node.type === "text" && node.text) {
           textParts.push(node.text);
+        }
+        if (node.type === "contentVariable") {
+          textParts.push(contentVariableText({ ...node }));
         }
         if (node.content) {
           node.content.forEach(traverse);

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import { PRODUCT_STATUS,resolveProductDisplayPrice } from "@/modules/catalog/domain";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
+import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
+import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
 import { DetailShell } from "@/shared/components/rex/patterns/detail-shell";
 import { DocBody } from "@/shared/components/rex/patterns/doc-toc";
 import { getSiteDirectory } from "@/modules/settings/application/getSiteDirectory";
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = newsItem.metaTitle || `${newsItem.title} | Điện máy ELC`;
   const description =
-    newsItem.metaDescription || getExcerptFromContent(newsItem.content, undefined);
+    newsItem.metaDescription || getExcerptFromContent(await resolveContentVariablesInDoc(newsItem.content, resolveContentVariablesAction), undefined);
   const image = primaryImageUrl(newsItem.images);
   const pageUrl = `${BASE_URL}/tin-tuc/${slug}`;
 
@@ -185,13 +187,14 @@ export default async function NewsDetailPage({ params }: PageProps) {
   const createdAt = newsItem.createdAt || "";
 
   const formattedDate = formatArticleDate(createdAt);
-  const body = renderProse(newsItem.content, title);
+  const content = await resolveContentVariablesInDoc(newsItem.content, resolveContentVariablesAction);
+  const body = renderProse(content, title);
 
   const articleSchema = SEOSchema.getArticle({
     title,
     slug,
     description:
-      newsItem.metaDescription || newsItem.excerpt || getExcerptFromContent(newsItem.content, undefined),
+      newsItem.metaDescription || newsItem.excerpt || getExcerptFromContent(content, undefined),
     images: newsItem.images,
     datePublished: newsItem.createdAt,
     dateModified: newsItem.updatedAt,

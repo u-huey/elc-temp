@@ -44,7 +44,7 @@ export function DetailShell({
               <nav aria-label="Đường dẫn trang" className="inline text-muted-foreground">
                 {crumbs.slice(0, -1).map((step) => (
                   <Fragment key={step.label}>
-                    <Link href={step.href ?? "/"} prefetch={false} className="rounded-md transition-colors duration-fast hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus">{step.label}</Link>
+                    {step.href ? <Link href={step.href} prefetch={false} className="rounded-md transition-colors duration-fast hover:text-foreground focus-visible:outline-2 focus-visible:outline-focus">{step.label}</Link> : <span>{step.label}</span>}
                     <ChevronRight aria-hidden className="mx-1 inline size-4 align-middle" />
                   </Fragment>
                 ))}

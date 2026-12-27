@@ -87,4 +87,11 @@ describe("khung trang chi tiết", () => {
     expect(host.querySelector('.detail-side a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-3");
     expect(host.querySelector('nav[aria-label="Các trang khác"] a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-2");
   });
+
+  it("phần cha không có đường dẫn thì là chữ, không trỏ về trang chủ", () => {
+    const html = render({ crumbs: [{ label: "Dự án", href: "/du-an" }, { label: "Biệt thự" }, { label: "Bài B" }] });
+    const title = html.match(/<div class="detail-title">([\s\S]*?)<\/h1>/)![1];
+    expect(title).toContain("Biệt thự");
+    expect(title).not.toContain('href="/"');
+  });
 });

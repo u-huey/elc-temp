@@ -3,6 +3,8 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: vi.fn() }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
 import { ArticlePage } from "../article-page";
@@ -148,15 +150,17 @@ describe("thông tin và cơ sở (giao diện mới)", () => {
     const el = mount(
       <BranchDetailRex
         name="Văn phòng TP.HCM"
+        directory={[]}
+        current="/thong-tin/a"
         image={{ src: "/b.jpg", alt: "Văn phòng" }}
         address="12 Nguyễn Huệ"
         phone="0900 000 001"
         email="a@elc.vn"
         mapSrc="https://maps.example/embed"
-        description={<p>Mô tả cơ sở</p>}
+        body={{ html: "<p>Mô tả cơ sở</p>", toc: [] }}
       />,
     );
-    expectClean(el);
+    expect(el.querySelectorAll("h1")).toHaveLength(1);
     expect(el.querySelector("h1")?.textContent).toBe("Văn phòng TP.HCM");
     expect(el.querySelector("dl")?.textContent).toContain("12 Nguyễn Huệ");
     expect(el.querySelector("a[href='tel:0900000001']")).toBeTruthy();
@@ -166,7 +170,7 @@ describe("thông tin và cơ sở (giao diện mới)", () => {
   });
 
   it("chi tiết cơ sở thiếu liên hệ: không vẽ dl rỗng", () => {
-    const el = mount(<BranchDetailRex name="Kho" description={<p>x</p>} />);
+    const el = mount(<BranchDetailRex name="Kho" directory={[]} current="/thong-tin/kho" />);
     expect(el.querySelector("dl")).toBeNull();
     expect(el.querySelector("iframe")).toBeNull();
   });

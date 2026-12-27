@@ -19,6 +19,22 @@ export function openPublicSearch() {
   window.dispatchEvent(new Event(OPEN_EVENT))
 }
 
+export function PublicSearchButton() {
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.currentTarget.focus(); openPublicSearch() }}
+      aria-keyshortcuts="Meta+K Control+K"
+      data-public-search-trigger=""
+      className="search-pill flex h-8 w-full shrink-0 items-center gap-2 rounded-full px-2.5 text-left text-sm text-faint hover:text-faint focus-visible:ring-0"
+    >
+      <Search aria-hidden className="size-3.5 shrink-0" />
+      <span className="truncate">Tìm mã model</span>
+      <span aria-hidden className="ml-auto">⌘K</span>
+    </button>
+  )
+}
+
 export function PublicSearch() {
   const router = useRouter()
   const [open, setOpen] = useSearchMorph(TRIGGER)
@@ -73,7 +89,8 @@ export function PublicSearch() {
         onClick={() => changeOpen(true)}
         aria-keyshortcuts="Meta+K Control+K"
         data-public-search-trigger=""
-        className={`search-pill hidden h-8 w-44 items-center gap-2 rounded-full px-2.5 text-left text-sm text-faint hover:text-faint focus-visible:ring-0 lg:flex ${open ? "invisible" : ""}`}
+        data-header-search=""
+        className="search-pill hidden h-8 w-44 items-center gap-2 rounded-full px-2.5 text-left text-sm text-faint hover:text-faint focus-visible:ring-0 lg:flex"
       >
         <Search aria-hidden className="size-3.5 shrink-0 text-faint" />
         <span className="truncate">Tìm mã model</span>

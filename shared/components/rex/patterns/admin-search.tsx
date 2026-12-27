@@ -37,19 +37,24 @@ const POPUP = "[data-slot=dialog-content]";
  */
 export function useSearchMorph(triggerSelector: string = TRIGGER) {
   const [open, setOpenState] = useState(false);
+  const opener = useRef<HTMLElement | null>(null);
 
   const setOpen = useCallback((next: boolean) => {
-    // Có hai nút mở (Sidebar và thanh trên ở màn hẹp): lấy nút đang hiện.
-    const trigger = [...document.querySelectorAll<HTMLElement>(triggerSelector)].find((el) => el.offsetParent) ?? null;
+    const shown = [...document.querySelectorAll<HTMLElement>(triggerSelector)].filter((el) => el.offsetParent);
+    const used = next ? shown.find((el) => el === document.activeElement) : shown.find((el) => el === opener.current);
+    const trigger = used ?? shown[0] ?? null;
+    if (next) opener.current = trigger;
     const canMorph =
       "startViewTransition" in document &&
       !!trigger?.offsetParent &&
       !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hideOpener = () => trigger?.toggleAttribute("data-morph-open", next);
     const focusTrigger = () => {
       if (!next && trigger?.offsetParent) trigger.focus();
     };
 
     if (!canMorph || !trigger) {
+      hideOpener();
       flushSync(() => setOpenState(next));
       if (next) document.querySelector<HTMLInputElement>(`${POPUP} [cmdk-input]`)?.focus();
       setTimeout(focusTrigger, 0);
@@ -69,6 +74,7 @@ export function useSearchMorph(triggerSelector: string = TRIGGER) {
       trigger.style.viewTransitionName = "search";
       const t = document.startViewTransition(() => {
         trigger.style.viewTransitionName = "";
+        hideOpener();
         flushSync(() => setOpenState(true));
         const popup = document.querySelector<HTMLElement>(POPUP);
         if (popup) popup.style.viewTransitionName = "search";
@@ -94,6 +100,7 @@ export function useSearchMorph(triggerSelector: string = TRIGGER) {
           popup.style.visibility = "hidden";
         }
         flushSync(() => setOpenState(false));
+        hideOpener();
         trigger.style.viewTransitionName = "search";
       });
       t.finished.finally(() => {

@@ -1,5 +1,5 @@
 # IA brief: khung trang chi tiết
-Trạng thái: chủ dự án duyệt 2026-12-27 (elc-temp#395, ADR-0022). Áp thử ở tin tức; bốn loại còn lại áp sau khi duyệt bản xem thử.
+Trạng thái: chủ dự án duyệt 2026-12-27 (elc-temp#395, ADR-0022). Áp cho cả năm loại (elc-temp#399 đến #403).
 
 ## 1. Loại trang
 `/dich-vu/[slug]`, `/du-an/[slug]`, `/tin-tuc/[slug]`, `/[slug]`, `/thong-tin/[slug]`. Slug do bảng `urls` quyết.

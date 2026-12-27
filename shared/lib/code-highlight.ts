@@ -4,7 +4,7 @@ const KEYWORDS = "and|async|await|break|case|catch|class|const|continue|def|do|e
 
 const PATTERN = new RegExp(
   [
-    String.raw`(?<comment>(?<![^\s])(?:\/\/|--(?=\s)|#(?=[\s!]))[^\n]*|\/\*[\s\S]*?\*\/)`,
+    String.raw`(?<comment>(?<![^\s])(?:\/\/|--(?=\s)|#(?=[\s!]))[^\r\n]*|\/\*[\s\S]*?\*\/)`,
     String.raw`(?<string>"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|${"`"}(?:[^${"`"}\\]|\\.)*${"`"})`,
     String.raw`(?<variable>\$\{?[A-Za-z_]\w*\}?)`,
     String.raw`(?<keyword>(?<![\w-])(?:${KEYWORDS})(?![\w-]))`,

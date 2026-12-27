@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Fragment } from "react";
 
 import { BreadcrumbJsonLd, type BreadcrumbStep } from "@/shared/components/rex/blocks/breadcrumbs";
+import { UpdatedDate } from "@/shared/components/rex/patterns/updated-date";
 import { DocTocRail } from "@/shared/components/rex/patterns/doc-toc";
 import { SiteDirectoryCards, SiteDirectoryRail, type DirectoryGroup } from "@/shared/components/rex/patterns/site-directory";
 import { SkipLink } from "@/shared/components/rex/patterns/site-header";
@@ -12,7 +13,7 @@ export function DetailShell({
   crumbs,
   title,
   lead,
-  meta,
+  updatedAt,
   actions,
   cover,
   toc = [],
@@ -24,7 +25,7 @@ export function DetailShell({
   crumbs: BreadcrumbStep[];
   title: string;
   lead?: React.ReactNode;
-  meta?: React.ReactNode;
+  updatedAt?: string;
   actions?: React.ReactNode;
   cover?: React.ReactNode;
   toc?: TocItem[];
@@ -51,17 +52,13 @@ export function DetailShell({
               </nav>
               <h1>{title}</h1>
             </div>
+            <UpdatedDate iso={updatedAt} />
             <BreadcrumbJsonLd items={crumbs} />
             {lead && <p className="text-muted-foreground">{lead}</p>}
             {cover}
           </header>
           <div className="min-w-0">{children}</div>
-          {(meta || actions) && (
-            <footer className="flex items-center justify-between gap-3">
-              <div className="min-w-0">{meta}</div>
-              {actions}
-            </footer>
-          )}
+          {actions && <footer>{actions}</footer>}
         </article>
         {after}
         <SiteDirectoryCards groups={directory} current={current} />

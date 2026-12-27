@@ -9,7 +9,6 @@ import { getSiteDirectory } from "@/modules/settings/application/getSiteDirector
 import { notFound } from "next/navigation";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { BASE_URL } from "@/shared/lib/seo-schema";
-import { formatArticleDate } from "@/shared/components/rex/article/format";
 
 interface PageProps {
   params: Promise<{
@@ -46,7 +45,6 @@ export default async function StaticPage({ params }: PageProps) {
     notFound();
   }
 
-  const publishedAt = new Date(page.createdAt || "2026-06-10T00:00:00.000Z").toISOString();
   const path = `/${slug}`;
   const directory = await getSiteDirectory({ group: "pages", href: path, title: page.title });
   const body = renderProse(await resolveContentVariablesInDoc(page.content, resolveContentVariablesAction), page.title);
@@ -55,7 +53,7 @@ export default async function StaticPage({ params }: PageProps) {
     <DetailShell
       crumbs={[{ label: "Thông tin", href: "/thong-tin" }, { label: page.title }]}
       title={page.title}
-      meta={<time dateTime={publishedAt} className="font-mono text-xs text-muted-foreground uppercase">{formatArticleDate(publishedAt)}</time>}
+      updatedAt={page.updatedAt || page.createdAt}
       toc={body.toc}
       directory={directory}
       current={path}

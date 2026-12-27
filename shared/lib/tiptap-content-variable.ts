@@ -42,22 +42,22 @@ export const ContentVariable = Node.create({
     // lowercase HTML attribute — metric="count" groupslug="..." etc. —
     // duplicating/cluttering the data-* ones renderHTML already emits).
     return {
-      metric: { default: "count" as ContentVariableMetric, rendered: false },
-      groupSlug: { default: null, rendered: false },
-      categorySlug: { default: null, rendered: false },
-      brandSlug: { default: null, rendered: false },
+      metric: { default: "count" as ContentVariableMetric, rendered: false, parseHTML: (element) => element.getAttribute("data-content-variable") },
+      groupSlug: { default: null, rendered: false, parseHTML: (element) => element.getAttribute("data-group-slug") },
+      categorySlug: { default: null, rendered: false, parseHTML: (element) => element.getAttribute("data-category-slug") },
+      brandSlug: { default: null, rendered: false, parseHTML: (element) => element.getAttribute("data-brand-slug") },
       // Only meaningful with metric "count" — narrows to products whose
       // select/multiselect/boolean attribute (e.g. "xuat_xu") equals this
       // value (e.g. "Thái Lan"). Both set together or both left empty.
-      attributeCode: { default: null, rendered: false },
-      attributeValue: { default: null, rendered: false },
+      attributeCode: { default: null, rendered: false, parseHTML: (element) => element.getAttribute("data-attribute-code") },
+      attributeValue: { default: null, rendered: false, parseHTML: (element) => element.getAttribute("data-attribute-value") },
       // Whatever the value was the moment this node was last inserted/
       // edited — shown if resolution fails (API down, slug no longer
       // exists) instead of rendering blank.
-      fallbackText: { default: "", rendered: false },
+      fallbackText: { default: "", rendered: false, parseHTML: (element) => element.textContent },
       // Set only at render time, on a throwaway doc copy — see this
       // node's doc comment above.
-      resolvedText: { default: null, rendered: false },
+      resolvedText: { default: null, rendered: false, parseHTML: () => null },
     };
   },
 

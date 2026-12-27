@@ -12,7 +12,7 @@ Khách là bên cân nhắc thuê ELC: xem công trình giống nhà mình để
 
 ## 3. Phân cấp nội dung [đề xuất]
 **Danh sách / phân khúc:** breadcrumb, `<h1>` + một câu giới thiệu (+ ảnh phân khúc nếu có) → bộ lọc (cột trái trên máy tính, nút "Lọc" mở ngăn trên điện thoại) | lưới thẻ (ảnh 16:9, tên, nhãn "Nổi bật") → mô tả dài của phân khúc (sau lưới, để dự án lên trước) **[app cũ]**.
-**Chi tiết:** `<h1>` tên, danh mục, chia sẻ, ảnh bìa → "Thông tin dự án" (`<dl>` từ cột có kiểu, chỉ hiện khi có) → nội dung bài → ảnh thêm → dự án trước/sau → dự án liên quan (3, cùng loại, nổi bật trước).
+**Chi tiết:** `<h1>` tên, danh mục, chia sẻ, ảnh bìa → "Thông tin dự án" (`<dl>` từ cột có kiểu, chỉ hiện khi có) → nội dung bài → ảnh thêm → dự án liên quan (3, cùng loại, nổi bật trước).
 
 ## 4. Lọc và tìm [app cũ]
 Tham số `category`, `service`, `search`, `condition` (phân khúc có `?` lọc vẫn cùng đường dẫn). Giữ nguyên hành vi, URL và canonical; không đổi bảng URL.
@@ -30,6 +30,6 @@ Một `<h1>`; JSON-LD `ItemList` (danh sách), `Project` + `WebPage` (chi tiết
 4. Thẻ dự án có hiện địa điểm và công suất ngoài tên không (cần dữ liệu `facts` đủ)?
 
 ## 8. Tiêu chí hoàn thành (nháp)
-- **AC1** Một `<h1>`, đủ landmark (`main`, `aside` bộ lọc có tên, `nav` trước/sau), không cuộn ngang ở 390px.
+- **AC1** Một `<h1>`, đủ landmark (`main`, `aside` bộ lọc có tên), không cuộn ngang ở 390px.
 - **AC2** Mỗi thẻ là một liên kết `/du-an/<slug>`; lọc không ra kết quả thì có nút xóa bộ lọc.
 - **AC3** JSON-LD và canonical giống bản cũ; cookie `public_ui=old` vẫn ra giao diện cũ.

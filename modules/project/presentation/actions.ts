@@ -80,16 +80,6 @@ interface GoErrorResponse {
   fields?: Record<string, string[]>;
 }
 
-interface GoAdjacentProjectResponse {
-  title: string;
-  slug: string;
-}
-
-interface GoAdjacentProjectsResponse {
-  prev: GoAdjacentProjectResponse | null;
-  next: GoAdjacentProjectResponse | null;
-}
-
 interface GoCategoryRefResponse {
   id: string;
   name: string;
@@ -272,27 +262,6 @@ export async function resolveProjectDetailAction(slug: string) {
     if (isPrerenderError(error)) throw error;
     console.error("resolveProjectDetailAction error:", error);
     return { data: null, error: "Failed to fetch project detail" };
-  }
-}
-
-export async function getAdjacentProjectsAction(currentId: string, projectTypeId?: string | null) {
-  const empty = { prev: null, next: null };
-  if (!GO_API_URL) {
-    return { data: empty, error: null };
-  }
-  try {
-    const params = new URLSearchParams({ current_id: currentId });
-    if (projectTypeId) params.set("project_type_id", projectTypeId);
-    const res = await fetch(`${GO_API_URL}/projects/adjacent?${params.toString()}`, { cache: "no-store" });
-    if (!res.ok) {
-      return { data: empty, error: await extractErrorMessage(res, "Failed to fetch adjacent projects") };
-    }
-    const body = (await res.json()) as GoAdjacentProjectsResponse;
-    return { data: body, error: null };
-  } catch (error) {
-    if (isPrerenderError(error)) throw error;
-    console.error("getAdjacentProjectsAction error:", error);
-    return { data: empty, error: "Failed to fetch adjacent projects" };
   }
 }
 

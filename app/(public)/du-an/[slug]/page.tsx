@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { TrackView } from "@/modules/event";
 import { AskSubject } from "@/shared/providers/ask-subject-provider";
-import { getAdjacentProjectsAction } from "@/modules/project/presentation/actions";
 import { ResolvedProjectEntity,resolveProjectPathFromDb } from "@/modules/project/presentation/resolveProjectPath";
 import { ProjectWithCategory } from "@/modules/project/domain/types";
 import { provinceLabel } from "@/modules/project/domain/provinces";
@@ -133,10 +132,7 @@ async function ProjectDetailView({
     project.categories?.[0]?.name || project.projectType?.name || "Dự án";
 
   const path = `/du-an/${project.slug}`;
-  const [{ data: { prev, next } }, directory] = await Promise.all([
-    getAdjacentProjectsAction(project.id, project.projectTypeId),
-    getSiteDirectory({ group: "projects", href: path, title: project.title }),
-  ]);
+  const directory = await getSiteDirectory({ group: "projects", href: path, title: project.title });
 
   const content = await resolveContentVariablesInDoc(project.description, resolveContentVariablesAction);
   const projectSchema = SEOSchema.getProject({
@@ -185,8 +181,6 @@ async function ProjectDetailView({
         images={images}
         facts={facts}
         body={renderProse(content, project.title)}
-        prev={prev ? { title: prev.title, href: `/du-an/${prev.slug}` } : null}
-        next={next ? { title: next.title, href: `/du-an/${next.slug}` } : null}
         share={<ShareButtonRex url={`${BASE_URL}${path}`} title={project.title} className="border-transparent bg-transparent" />}
         related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} />}
         directory={directory}

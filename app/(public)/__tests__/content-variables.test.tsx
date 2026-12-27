@@ -21,7 +21,6 @@ vi.mock("@/modules/settings/application/getSiteDirectory", () => ({ getSiteDirec
 vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: vi.fn() }));
 vi.mock("@/modules/event", () => ({ TrackView: () => null }));
 vi.mock("@/modules/inquiry", () => ({ trackContactClick: () => {} }));
-vi.mock("@/modules/inquiry/presentation/components/LeadForm", () => ({ LeadForm: () => null }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
 vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () => null }));
 vi.mock("@/modules/project/presentation/components/public/RelatedProjects", () => ({ RelatedProjects: () => null }));
@@ -36,7 +35,6 @@ vi.mock("@/modules/service/presentation/actions", () => {
 vi.mock("@/modules/project/presentation/resolveProjectPath", () => ({
   resolveProjectPathFromDb: async () => ({ type: "project", data: { id: "p1", title: "Công trình", slug: "a", description: doc(), images: [], categories: [], services: [], facts: { brands: [] }, projectTypeId: "t1" } }),
 }));
-vi.mock("@/modules/project/presentation/actions", () => ({ getAdjacentProjectsAction: async () => ({ data: { prev: null, next: null } }) }));
 vi.mock("@/modules/news/presentation/actions", () => {
   const item = () => ({ id: "n1", slug: "a", title: "Bài", content: doc(), isPublished: true, categoryId: null, images: [], createdAt: "2026-12-01T00:00:00Z", updatedAt: "2026-12-01T00:00:00Z" });
   return { getNewsAction: async () => ({ data: [item()], error: null }), getNewsBySlugAction: async () => ({ data: item(), error: null }) };

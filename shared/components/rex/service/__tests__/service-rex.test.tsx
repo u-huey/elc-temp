@@ -7,7 +7,6 @@ vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicS
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 vi.mock("@/modules/event", () => ({ TrackView: () => <span data-track-view /> }));
 vi.mock("@/modules/inquiry", () => ({ trackContactClick: () => {} }));
-vi.mock("@/modules/inquiry/presentation/components/LeadForm", () => ({ LeadForm: ({ triggerLabel }: { triggerLabel: string }) => <button type="button">{triggerLabel}</button> }));
 
 import type { ServiceWithRelations } from "@/modules/service/domain/types";
 import { DetailList } from "@/shared/components/rex/patterns/detail-list";
@@ -90,13 +89,13 @@ describe("trang /dich-vu/[slug] giao diện mới", () => {
     expect(el.querySelector("main#noi-dung nav[aria-label='Đường dẫn trang'] a")?.getAttribute("href")).toBe("/dich-vu");
     expect(el.querySelector("[data-track-view]")).toBeTruthy();
   });
-  it("đầu trang không có nút liên hệ; khối cuối có Zalo và yêu cầu tư vấn, liệt kê điều cần gửi", () => {
+  it("không còn khối gửi thông tin: không nút Zalo, không form, không liệt kê điều cần gửi", () => {
     const el = mount(<ServiceDetailRex service={svc()} {...shell} faqs={[]} related={[]} />);
-    expect([...el.querySelectorAll("a[target='_blank']")]).toHaveLength(1);
-    expect(el.querySelector("header a[target='_blank']")).toBeNull();
-    expect([...el.querySelectorAll("button")].filter((b) => b.textContent === "Yêu cầu tư vấn")).toHaveLength(1);
-    expect(el.textContent).toContain("Gửi sẵn những thông tin này để được báo giá nhanh hơn");
-    expect([...el.querySelectorAll("li")].map((l) => l.textContent)).toEqual(expect.arrayContaining(["Diện tích sàn", "Số tầng", "Khảo sát báo giá miễn phí"]));
+    expect(el.querySelectorAll("a[target='_blank']")).toHaveLength(0);
+    expect([...el.querySelectorAll("button")].map((b) => b.textContent)).not.toContain("Yêu cầu tư vấn");
+    expect(el.textContent).not.toContain("thông tin này");
+    expect(el.textContent).not.toContain("Diện tích sàn");
+    expect([...el.querySelectorAll("li")].map((l) => l.textContent)).toContain("Khảo sát báo giá miễn phí");
   });
   it("nội dung bài, hỏi đáp (nằm trong HTML), ngày cập nhật, JSON-LD và dịch vụ liên quan", () => {
     const el = mount(<ServiceDetailRex service={svc()} {...shell} faqs={faqs} related={related} body={{ html: "<p>Bài viết</p>", toc: [] }} />);
@@ -110,7 +109,7 @@ describe("trang /dich-vu/[slug] giao diện mới", () => {
     expect(ld).toMatch(/FAQPage/);
     expect(ld).toMatch(/BreadcrumbList/);
     expect(el.querySelector("main a[href='/dich-vu/cap-gio-tuoi']")?.textContent).toContain("Cấp gió tươi");
-    expect([...el.querySelectorAll("a[target='_blank']")]).toHaveLength(2);
+    expect(el.querySelectorAll("a[target='_blank']")).toHaveLength(0);
     expect(el.querySelectorAll(".bg-pane, .bg-background")).toHaveLength(0);
   });
   it("thiếu ảnh, mô tả, nhãn, hỏi đáp, dịch vụ liên quan: không vẽ khối trống, không lộ lớp cũ, không gạch ngang dài", () => {
@@ -121,7 +120,7 @@ describe("trang /dich-vu/[slug] giao diện mới", () => {
     expect(el.innerHTML).not.toMatch(/type-(display|title|headline)|rounded-2xl|bg-muted\/30|shadow-xs/);
     expect(el.textContent).not.toContain("—");
     expect(el.textContent).not.toContain("–");
-    expect(el.textContent).toContain("Nhắn Zalo để được tư vấn và báo giá");
+    expect(el.textContent).not.toContain("Nhắn Zalo");
   });
 });
 

@@ -8,7 +8,7 @@ Năm loại trang chi tiết (dịch vụ, dự án, tin tức, thông tin, cơ 
 ## Quyết định
 Bố cục và cơ chế theo trang tài liệu của Rex (ADR-0012, đo ngày 2026-12-27), thay lưới pane cho riêng loại trang này.
 1. Một khung `DetailShell` ở `patterns/`; phần riêng của từng loại cắm vào slot. JSON-LD của loại trang ở từng trang, riêng `BreadcrumbList` do khung dựng.
-2. **Phẳng:** không pane, khung hay thẻ nào bọc bài, hỏi đáp, bài và sản phẩm liên quan. Nền một màu (sáng và tối). Ngoại lệ có chủ ý là card điều hướng (bề mặt `--card`, viền `--border`, bo theo token): mục lục ở mọi cỡ và danh sách trang trên điện thoại.
+2. **Phẳng:** không pane, khung hay thẻ nào bọc bài, hỏi đáp, bài và sản phẩm liên quan. Nền một màu (sáng và tối). Ngoại lệ có chủ ý là card điều hướng (bề mặt `--card`, viền `--border`, bo theo token): mục lục ở mọi cỡ và danh sách trang trên điện thoại. Mục liên quan nay là card, xem ADR-0024.
 3. **Một cột chữ** `clamp(38rem, 38rem + (100vw - 90rem) * 0.2667, 46rem)` (đã gồm lề), canh giữa từ 75rem. Sidebar và mục lục nổi ở hai lề, không phải cột lưới.
 4. **Tiêu đề** canh trái dạng "Phần cha › Tên bài": phần cha mờ, là liên kết; không có dòng đường dẫn riêng. Đoạn mở đầu ngay dưới. Ngày và nút chia sẻ ở cuối bài.
 5. **Sidebar trái** (từ 46rem): một danh sách chung cho cả năm loại: Dịch vụ (đủ), Dự án (5 mới nhất, có "Xem tất cả"), Tin tức (5 mới nhất, có "Xem tất cả"), Cơ sở (đủ), Về ELC (đủ). Chỉ chữ, không nền, tên dài hiện tối đa 3 dòng; bài đang xem luôn có mặt, đậm màu chữ. Kèm nút tìm kiếm mở hộp ⌘K.

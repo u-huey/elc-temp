@@ -9,19 +9,18 @@ export type RelatedCard = {
   meta?: React.ReactNode;
   summary?: string | null;
   tags?: string[];
-  action?: React.ReactNode;
 };
 
 export function RelatedCards({ items }: { items: RelatedCard[] }) {
   if (items.length === 0) return null;
   return (
     <div className="@container">
-      <ul className="grid gap-4 @min-[34rem]:grid-cols-3">
+      <ul className="grid gap-4 @min-[28rem]:grid-cols-2 @min-[34rem]:grid-cols-3">
         {items.map((item) => (
-          <li key={item.id} className="flex min-w-0 flex-col gap-2">
-            <Link href={item.href} prefetch={false} className="group flex flex-col gap-2 rounded-md focus-visible:outline-2 focus-visible:outline-focus">
+          <li key={item.id} className="min-w-0">
+            <Link href={item.href} prefetch={false} className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground focus-visible:outline-2 focus-visible:outline-focus">
               {item.image !== undefined && (
-                <span className="relative block aspect-video w-full overflow-hidden rounded-lg bg-muted">
+                <span className="relative block aspect-video w-full bg-muted">
                   {item.image ? (
                     <Image src={item.image.src} alt={item.image.alt} fill sizes="(max-width: 640px) 100vw, 320px" className="object-cover" />
                   ) : (
@@ -29,12 +28,13 @@ export function RelatedCards({ items }: { items: RelatedCard[] }) {
                   )}
                 </span>
               )}
-              {item.meta && <span className="font-mono text-xs text-muted-foreground uppercase">{item.meta}</span>}
-              <span className="line-clamp-2 text-sm break-words underline decoration-ring underline-offset-4 group-hover:decoration-current">{item.title}</span>
+              <span className="flex flex-col gap-2 p-3">
+                {item.meta && <span className="font-mono text-xs text-muted-foreground uppercase">{item.meta}</span>}
+                <span className="line-clamp-2 text-sm break-words underline decoration-ring underline-offset-4 group-hover:decoration-current">{item.title}</span>
+                {item.summary && <span className="line-clamp-2 text-sm text-muted-foreground">{item.summary}</span>}
+                {item.tags && item.tags.length > 0 && <span className="text-xs text-muted-foreground">{item.tags.join(" · ")}</span>}
+              </span>
             </Link>
-            {item.summary && <p className="line-clamp-2 text-sm text-muted-foreground">{item.summary}</p>}
-            {item.tags && item.tags.length > 0 && <p className="text-xs text-muted-foreground">{item.tags.join(" · ")}</p>}
-            {item.action && <div className="mt-auto">{item.action}</div>}
           </li>
         ))}
       </ul>

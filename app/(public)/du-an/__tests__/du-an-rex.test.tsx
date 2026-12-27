@@ -5,7 +5,6 @@ const proj = { id: "p1", title: "Biệt thự Thảo Điền", slug: "biet-thu-t
 vi.mock("@/modules/project/presentation/actions", () => ({
   getProjectsAction: async () => ({ success: true, data: [proj] }),
   getCategoriesByProjectTypeIdAction: async () => ({ success: true, data: [] }),
-  getAdjacentProjectsAction: async () => ({ data: { prev: null, next: null } }),
 }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ success: true, data: [] }) }));
 vi.mock("@/modules/project-type/presentation/actions", () => ({ getProjectTypesAction: async () => ({ success: true, data: [] }) }));

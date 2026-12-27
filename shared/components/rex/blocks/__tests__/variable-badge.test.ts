@@ -17,6 +17,9 @@ describe("biến nội dung trong trình soạn", () => {
     expect(rules[0].startsWith(".rex-prose.ProseMirror [data-content-variable] {")).toBe(true);
     expect(rules[0]).toContain("background: var(--chip)");
     expect(rules[0]).toContain("color: var(--foreground)");
+    expect(rules[0]).toContain("border: 1px dashed var(--faint)");
+    expect(rules[0]).toContain("border-radius: 0.25rem");
+    expect(rules[0]).not.toMatch(/999px|min-width|inline-block/);
   });
 
   it("khớp phần tử trình soạn dựng ra và không đổi dữ liệu lưu", () => {

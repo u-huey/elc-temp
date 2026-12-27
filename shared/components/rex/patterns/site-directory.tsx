@@ -11,13 +11,13 @@ export type DirectoryGroup = { label: string; items: DirectoryLink[]; all?: { hr
 
 const ROW = "block rounded-md px-3 py-1 text-sm break-words text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:-outline-offset-2 focus-visible:outline-2 focus-visible:outline-focus aria-[current=page]:text-foreground";
 
-function Links({ group, current, ...props }: { group: DirectoryGroup; current: string } & React.ComponentProps<"ul">) {
+function Links({ group, current, clamp, ...props }: { group: DirectoryGroup; current: string; clamp: "line-clamp-2" | "line-clamp-3" } & React.ComponentProps<"ul">) {
   return (
     <ul {...props}>
       {group.items.map((item) => (
         <li key={item.href}>
           <Link href={item.href} prefetch={false} title={item.title} aria-current={item.href === current ? "page" : undefined} className={ROW}>
-            <span className="line-clamp-2">{item.title}</span>
+            <span className={clamp}>{item.title}</span>
           </Link>
         </li>
       ))}
@@ -35,7 +35,7 @@ function Group({ group, current }: { group: DirectoryGroup; current: string }) {
   return (
     <div className="flex flex-col gap-3">
       <p id={id} className="px-3 text-xs text-muted-foreground">{group.label}</p>
-      <Links group={group} current={current} aria-labelledby={id} className="flex flex-col" />
+      <Links group={group} current={current} clamp="line-clamp-3" aria-labelledby={id} className="flex flex-col" />
     </div>
   );
 }
@@ -75,7 +75,7 @@ export function SiteDirectoryCards({ groups, current }: { groups: DirectoryGroup
             <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground transition-transform duration-base group-data-panel-open:rotate-180 motion-reduce:transition-none" />
           </CollapsibleTrigger>
           <CollapsibleContent keepMounted className="detail-collapse">
-            <Links group={group} current={current} aria-label={group.label} className="px-1 pb-3 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" />
+            <Links group={group} current={current} clamp="line-clamp-2" aria-label={group.label} className="px-1 pb-3 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center" />
           </CollapsibleContent>
         </Collapsible>
       ))}

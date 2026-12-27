@@ -61,7 +61,6 @@
   "shared/components/rex/patterns/sortable-panes.tsx tailwind-arbitrary": 3,
   "shared/components/rex/patterns/sortable-panes.tsx shadow": 1,
   "shared/components/rex/product-list/product-card-rex.tsx z-index": 1,
-  "shared/components/rex/project/project-detail-rex.tsx tailwind-arbitrary": 1,
   "shared/components/rex/service/service-card-rex.tsx z-index": 1,
   "shared/lib/tiptap-render.ts motion": 4
 }

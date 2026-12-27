@@ -1,7 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
+import { describe, expect, it } from "vitest";
 
 import { DetailCover } from "../detail-cover";
 import { DetailFacts } from "../detail-facts";

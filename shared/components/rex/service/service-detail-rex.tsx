@@ -1,9 +1,7 @@
 import { TrackView } from "@/modules/event";
 import type { FAQ } from "@/modules/faq/domain/types";
-import { LeadForm } from "@/modules/inquiry/presentation/components/LeadForm";
 import { SERVICE_LINES } from "@/modules/service/domain/line";
 import type { ServiceWithRelations } from "@/modules/service/domain/types";
-import { ServiceZaloButton } from "@/shared/components/rex/blocks/service-zalo-button";
 import { ServiceDirectorCard } from "@/shared/components/rex/blocks/service-director-card";
 import { FaqPane } from "@/shared/components/rex/article/faq-pane";
 import { DetailCover } from "@/shared/components/rex/patterns/detail-cover";
@@ -43,7 +41,6 @@ export function ServiceDetailRex({
   const hasUpdatedAt = !Number.isNaN(updatedAt.getTime());
   const lineInfo = SERVICE_LINES[service.line];
   const facts = service.labels ?? [];
-  const hasBrief = service.briefPrompts.length > 0;
 
   const jsonLd = [
     SEOSchema.getWebPage({
@@ -98,14 +95,6 @@ export function ServiceDetailRex({
         after={
           <>
             <FaqPane faqs={faqs} flat />
-            <DetailSection title={hasBrief ? lineInfo.briefHeading : "Nhắn Zalo để được tư vấn và báo giá"}>
-              <p className="text-sm text-muted-foreground">Bấm nút bên dưới, nội dung được soạn sẵn, bạn chỉ cần điền và gửi trong Zalo.</p>
-              <DetailList items={service.briefPrompts} />
-              <div className="flex flex-wrap items-center gap-3">
-                <ServiceZaloButton id={service.id} title={service.title} slug={service.slug} line={service.line} briefPrompts={service.briefPrompts} placement="detail-closing" size="lg" />
-                <LeadForm serviceId={service.id} entityName={service.title} entityKind="service" triggerLabel="Yêu cầu tư vấn" triggerVariant="ghost" showIcon={false} />
-              </div>
-            </DetailSection>
             <DetailSection title="Người đại diện ELC">
               <ServiceDirectorCard />
             </DetailSection>
@@ -119,7 +108,6 @@ export function ServiceDetailRex({
                     image: card.image ? { src: card.image, alt: card.title } : null,
                     summary: card.description,
                     tags: card.badges,
-                    action: <ServiceZaloButton id={card.id} title={card.title} slug={card.slug} line={card.line} briefPrompts={card.briefPrompts} placement="related-card" className="w-full" />,
                   }))}
                 />
               </DetailSection>

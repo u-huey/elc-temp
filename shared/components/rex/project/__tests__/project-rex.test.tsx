@@ -88,8 +88,6 @@ const detail = (over: Partial<React.ComponentProps<typeof ProjectDetailRex>> = {
     images={[{ url: "/c.jpg", alt: "Mặt tiền" }, { url: "/d.jpg", alt: "" }]}
     facts={rows}
     body={{ html: "<p>Nội dung bài viết</p>", toc: [] }}
-    prev={{ title: "Văn phòng A", href: "/du-an/van-phong-a" }}
-    next={null}
     share={<button type="button">Chia sẻ</button>}
     related={<section aria-label="Dự án liên quan" />}
     {...over}
@@ -112,15 +110,11 @@ describe("chi tiết dự án, giao diện mới (elc-temp#115)", () => {
     expect(alts).toEqual(["Mặt tiền", "Biệt thự Thảo Điền - ảnh 2"]);
   });
 
-  it("điều hướng trước/sau: chỉ hiện bên có dự án; không có cả hai thì bỏ hẳn khối", () => {
+  it("không còn khối dự án trước và dự án tiếp theo", () => {
     const el = mount(detail());
-    const nav = el.querySelector("nav[aria-label='Dự án trước và sau']")!;
-    expect(nav.querySelectorAll("a")).toHaveLength(1);
-    expect(nav.querySelector("a")!.getAttribute("href")).toBe("/du-an/van-phong-a");
-    act(() => root!.unmount());
-    host!.remove();
-    const el2 = mount(detail({ prev: null, next: null }));
-    expect(el2.querySelector("nav[aria-label='Dự án trước và sau']")).toBeNull();
+    expect(el.textContent).not.toContain("Dự án trước");
+    expect(el.textContent).not.toContain("Dự án tiếp theo");
+    expect(el.querySelector("a[rel='prev'], a[rel='next']")).toBeNull();
   });
 
   it("không có thông tin dự án thì không dựng dl rỗng; tiêu đề canh trái; khung chi tiết kèm BreadcrumbList", () => {

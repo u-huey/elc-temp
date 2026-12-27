@@ -5,7 +5,6 @@ import { DetailCover } from "../detail-cover";
 import { DetailFacts } from "../detail-facts";
 import { DetailGallery } from "../detail-gallery";
 import { DetailMap } from "../detail-map";
-import { DetailPager } from "../detail-pager";
 import { RelatedCards } from "../related-cards";
 
 const flat = /bg-card|bg-pane|border-border bg-|shadow/;
@@ -37,7 +36,7 @@ describe("các mảnh cắm vào khung trang chi tiết", () => {
   });
 });
 
-describe("thư viện ảnh, trước/sau, thẻ liên quan", () => {
+describe("thư viện ảnh, thẻ liên quan", () => {
   it("thư viện: mỗi ảnh một mục, không bọc khung", () => {
     const html = renderToStaticMarkup(<DetailGallery images={[{ url: "/a.jpg", alt: "A" }, { url: "/b.jpg", alt: "B" }]} />);
     expect(html.match(/<li class/g)).toHaveLength(2);
@@ -45,24 +44,20 @@ describe("thư viện ảnh, trước/sau, thẻ liên quan", () => {
     expect(html).not.toMatch(flat);
   });
 
-  it("trước/sau: chỉ vẽ bên có bài, không có cả hai thì bỏ", () => {
-    const labels = { label: "Dự án trước và sau", prevLabel: "Dự án trước", nextLabel: "Dự án tiếp theo" };
-    const html = renderToStaticMarkup(<DetailPager {...labels} prev={{ title: "A", href: "/du-an/a" }} next={null} />);
-    expect(html).toContain('rel="prev"');
-    expect(html).not.toContain('rel="next"');
-    expect(html).not.toMatch(flat);
-    expect(renderToStaticMarkup(<DetailPager {...labels} prev={null} next={null} />)).toBe("");
-  });
-
-  it("thẻ liên quan: liên kết, ảnh, nhãn, tóm tắt, hành động nằm ngoài liên kết", () => {
+  it("thẻ liên quan: mỗi mục một card, cả card là một liên kết, ảnh trên chữ dưới", () => {
     const host = document.createElement("div");
-    host.innerHTML = renderToStaticMarkup(<RelatedCards items={[{ id: "1", href: "/dich-vu/a", title: "A", image: { src: "/a.jpg", alt: "Ảnh A" }, meta: "Nổi bật", summary: "Tóm tắt", tags: ["x", "y"], action: <button type="button">Zalo</button> }]} />);
-    const link = host.querySelector('a[href="/dich-vu/a"]')!;
-    expect(link.textContent).toContain("A");
-    expect(link.querySelector("img")!.getAttribute("alt")).toBe("Ảnh A");
-    expect(link.querySelector("button")).toBeNull();
-    for (const piece of ["Nổi bật", "Tóm tắt", "x · y", "Zalo"]) expect(host.textContent).toContain(piece);
-    expect(host.innerHTML).not.toMatch(flat);
+    host.innerHTML = renderToStaticMarkup(<RelatedCards items={[{ id: "1", href: "/dich-vu/a", title: "A", image: { src: "/a.jpg", alt: "Ảnh A" }, meta: "Nổi bật", summary: "Tóm tắt", tags: ["x", "y"] }, { id: "2", href: "/dich-vu/b", title: "B" }]} />);
+    const cards = [...host.querySelectorAll("li")];
+    expect(cards).toHaveLength(2);
+    for (const card of cards) {
+      expect(card.children).toHaveLength(1);
+      expect(card.firstElementChild!.tagName).toBe("A");
+      for (const token of ["h-full", "bg-card", "border-border", "rounded-xl"]) expect(card.firstElementChild!.classList).toContain(token);
+    }
+    const link = cards[0].querySelector('a[href="/dich-vu/a"]')!;
+    expect(link.firstElementChild!.querySelector("img")!.getAttribute("alt")).toBe("Ảnh A");
+    for (const piece of ["A", "Nổi bật", "Tóm tắt", "x · y"]) expect(link.textContent).toContain(piece);
+    expect(host.querySelector("ul")!.className).toMatch(/grid-cols-2.*grid-cols-3/);
     expect(renderToStaticMarkup(<RelatedCards items={[]} />)).toBe("");
   });
 });

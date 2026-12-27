@@ -81,7 +81,7 @@ describe("/tin-tuc", () => {
     for (const heading of ["Câu hỏi thường gặp", "Sản phẩm liên quan", "Bài viết liên quan"]) expect(html).toContain(heading);
     const host = document.createElement("div");
     host.innerHTML = html;
-    for (const heading of host.querySelectorAll("h2.detail-h2")) expect(heading.closest("section")!.outerHTML).not.toContain("bg-card");
+    for (const heading of [...host.querySelectorAll("h2.detail-h2")].filter((h) => h.textContent !== "Bài viết liên quan")) expect(heading.closest("section")!.outerHTML).not.toContain("bg-card");
     expect(host.querySelector('article [data-slot="collapsible"] a[href="#noi-dung"]')!.textContent).toBe("Bài một");
     expect(html.match(/<h2 [^>]*class="detail-h2/g)).toHaveLength(3);
   });

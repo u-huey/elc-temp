@@ -16,7 +16,7 @@ Trạng thái: **đã dựng, đang chạy trên web thật (chủ dự án ch�
 **Chi tiết:** (1) đầu trang: đường dẫn, nhãn mảng (mono), `<h1>` tên, một câu, nút Zalo + "Yêu cầu tư vấn". (2) Ảnh chính có chú thích. (3) "Kèm theo dịch vụ" (nhãn của dịch vụ, theo dữ liệu, không viết cứng). (4) Bài viết đầy đủ + ngày cập nhật (không gập: trang này là tài liệu đọc). (5) Hỏi đáp (`<details>`, câu trả lời nằm trong HTML). (6) Khối cuối: danh sách điều cần gửi sẵn + hai nút. (7) Người đại diện ELC. (8) Dịch vụ liên quan (cùng mảng, tối đa 3). Khối nào không có dữ liệu thì không vẽ.
 
 ## 4. Hành động và sự kiện **[code, giữ nguyên]**
-`click_zalo`/`qualify_lead` theo `ctaPlacement`: `hub-card`, `related-card`, `detail-hero`, `detail-closing`. `TrackView` (entityType service). Form: `LeadForm` kiểu `service`.
+`click_zalo`/`qualify_lead` theo `ctaPlacement`: `hub-card`, `detail-hero`, `ask-sheet`, `product-block`. `TrackView` (entityType service). Form: `LeadForm` kiểu `service`.
 
 ## 5. SEO và GEO **[code, giữ nguyên]**
 Hub: title/description riêng, canonical, JSON-LD `ItemList` theo thứ tự trang, `BreadcrumbList`. Chi tiết: metadata theo `metaTitle/metaDescription`, OG/Twitter, canonical; JSON-LD `WebPage`, `Service`, `FAQPage` (khi có hỏi đáp), `Person` (giám đốc), `BreadcrumbList`. Một `<h1>`; `<h2>` cho từng khối.

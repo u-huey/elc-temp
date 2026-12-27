@@ -136,6 +136,7 @@ describe("AskElc", () => {
     expect(track).toHaveBeenLastCalledWith(expect.objectContaining({ channel: "hotline", context: { serviceSlug: "lap", serviceLine: "thi-cong", ctaPlacement: "ask-sheet" } }));
     act(() => links()[0].click());
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Lắp máy lạnh"));
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("- Địa chỉ:"));
     expect(track).toHaveBeenCalledWith(expect.objectContaining({ channel: "zalo", leadType: "service", entityId: "s1", context: { serviceSlug: "lap", serviceLine: "thi-cong", ctaPlacement: "ask-sheet" } }));
     expect(links().at(-1)!.getAttribute("href")).toContain("serviceId=s1");
   });

@@ -14,7 +14,6 @@ vi.mock("@/modules/settings/application/getSiteDirectory", () => ({ getSiteDirec
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 vi.mock("@/modules/event", () => ({ TrackView: () => null }));
 vi.mock("@/modules/inquiry", () => ({ trackContactClick: () => {} }));
-vi.mock("@/modules/inquiry/presentation/components/LeadForm", () => ({ LeadForm: () => null }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
 vi.mock("@/modules/service/presentation/actions", () => ({
   getPublishedServicesByLineAction: async () => [{ line: "thi-cong", services: [svc] }],

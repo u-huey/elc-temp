@@ -8,6 +8,7 @@ import type { FieldDiff, FieldNames } from "./diff";
 
 const LABELS: Record<string, string> = {
   title: "Tiêu đề",
+  short_title: "Tên ngắn",
   name: "Tên",
   code: "Mã thuộc tính",
   data_type: "Kiểu dữ liệu",

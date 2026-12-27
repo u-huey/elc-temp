@@ -180,7 +180,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
   const path = `/tin-tuc/${slug}`;
   const [{ data: faqs }, directory] = await Promise.all([
     getFAQsAction("news", newsItem.id),
-    getSiteDirectory({ group: "news", href: path, title }),
+    getSiteDirectory({ group: "news", href: path, title, shortTitle: newsItem.shortTitle }),
   ]);
   const faqSchema = faqs.length > 0 ? SEOSchema.getFAQPage(faqs) : null;
 

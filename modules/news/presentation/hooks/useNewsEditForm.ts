@@ -12,6 +12,7 @@ import type { NewsFormValues } from "./useNewsForm";
 function newsFormValues(n: News | null): NewsFormValues {
   return {
     title: n?.title ?? "",
+    shortTitle: n?.shortTitle ?? "",
     titleAlign: n?.titleAlign ?? "center",
     slug: n?.slug ?? "",
     images: n?.images ?? [],

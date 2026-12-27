@@ -14,6 +14,7 @@ import { createProjectAction, updateProjectAction } from "../actions";
 
 export type ProjectFormValues = {
   title: string;
+  shortTitle?: string;
   titleAlign: TitleAlign;
   slug: string;
   description: unknown;
@@ -40,6 +41,7 @@ function projectFormValues(project: ProjectWithCategory | "new" | null): Project
   const p = project && project !== "new" ? project : null;
   return {
     title: p?.title ?? "",
+    shortTitle: p?.shortTitle ?? "",
     titleAlign: p?.titleAlign ?? "center",
     slug: p?.slug ?? "",
     description: p?.description ?? null,

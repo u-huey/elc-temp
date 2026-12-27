@@ -12,6 +12,7 @@ export type Json =
 export interface Page {
   id: string;
   title: string;
+  shortTitle?: string | null;
   titleAlign: TitleAlign;
   slug: string;
   content: Json;
@@ -26,6 +27,7 @@ export interface Page {
 
 export interface CreatePageInput {
   title: string;
+  shortTitle?: string | null;
   titleAlign?: TitleAlign;
   slug: string;
   content?: Json;

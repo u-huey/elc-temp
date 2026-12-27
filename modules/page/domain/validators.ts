@@ -1,8 +1,10 @@
 import { z } from "zod";
 import { Json } from "./types";
+import { shortTitleSchema } from "@/shared/lib/short-title";
 
 const pageSchema = z.object({
   id: z.uuid({ message: "ID không đúng định dạng UUID" }),
+  shortTitle: shortTitleSchema,
   title: z
     .string()
     .min(1, { message: "Tiêu đề trang không được để trống" })

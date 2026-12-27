@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactAnchor } from "@/shared/components/rex/patterns/contact-anchor";
 import { useEffect, useRef, useState } from "react";
 import { Camera, File as FileIcon, FileImage, FileText, Paperclip, Ruler, X } from "lucide-react";
 
@@ -226,9 +227,9 @@ export function AttachmentStep({ question, files, onChange, onBusyChange, zaloHr
             </p>
           ))}
           {notice.suggestZalo && zaloHref && (
-            <a href={zaloHref} target="_blank" rel="noopener noreferrer" className="type-body-sm inline-block text-foreground underline underline-offset-4">
+            <ContactAnchor contactType="zalo" href={zaloHref} target="_blank" rel="noopener noreferrer" className="type-body-sm inline-block text-foreground underline underline-offset-4">
               Mở Zalo để gửi tệp
-            </a>
+            </ContactAnchor>
           )}
         </div>
       )}

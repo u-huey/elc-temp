@@ -2,6 +2,7 @@ import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+vi.mock("@/modules/event", () => ({ logEventAction: vi.fn(async () => ({})) }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: vi.fn() }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
@@ -27,6 +28,15 @@ afterEach(() => {
   act(() => root?.unmount());
   host?.remove();
 });
+
+function clickedChannels(el: HTMLElement, selector: string) {
+  const beacon = vi.fn(() => true);
+  Object.defineProperty(navigator, "sendBeacon", { value: beacon, configurable: true });
+  window.dataLayer = [];
+  el.addEventListener("click", (e) => e.preventDefault());
+  el.querySelectorAll<HTMLAnchorElement>(selector).forEach((a) => act(() => a.click()));
+  return (window.dataLayer as { channel: string }[]).map((e) => e.channel);
+}
 
 const OLD_FLAGS = /\b(type-(headline|title|heading|body|label|legal|caption)|animate-fade-in-up|max-w-\[)/;
 function expectClean(el: HTMLElement) {
@@ -103,6 +113,10 @@ describe("thông tin và cơ sở (giao diện mới)", () => {
     expect(el.textContent).toContain("12 Nguyễn Huệ");
     expect(el.querySelector("a[href='tel:0900000001']")?.textContent).toBe("0900 000 001");
     expect(el.querySelector("#ha-noi")).toBeTruthy(); // neo cho ScrollToActiveBranch
+  });
+
+  it("bấm điện thoại hoặc Zalo của cơ sở được ghi lượt đúng kênh", () => {
+    expect(clickedChannels(mount(<InfoHubRex pages={pages} branches={branches} />), "a[href^='tel:'], a[href*='zalo.me']")).toEqual(["hotline", "zalo"]);
   });
 
   it("không có chính sách hoặc cơ sở: nói rõ trống, không vẽ danh sách rỗng", () => {

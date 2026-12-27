@@ -1,3 +1,4 @@
+import { ContactAnchor } from "@/shared/components/rex/patterns/contact-anchor";
 import { DetailCover } from "@/shared/components/rex/patterns/detail-cover";
 import { DetailFacts } from "@/shared/components/rex/patterns/detail-facts";
 import { DetailMap } from "@/shared/components/rex/patterns/detail-map";
@@ -33,7 +34,7 @@ export function BranchDetailRex({
   const tel = phone?.replace(/\s/g, "");
   const rows: { label: string; value: React.ReactNode }[] = [];
   if (address) rows.push({ label: "Địa chỉ", value: address });
-  if (tel) rows.push({ label: "Điện thoại", value: <a href={`tel:${tel}`} className="font-mono tabular-nums hover:underline">{phone}</a> });
+  if (tel) rows.push({ label: "Điện thoại", value: <ContactAnchor contactType="phone" href={`tel:${tel}`} className="font-mono tabular-nums hover:underline">{phone}</ContactAnchor> });
   if (email) rows.push({ label: "Email", value: <a href={`mailto:${email}`} className="hover:underline">{email}</a> });
 
   return (

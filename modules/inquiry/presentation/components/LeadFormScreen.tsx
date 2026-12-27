@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactAnchor } from "@/shared/components/rex/patterns/contact-anchor";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
@@ -1080,9 +1081,9 @@ export function LeadFormScreen({
               />
             ) : (
               zaloHref && (
-                <a href={zaloHref} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full sm:w-auto sm:min-w-48")}>
+                <ContactAnchor contactType="zalo" href={zaloHref} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg", variant: "outline" }), "w-full sm:w-auto sm:min-w-48")}>
                   Cần gấp? Chat Zalo với kỹ thuật viên ngay
-                </a>
+                </ContactAnchor>
               )
             )}
           </div>

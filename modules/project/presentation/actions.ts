@@ -49,6 +49,7 @@ interface GoProjectServiceResponse {
 interface GoProjectResponse {
   id: string;
   title: string;
+  short_title?: string | null;
   title_align: string;
   slug: string;
   description: unknown;
@@ -90,6 +91,7 @@ function mapGoProject(row: GoProjectResponse): ProjectWithCategory {
   return {
     id: row.id,
     title: row.title,
+    shortTitle: row.short_title,
     titleAlign: normalizeTitleAlign(row.title_align),
     slug: row.slug,
     description: row.description as ProjectWithCategory["description"],

@@ -11,6 +11,7 @@ const GO_API_URL = process.env.GO_API_URL;
 interface GoPageResponse {
   id: string;
   title: string;
+  short_title?: string | null;
   title_align: string;
   slug: string;
   content: unknown;
@@ -32,6 +33,7 @@ function mapPageToDomain(row: GoPageResponse): Page {
   return {
     id: row.id,
     title: row.title,
+    shortTitle: row.short_title,
     titleAlign: normalizeTitleAlign(row.title_align),
     slug: row.slug,
     content: row.content as Page["content"],
@@ -120,6 +122,7 @@ export async function createPageAction(input: CreatePageInput) {
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
       body: JSON.stringify({
         title: input.title,
+        short_title: input.shortTitle,
         title_align: input.titleAlign,
         slug: input.slug,
         content: input.content,
@@ -159,6 +162,7 @@ export async function updatePageAction(input: UpdatePageInput) {
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
       body: JSON.stringify({
         title: input.title,
+        short_title: input.shortTitle,
         title_align: input.titleAlign,
         slug: input.slug,
         content: input.content,

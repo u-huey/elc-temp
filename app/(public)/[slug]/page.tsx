@@ -46,7 +46,7 @@ export default async function StaticPage({ params }: PageProps) {
   }
 
   const path = `/${slug}`;
-  const directory = await getSiteDirectory({ group: "pages", href: path, title: page.title });
+  const directory = await getSiteDirectory({ group: "pages", href: path, title: page.title, shortTitle: page.shortTitle });
   const body = renderProse(await resolveContentVariablesInDoc(page.content, resolveContentVariablesAction), page.title);
 
   return (

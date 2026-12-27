@@ -11,6 +11,8 @@ import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
+import { shortProjectTitle } from "@/shared/lib/short-project-title";
+import { ShortTitleField } from "@/shared/components/rex/patterns/short-title-field";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
@@ -192,6 +194,7 @@ export function ProjectEditor({
                   </Field>
                 )}
               />
+              <ShortTitleField control={control} shorten={shortProjectTitle} />
               <Controller
                 control={control}
                 name="titleAlign"

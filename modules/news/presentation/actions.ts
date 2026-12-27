@@ -13,6 +13,7 @@ const GO_API_URL = process.env.GO_API_URL;
 interface GoNewsResponse {
   id: string;
   title: string;
+  short_title?: string | null;
   title_align: string;
   slug: string;
   images: ImageAsset[];
@@ -38,6 +39,7 @@ function mapGoNews(row: GoNewsResponse): News {
   return {
     id: row.id,
     title: row.title,
+    shortTitle: row.short_title,
     titleAlign: normalizeTitleAlign(row.title_align),
     slug: row.slug,
     images: row.images || [],

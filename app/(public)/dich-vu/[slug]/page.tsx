@@ -87,7 +87,7 @@ export default async function ServiceSlugPage({ params }: PageProps) {
   const [{ data: faqs }, { data: published }, directory] = await Promise.all([
     getFAQsAction("service", service.id),
     getServicesAction({ isPublished: true }),
-    getSiteDirectory({ group: "services", href: path, title: service.title }),
+    getSiteDirectory({ group: "services", href: path, title: service.title, shortTitle: service.shortTitle }),
   ]);
   const related = published.filter((s) => s.line === service.line && s.id !== service.id).slice(0, 3);
   return (

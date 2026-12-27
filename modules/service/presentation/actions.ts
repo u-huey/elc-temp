@@ -16,6 +16,7 @@ const GO_API_URL = process.env.GO_API_URL;
 interface GoServiceResponse {
   id: string;
   title: string;
+  short_title?: string | null;
   title_align: string;
   slug: string;
   labels: string[] | null;
@@ -47,6 +48,7 @@ function mapGoService(row: GoServiceResponse): ServiceWithRelations {
   const service: Service = {
     id: row.id,
     title: row.title,
+    shortTitle: row.short_title,
     titleAlign: normalizeTitleAlign(row.title_align),
     slug: row.slug,
     labels: row.labels,

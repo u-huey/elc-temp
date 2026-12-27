@@ -13,6 +13,7 @@ import { OpenChangeAlert } from "@/modules/change/presentation/components/open-c
 import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
+import { ShortTitleField } from "@/shared/components/rex/patterns/short-title-field";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
@@ -196,6 +197,7 @@ export function ServiceEditor({
                     </Field>
                   )}
                 />
+                <ShortTitleField control={control} />
                 <Controller
                   control={control}
                   name="titleAlign"

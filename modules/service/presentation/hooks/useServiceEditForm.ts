@@ -17,6 +17,7 @@ import { serviceSchema, type ServiceFormValues } from "./useServiceForm";
 function serviceFormValues(service: ServiceWithRelations | null): ServiceFormValues {
   return {
     title: service?.title ?? "",
+    shortTitle: service?.shortTitle ?? "",
     titleAlign: service?.titleAlign ?? "left",
     slug: service?.slug ?? "",
     line: service?.line ?? "dich-vu",

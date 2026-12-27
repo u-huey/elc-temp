@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-const calls = vi.hoisted(() => ({ projects: undefined as unknown, news: undefined as unknown, removed: false }));
-const row = (slug: string, title: string) => ({ slug, title, name: title });
+const calls = vi.hoisted(() => ({ projects: undefined as unknown, news: undefined as unknown, removed: false, short: undefined as string | undefined }));
+const row = (slug: string, title: string) => ({ slug, title, name: title, shortTitle: calls.short });
 vi.mock("@/modules/service/presentation/actions", () => ({ getServicesAction: async () => { return { data: calls.removed ? [] : [row("lap", "Lắp \n đặt")], error: null }; } }));
 vi.mock("@/modules/project/presentation/actions", () => ({ getProjectsAction: async (f: unknown) => { calls.projects = f; return { data: [row("du-an-1", "Dự án 1")], error: null }; } }));
 vi.mock("@/modules/news/presentation/actions", () => ({ getNewsAction: async (f: unknown) => { calls.news = f; return { data: [row("moi", "Bài mới")], error: null }; } }));
@@ -42,5 +42,16 @@ describe("danh sách trang ở sidebar", () => {
     expect((await getSiteDirectory(current))[0].items.map((i) => i.href)).toEqual(["/dich-vu/lap", "/dich-vu/rieng"]);
     calls.removed = true;
     expect((await getSiteDirectory(current))[0].items.map((i) => i.href)).toEqual(["/dich-vu/rieng"]);
+  });
+
+  it("tên ngắn admin gõ thay cho tên đầy đủ và thay cho tên tự rút gọn", async () => {
+    const title = "Điện máy ELC hoàn thành hệ thống điều hòa cho quán cà phê";
+    const projects = await getSiteDirectory({ group: "projects", href: "/du-an/cu", title, shortTitle: "Quán cà phê" });
+    expect(projects.find((g) => g.label === "Dự án")?.items.at(-1)).toEqual({ href: "/du-an/cu", title, short: "Quán cà phê" });
+    calls.short = "Ngắn";
+    calls.removed = false;
+    const groups = await getSiteDirectory({ group: "news", href: "/tin-tuc/moi", title: "Bài mới" });
+    expect(groups.map((g) => g.items[0].short)).toEqual(["Ngắn", "Ngắn", "Ngắn", "Ngắn"]);
+    calls.short = undefined;
   });
 });

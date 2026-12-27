@@ -1,5 +1,6 @@
 import * as z from "zod";
 import { BRIEF_FIELD_KINDS } from "../../domain/brief-fields";
+import { shortTitleSchema } from "@/shared/lib/short-title";
 
 const imageAssetSchema = z.object({
   url: z.string(),
@@ -8,6 +9,7 @@ const imageAssetSchema = z.object({
 });
 
 export const serviceSchema = z.object({
+  shortTitle: shortTitleSchema,
   title: z.string().min(1, "Vui lòng nhập tên dịch vụ"),
   titleAlign: z.enum(["left", "center", "right"]),
   slug: z.string().min(1, "Vui lòng nhập slug"),

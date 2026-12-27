@@ -132,7 +132,7 @@ async function ProjectDetailView({
     project.categories?.[0]?.name || project.projectType?.name || "Dự án";
 
   const path = `/du-an/${project.slug}`;
-  const directory = await getSiteDirectory({ group: "projects", href: path, title: project.title });
+  const directory = await getSiteDirectory({ group: "projects", href: path, title: project.title, shortTitle: project.shortTitle });
 
   const content = await resolveContentVariablesInDoc(project.description, resolveContentVariablesAction);
   const projectSchema = SEOSchema.getProject({

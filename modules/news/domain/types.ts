@@ -14,6 +14,7 @@ export type Json =
 export interface News {
   id: string;
   title: string;
+  shortTitle?: string | null;
   titleAlign: TitleAlign;
   slug: string;
   images: ImageAsset[];
@@ -31,6 +32,7 @@ export interface News {
 
 export interface CreateNewsInput {
   title: string;
+  shortTitle?: string | null;
   titleAlign?: TitleAlign;
   slug: string;
   images?: ImageAsset[];

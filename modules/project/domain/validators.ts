@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { Json } from "./types";
 import { isProvince } from "./provinces";
+import { shortTitleSchema } from "@/shared/lib/short-title";
 
 const imageAssetSchema = z.object({
   url: z.string().url({ message: "Đường dẫn ảnh không hợp lệ" }),
@@ -35,6 +36,7 @@ export const factsSchema = z.object({
 
 export const projectSchema = z.object({
   id: z.uuid({ message: "ID không đúng định dạng UUID" }),
+  shortTitle: shortTitleSchema,
   title: z
     .string()
     .min(1, { message: "Tiêu đề dự án không được để trống" })

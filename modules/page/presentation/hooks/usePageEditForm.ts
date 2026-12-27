@@ -12,6 +12,7 @@ import type { PageFormValues } from "./usePageForm";
 function pageFormValues(p: Page | null): PageFormValues {
   return {
     title: p?.title ?? "",
+    shortTitle: p?.shortTitle ?? "",
     titleAlign: p?.titleAlign ?? "center",
     slug: p?.slug ?? "",
     content: p?.content ?? null,

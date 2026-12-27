@@ -10,9 +10,13 @@ const LATEST = 5;
 
 type Key = "services" | "projects" | "news" | "branches" | "pages";
 
-const link = (prefix: string, slug: string, title: string): DirectoryLink => ({ href: `${prefix}/${slug}`, title: title.replace(/\s+/g, " ").trim() });
+function link(prefix: string, slug: string, title: string, shortTitle?: string | null): DirectoryLink {
+  const item = { href: `${prefix}/${slug}`, title: title.replace(/\s+/g, " ").trim() };
+  return shortTitle ? { ...item, short: shortTitle } : item;
+}
 
 function shortened(item: DirectoryLink): DirectoryLink {
+  if (item.short) return item;
   const short = shortProjectTitle(item.title);
   return short === item.title ? item : { ...item, short };
 }
@@ -26,13 +30,13 @@ async function links<T>(load: Promise<{ data: T[] | null }>, toLink: (row: T) =>
   }
 }
 
-export async function getSiteDirectory(current: DirectoryLink & { group: Key }): Promise<DirectoryGroup[]> {
+export async function getSiteDirectory(current: { group: Key; href: string; title: string; shortTitle?: string | null }): Promise<DirectoryGroup[]> {
   const [services, projects, news, branches, pages] = await Promise.all([
-    links(getServicesAction({ isPublished: true }), (s) => link("/dich-vu", s.slug, s.title)),
-    links(getProjectsAction({ isPublished: true, limit: LATEST, orderBy: "createdAt", orderDirection: "desc" }), (p) => link("/du-an", p.slug, p.title)),
-    links(getNewsAction({ isPublished: true, limit: LATEST, sortBy: "created_at", sortOrder: "desc" }), (n) => link("/tin-tuc", n.slug, n.title)),
+    links(getServicesAction({ isPublished: true }), (s) => link("/dich-vu", s.slug, s.title, s.shortTitle)),
+    links(getProjectsAction({ isPublished: true, limit: LATEST, orderBy: "createdAt", orderDirection: "desc" }), (p) => link("/du-an", p.slug, p.title, p.shortTitle)),
+    links(getNewsAction({ isPublished: true, limit: LATEST, sortBy: "created_at", sortOrder: "desc" }), (n) => link("/tin-tuc", n.slug, n.title, n.shortTitle)),
     links(getBranchesAction({ isPublished: true }), (b) => link("/thong-tin", b.slug, b.name)),
-    links(getPagesAction({ isPublished: true }), (p) => link("", p.slug, p.title)),
+    links(getPagesAction({ isPublished: true }), (p) => link("", p.slug, p.title, p.shortTitle)),
   ]);
   const groups: (DirectoryGroup & { key: Key })[] = [
     { key: "services", label: "Dịch vụ", items: services },
@@ -43,7 +47,7 @@ export async function getSiteDirectory(current: DirectoryLink & { group: Key }):
   ];
   return groups
     .map(({ key, items, ...group }) => {
-      const all = key === current.group && !items.some((i) => i.href === current.href) ? [...items, { href: current.href, title: current.title }] : items;
+      const all = key === current.group && !items.some((i) => i.href === current.href) ? [...items, { href: current.href, title: current.title, ...(current.shortTitle && { short: current.shortTitle }) }] : items;
       return { ...group, items: key === "projects" ? all.map(shortened) : all };
     })
     .filter((group) => group.items.length > 0);

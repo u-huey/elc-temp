@@ -71,6 +71,7 @@ export function projectCondition(
 interface Project {
   id: string;
   title: string;
+  shortTitle?: string | null;
   titleAlign: TitleAlign;
   slug: string;
   description: Json;
@@ -124,6 +125,7 @@ export interface ProjectWithCategory extends Project {
 
 export interface CreateProjectInput {
   title: string;
+  shortTitle?: string | null;
   titleAlign?: TitleAlign;
   slug: string;
   description?: Json;

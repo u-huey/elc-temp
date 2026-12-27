@@ -8,7 +8,9 @@ const svc = vi.hoisted(() => ({
   createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-02-03T00:00:00Z", deletedAt: null,
 }));
 
-vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("404"); } }));
+vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("404"); }, usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: vi.fn() }));
+vi.mock("@/modules/settings/application/getSiteDirectory", () => ({ getSiteDirectory: async () => [] }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 vi.mock("@/modules/event", () => ({ TrackView: () => null }));
 vi.mock("@/modules/inquiry", () => ({ trackContactClick: () => {} }));
@@ -19,7 +21,10 @@ vi.mock("@/modules/service/presentation/actions", () => ({
   getServicesAction: async () => ({ data: [svc] }),
   getServiceBySlugAction: async () => svc,
 }));
-vi.mock("@/shared/components/rex/blocks/prose", () => ({ Prose: () => <p>Nội dung bài</p> }));
+vi.mock("@/shared/components/rex/blocks/prose", () => ({
+  renderProse: () => ({ html: "<p>Nội dung bài</p>", toc: [] }),
+  ProseHtml: ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />,
+}));
 
 import { ContactProvider } from "@/shared/providers/contact-provider";
 import ServicesHub from "../page";
@@ -50,8 +55,9 @@ describe("/dich-vu", () => {
   });
   it("chi tiết: kèm bài viết", async () => {
     const el = mount(await ServiceSlugPage({ params: Promise.resolve({ slug: "thi-cong-vrv" }) }));
-    expect(el.querySelector("main")?.getAttribute("data-surface")).toBe("marketing");
+    expect(el.querySelector("main")?.id).toBe("noi-dung");
     expect(el.textContent).toContain("Nội dung bài");
+    expect(el.innerHTML).toContain("BreadcrumbList");
     expect(el.querySelectorAll("h1")).toHaveLength(1);
   });
 });

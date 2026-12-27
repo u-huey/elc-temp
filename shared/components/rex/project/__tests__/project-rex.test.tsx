@@ -81,7 +81,6 @@ const rows = [{ label: "Địa điểm", value: "TP.HCM" }, { label: "Bảo hàn
 const detail = (over: Partial<React.ComponentProps<typeof ProjectDetailRex>> = {}) => (
   <ProjectDetailRex
     title="Biệt thự Thảo Điền"
-    titleAlign="left"
     categoryLabel="Biệt thự"
     crumbs={[{ label: "Dự án", href: "/du-an" }, { label: "Biệt thự Thảo Điền" }]}
     directory={[]}

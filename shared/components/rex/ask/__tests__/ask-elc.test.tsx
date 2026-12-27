@@ -80,7 +80,7 @@ describe("AskElc", () => {
     expect(new Set(channels.map((a) => a.className)).size).toBe(1);
     expect(channels[0].className).toBe(cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full text-foreground"));
     expect(links().at(-1)!.className).toBe(buttonVariants({ size: "lg", className: "w-full" }));
-    expect(links().map((a) => a.textContent)).toEqual(["Zalo", "Gọi điện 0900 000 000", "Messenger", "Facebook", "Email", "Gửi yêu cầu"]);
+    expect(links().map((a) => a.textContent)).toEqual(["Zalo", "Hotline", "Messenger", "Facebook", "Email", "Gửi yêu cầu"]);
     expect(channels.every((a) => a.querySelector("svg"))).toBe(true);
   });
 

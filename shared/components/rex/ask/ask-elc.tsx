@@ -14,14 +14,13 @@ import { BrandIcon, CallTile, isBrand } from "@/shared/components/rex/patterns/b
 import { Button, buttonVariants } from "@/shared/components/rex/ui/button";
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@/shared/components/rex/ui/drawer";
 import { useIsOverHero } from "@/shared/hooks/use-is-over-hero";
-import { formatPhone } from "@/shared/lib/format-phone";
 import { cn } from "@/shared/lib/utils";
 import { useAskSubject, type AskSubjectValue } from "@/shared/providers/ask-subject-provider";
 import { useContacts } from "@/shared/providers/contact-provider";
 import { useProductFloating } from "@/shared/providers/product-floating-provider";
 
 const CHANNELS = ["zalo", "phone", "messenger", "facebook", "email"];
-const NAME: Record<string, string> = { zalo: "Zalo", phone: "Gọi điện", messenger: "Messenger", facebook: "Facebook", email: "Email" };
+const NAME: Record<string, string> = { zalo: "Zalo", phone: "Hotline", messenger: "Messenger", facebook: "Facebook", email: "Email" };
 const TRACKED: Partial<Record<string, ContactChannel>> = { zalo: "zalo", phone: "hotline", messenger: "messenger" };
 const SHEET =
   "[--bleed:0px] [--drawer-inset:0.75rem] data-[swipe-direction=down]:rounded-xl data-[swipe-direction=down]:border sm:data-[swipe-axis=y]:left-auto sm:data-[swipe-axis=y]:w-88";
@@ -38,14 +37,13 @@ function ChannelIcon({ type }: { type: string }) {
 }
 
 function ContactButton({ contact, href, onClick }: { contact: Contact; href: string; onClick: () => void }) {
-  const name = NAME[contact.type] ?? contact.type;
   return (
     <a href={href} target={contact.isExternal ? "_blank" : undefined} rel={contact.isExternal ? "noopener noreferrer" : undefined} className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "w-full text-foreground")} onClick={onClick}>
       <span className="flex w-44 items-center gap-2">
         <span className="grid size-6 shrink-0 place-items-center">
           <ChannelIcon type={contact.type} />
         </span>
-        {contact.type === "phone" ? `${name} ${formatPhone(contact.value)}` : name}
+        {NAME[contact.type] ?? contact.type}
       </span>
     </a>
   );

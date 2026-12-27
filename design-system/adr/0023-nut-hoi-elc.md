@@ -8,7 +8,7 @@ Nút "+" không nói nó làm gì. Trang dịch vụ còn hai nút đầu trang,
 ## Quyết định
 1. Mọi trang công khai từng có nút "+" có một nút ghi "Hỏi ELC" (icon Lucide `MessageCircle`) ở góc phải dưới.
 2. Bấm mở một thẻ (`ui/drawer`) cùng hành vi ở mọi cỡ. Điện thoại: trượt từ đáy, chừa lề, bo góc. Từ `sm`: thẻ ở góc phải dưới.
-3. Thẻ tên "Thông tin liên hệ" canh giữa, nút đóng ở góc phải. Các kênh là nút `secondary` cùng cỡ, rộng hết thẻ, xếp dọc, icon màu và chữ canh giữa: Zalo, Gọi điện (kèm số), Messenger, Facebook, Email. Cuối là một nút `default` cùng cỡ "Gửi yêu cầu" mở form, giữ đúng dịch vụ hoặc dự án đang xem. Không hứa thời gian trả lời, không câu hỏi mẫu.
+3. Thẻ tên "Thông tin liên hệ" canh giữa, nút đóng ở góc phải. Các kênh là nút `secondary` cùng cỡ, rộng hết thẻ, xếp dọc, icon màu và chữ canh giữa: Zalo, Hotline (không hiện số), Messenger, Facebook, Email. Cuối là một nút `default` cùng cỡ "Gửi yêu cầu" mở form, giữ đúng dịch vụ hoặc dự án đang xem. Không hứa thời gian trả lời, không câu hỏi mẫu.
 4. Trang dịch vụ bỏ hai nút đầu trang; trang dự án bỏ nút tư vấn nổi.
 5. Nút không ẩn khi tới chân trang; chân trang chừa đáy. Trên điện thoại, hộp cookie nằm trên nút.
 

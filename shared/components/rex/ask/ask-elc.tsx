@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 
 import { getDisplayContacts, type Contact } from "@/modules/contact/domain";
 import { trackContactClick } from "@/modules/inquiry";
-import type { ContactChannel } from "@/modules/inquiry/domain";
+import { TRACKED_CHANNEL } from "@/shared/components/rex/patterns/contact-anchor";
 import { useLeadFormHref } from "@/modules/inquiry/presentation/components/LeadForm";
 import { useServiceZalo } from "@/shared/components/rex/blocks/service-zalo-button";
 import { BrandIcon, CallTile, isBrand } from "@/shared/components/rex/patterns/brand-icon";
@@ -20,7 +20,6 @@ import { useProductFloating } from "@/shared/providers/product-floating-provider
 
 const CHANNELS = ["zalo", "phone", "messenger", "facebook", "email"];
 const NAME: Record<string, string> = { zalo: "Zalo", phone: "Hotline", messenger: "Messenger", facebook: "Facebook", email: "Email" };
-const TRACKED: Partial<Record<string, ContactChannel>> = { zalo: "zalo", phone: "hotline", messenger: "messenger" };
 const SHEET =
   "[--bleed:0px] [--drawer-inset:0.75rem] data-[swipe-direction=down]:rounded-xl data-[swipe-direction=down]:border sm:data-[swipe-axis=y]:left-auto sm:data-[swipe-axis=y]:w-88";
 
@@ -48,7 +47,7 @@ function ContactRow({ contact, href, onClick }: { contact: Contact; href: string
 }
 
 function Channel({ contact, subject }: { contact: Contact; subject: AskSubjectValue | null }) {
-  const channel = TRACKED[contact.type];
+  const channel = TRACKED_CHANNEL[contact.type];
   return (
     <ContactRow
       contact={contact}

@@ -1,3 +1,4 @@
+import { ContactAnchor } from "@/shared/components/rex/patterns/contact-anchor";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -39,12 +40,12 @@ export function InfoHubRex({ pages, branches }: { pages: { id: string; href: str
                     {b.address && <p className="text-sm text-muted-foreground">{b.address}</p>}
                     {tel && (
                       <p className="flex flex-wrap gap-x-4 text-sm">
-                        <a href={`tel:${tel}`} className="font-mono tabular-nums hover:underline">
+                        <ContactAnchor contactType="phone" href={`tel:${tel}`} className="font-mono tabular-nums hover:underline">
                           {b.phone}
-                        </a>
-                        <a href={`https://zalo.me/${tel}`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">
+                        </ContactAnchor>
+                        <ContactAnchor contactType="zalo" href={`https://zalo.me/${tel}`} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground hover:underline">
                           Nhắn Zalo
-                        </a>
+                        </ContactAnchor>
                       </p>
                     )}
                   </div>

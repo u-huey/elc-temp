@@ -1,5 +1,6 @@
 "use client";
 
+import { ContactAnchor } from "@/shared/components/rex/patterns/contact-anchor";
 import { BrandIcon, CallTile, isBrand } from "@/shared/components/rex/patterns/brand-icon";
 import { formatPhone } from "@/shared/lib/format-phone";
 import { useContacts } from "@/shared/providers/contact-provider";
@@ -19,11 +20,11 @@ export function ContactPane() {
           const hint = c.type === "phone" || c.type === "zalo" ? formatPhone(c.value) : c.value;
           return (
             <li key={c.id}>
-              <a href={c.href} className="contact-pane__link" {...(c.isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
+              <ContactAnchor contactType={c.type} href={c.href} className="contact-pane__link" {...(c.isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
                 {isBrand(c.type) ? <BrandIcon name={c.type} colored size={24} /> : <CallTile />}
                 <span>{c.type === "phone" ? "Gọi điện" : NAME[c.type] ?? c.label ?? c.value}</span>
                 {hint ? <small>{hint}</small> : null}
-              </a>
+              </ContactAnchor>
             </li>
           );
         })}

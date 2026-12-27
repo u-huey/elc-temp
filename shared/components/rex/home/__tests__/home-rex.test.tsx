@@ -3,6 +3,7 @@ import { act } from "react";
 import { createRoot,type Root } from "react-dom/client";
 import { afterEach,describe,expect,it,vi } from "vitest";
 
+vi.mock("@/modules/event", () => ({ logEventAction: vi.fn(async () => ({})) }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
 import { ContactProvider } from "@/shared/providers/contact-provider";
@@ -58,6 +59,11 @@ describe("khung trang chủ giao diện mới", () => {
     expect(chips[0].getAttribute("rel")).toContain("noopener");
     expect(chips[0].querySelector("svg")?.getAttribute("aria-hidden")).toBe("true");
     expect(chips[1].getAttribute("href")).toBe("tel:0789978898");
+    Object.defineProperty(navigator, "sendBeacon", { value: vi.fn(() => true), configurable: true });
+    window.dataLayer = [];
+    host.addEventListener("click", (e) => e.preventDefault());
+    chips.forEach((a) => act(() => (a as HTMLAnchorElement).click()));
+    expect((window.dataLayer as { channel: string }[]).map((e) => e.channel)).toEqual(["zalo", "hotline"]);
   });
 
   it("ô 04: đoạn giới thiệu hai tông và ba ảnh film luôn tối (rộng, vừa, vuông), chỉ một ảnh có chữ thay thế", () => {

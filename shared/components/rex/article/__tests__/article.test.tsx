@@ -1,13 +1,11 @@
 import { act, type ReactElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/modules/catalog/presentation/public-search-actions", () => ({ publicSearchAction: vi.fn() }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
-import { ArticlePage } from "../article-page";
 import { BranchDetailRex } from "../branch-detail-rex";
 import { FaqPane } from "../faq-pane";
 import { InfoHubRex } from "../info-hub-rex";
@@ -66,39 +64,7 @@ describe("tin tức: danh sách (giao diện mới)", () => {
   });
 });
 
-describe("bài viết và trang tĩnh (giao diện mới)", () => {
-  const base = {
-    back: { href: "/tin-tuc", label: "Tin tức" },
-    title: "Cách chọn máy lạnh",
-    crumbs: [{ label: "Tin tức", href: "/tin-tuc" }, { label: "Cách chọn máy lạnh" }],
-    body: <p>Nội dung bài</p>,
-  };
-
-  it("h1 là tiêu đề, thân bài nằm trong <article>, có đường dẫn (breadcrumb) và ngày", () => {
-    const el = mount(<ArticlePage {...base} dateISO="2026-12-01T00:00:00Z" dateLabel="1 tháng 12, 2026" share={<button type="button">Chia sẻ</button>} />);
-    expectClean(el);
-    expect(el.querySelector("h1")?.textContent).toBe("Cách chọn máy lạnh");
-    expect(el.querySelector("article")?.textContent).toContain("Nội dung bài");
-    expect(el.querySelector("time")?.textContent).toBe("1 tháng 12, 2026");
-    expect(el.textContent).toContain("Chia sẻ");
-    const nav = el.querySelector("nav[aria-label='Đường dẫn']");
-    expect(nav?.querySelector("a")?.getAttribute("href")).toBe("/tin-tuc");
-    expect(nav?.textContent).toContain("Cách chọn máy lạnh");
-    expect(el.querySelector("a[href='/tin-tuc']")?.textContent).toContain("Tin tức");
-  });
-
-  it("không có ngày thì không vẽ thẻ time; titleAlign=center căn giữa tiêu đề", () => {
-    const el = mount(<ArticlePage {...base} titleAlign="center" />);
-    expect(el.querySelector("time")).toBeNull();
-    expect(el.querySelector("h1")?.className).toContain("text-center");
-  });
-
-  it("phần phụ (FAQ, sản phẩm liên quan) hiện sau thân bài, mỗi phần là một vùng có tên", () => {
-    const el = mount(<ArticlePage {...base} extras={<section aria-label="Hỏi đáp">FAQ</section>} />);
-    expect(el.textContent).toContain("FAQ");
-    expect(el.querySelector("section[aria-label='Hỏi đáp']")).toBeTruthy();
-  });
-
+describe("bài liên quan (giao diện mới)", () => {
   it("bài liên quan: một vùng có h2, mỗi bài là liên kết; rỗng thì không vẽ gì", () => {
     const el = mount(<RelatedNews items={items} />);
     expect(el.querySelector("h2")?.textContent).toBe("Bài viết liên quan");
@@ -173,22 +139,5 @@ describe("thông tin và cơ sở (giao diện mới)", () => {
     const el = mount(<BranchDetailRex name="Kho" directory={[]} current="/thong-tin/kho" />);
     expect(el.querySelector("dl")).toBeNull();
     expect(el.querySelector("iframe")).toBeNull();
-  });
-});
-
-describe("đường dẫn (Crumbs): HTML hợp lệ để hydrate không lệch", () => {
-  const crumbs = [{ label: "Tin tức", href: "/tin-tuc" }, { label: "Bài A", href: "/tin-tuc/a" }, { label: "Chi tiết" }];
-
-  it("không có <li> lồng trong <li> (trình duyệt tự đóng li ngoài, làm HTML khác bản server)", () => {
-    const el = mount(<ArticlePage back={{ href: "/tin-tuc", label: "Tin tức" }} crumbs={crumbs} title="T" body={<p>x</p>} />);
-    expect(el.querySelectorAll("li li")).toHaveLength(0);
-  });
-
-  it("cây thẻ từ HTML server (trình duyệt phân tích) giống cây React dựng", () => {
-    const el = <ArticlePage back={{ href: "/tin-tuc", label: "Tin tức" }} crumbs={crumbs} title="T" dateISO="2026-12-01T00:00:00Z" dateLabel="1 tháng 12, 2026" body={<p>x</p>} />;
-    const parsed = document.createElement("div");
-    parsed.innerHTML = renderToStaticMarkup(el);
-    const tags = (n: Element) => [...n.querySelectorAll("*")].map((e) => e.tagName);
-    expect(tags(parsed)).toEqual(tags(mount(el)));
   });
 });

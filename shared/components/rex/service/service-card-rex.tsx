@@ -11,7 +11,7 @@ import { Badge } from "@/shared/components/rex/ui/badge";
  * Tên là h3 (dưới h2 của pane). Không giá: dịch vụ báo giá qua Zalo.
  * GAP: chưa có pattern thẻ dịch vụ/thẻ nội dung trong patterns/; dựng riêng cho lane.
  */
-export function ServiceCardRex({ service, placement = "hub-card" }: { service: ServiceWithRelations; placement?: "hub-card" | "related-card" }) {
+export function ServiceCardRex({ service }: { service: ServiceWithRelations }) {
   const card = mapServiceToCardData(service);
   return (
     <article className="group relative flex h-full min-w-0 flex-col gap-3 rounded-lg bg-background p-3">
@@ -34,7 +34,7 @@ export function ServiceCardRex({ service, placement = "hub-card" }: { service: S
         )}
       </div>
       <div className="relative z-10">
-        <ServiceZaloButton id={card.id} title={card.title} slug={card.slug} line={card.line} briefPrompts={card.briefPrompts} placement={placement} className="w-full" />
+        <ServiceZaloButton id={card.id} title={card.title} slug={card.slug} line={card.line} briefPrompts={card.briefPrompts} placement="hub-card" className="w-full" />
       </div>
     </article>
   );

@@ -13,8 +13,3 @@ export interface ArticleSummary {
   excerpt?: string;
   image?: ArticleImage;
 }
-
-export interface Crumb {
-  label: string;
-  href?: string;
-}

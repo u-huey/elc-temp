@@ -81,11 +81,19 @@ describe("khung trang chi tiết", () => {
     expect(render()).toContain("[&amp;_a]:min-h-11");
   });
 
-  it("tên trong sidebar hiện tối đa 3 dòng, trong card điện thoại vẫn 2", () => {
+  it("tên trong sidebar và card điện thoại cắt một dòng", () => {
     const host = document.createElement("div");
     host.innerHTML = render();
-    expect(host.querySelector('.detail-side a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-3");
-    expect(host.querySelector('nav[aria-label="Các trang khác"] a[href="/dich-vu/a"] span')!.className).toBe("line-clamp-2");
+    expect(host.querySelector('.detail-side a[href="/dich-vu/a"] span')!.className).toBe("block truncate");
+    expect(host.querySelector('nav[aria-label="Các trang khác"] a[href="/dich-vu/a"] span')!.className).toBe("block truncate");
+  });
+
+  it("tên rút gọn hiện ở danh sách, tên đầy đủ cho title và trình đọc màn hình", () => {
+    const host = document.createElement("div");
+    host.innerHTML = render({ directory: [{ label: "Dự án", items: [{ href: "/du-an/a", title: "Tên đầy đủ của dự án", short: "Tên rút gọn" }] }] });
+    const rows = [...host.querySelectorAll('a[href="/du-an/a"]')];
+    expect(rows).toHaveLength(2);
+    for (const a of rows) expect([a.textContent, a.getAttribute("title"), a.getAttribute("aria-label")]).toEqual(["Tên rút gọn", "Tên đầy đủ của dự án", "Tên đầy đủ của dự án"]);
   });
 
   it("phần cha không có đường dẫn thì là chữ, không trỏ về trang chủ", () => {

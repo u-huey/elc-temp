@@ -18,11 +18,11 @@ export function ConsentBanner({ initialConsent }: { initialConsent: ConsentState
         <div
           role="region"
           aria-labelledby="consent-title"
-          className={`fixed inset-x-0 z-50 w-full transition duration-300 ease-out starting:translate-y-full starting:opacity-0 sm:inset-x-auto sm:left-4 sm:max-w-sm ${
-            aboveDock ? "bottom-16 sm:bottom-20 lg:bottom-2" : "bottom-0 sm:bottom-4 lg:bottom-2"
+          className={`fixed inset-x-2 z-50 transition duration-300 ease-out starting:translate-y-full starting:opacity-0 sm:inset-x-auto sm:left-4 sm:max-w-sm ${
+            aboveDock ? "bottom-16 sm:bottom-20 lg:bottom-2" : "bottom-20 sm:bottom-4 lg:bottom-2"
           }`}
         >
-          <Card className="gap-2 rounded-b-none border-b-0 py-3 shadow-xl sm:rounded-b-xl sm:border-b">
+          <Card className="gap-2 py-3 shadow-xl">
             <CardContent className="flex flex-col gap-2 px-3">
               <h2 id="consent-title" className="sr-only">Website dùng cookie</h2>
               <CardDescription>
@@ -32,7 +32,7 @@ export function ConsentBanner({ initialConsent }: { initialConsent: ConsentState
                 </Link>
               </CardDescription>
             </CardContent>
-            <CardFooter className={`flex gap-2 pl-3 ${aboveDock ? "pr-3" : "pr-18 sm:pr-3"}`}>
+            <CardFooter className="flex gap-2 px-3">
               <Button variant="ghost" onClick={() => setEditing(true)}>
                 Tùy chọn
               </Button>

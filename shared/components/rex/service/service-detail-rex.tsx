@@ -17,6 +17,7 @@ import type { DirectoryGroup } from "@/shared/components/rex/patterns/site-direc
 import { mapServiceToCardData } from "@/modules/service/domain/mappers";
 import type { TocItem } from "@/shared/lib/doc-toc";
 import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
+import { AskSubject } from "@/shared/providers/ask-subject-provider";
 
 export function ServiceDetailRex({
   service,
@@ -64,16 +65,10 @@ export function ServiceDetailRex({
     ...(faqs.length > 0 ? [SEOSchema.getFAQPage(faqs)] : []),
   ];
 
-  const actions = (placement: "detail-hero" | "detail-closing") => (
-    <>
-      <ServiceZaloButton id={service.id} title={service.title} slug={service.slug} line={service.line} briefPrompts={service.briefPrompts} placement={placement} size="lg" />
-      <LeadForm serviceId={service.id} entityName={service.title} entityKind="service" triggerLabel="Yêu cầu tư vấn" triggerVariant="ghost" showIcon={false} />
-    </>
-  );
-
   return (
     <>
       <TrackView entityType="service" entityId={service.id} entityName={service.title} />
+      <AskSubject value={{ kind: "service", id: service.id, name: service.title, slug: service.slug, line: service.line, briefPrompts: service.briefPrompts }} />
       {jsonLd.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...schema }) }} />
       ))}
@@ -85,7 +80,6 @@ export function ServiceDetailRex({
         cover={
           <>
             <MonoLabel>{lineInfo.label}</MonoLabel>
-            <div className="flex flex-wrap items-center gap-3">{actions("detail-hero")}</div>
             {image && <DetailCover src={image.url} alt={imageAlt} caption={imageCaption} />}
             <DetailList caption="Kèm theo dịch vụ" items={facts} />
           </>
@@ -107,7 +101,10 @@ export function ServiceDetailRex({
             <DetailSection title={hasBrief ? lineInfo.briefHeading : "Nhắn Zalo để được tư vấn và báo giá"}>
               <p className="text-sm text-muted-foreground">Bấm nút bên dưới, nội dung được soạn sẵn, bạn chỉ cần điền và gửi trong Zalo.</p>
               <DetailList items={service.briefPrompts} />
-              <div className="flex flex-wrap items-center gap-3">{actions("detail-closing")}</div>
+              <div className="flex flex-wrap items-center gap-3">
+                <ServiceZaloButton id={service.id} title={service.title} slug={service.slug} line={service.line} briefPrompts={service.briefPrompts} placement="detail-closing" size="lg" />
+                <LeadForm serviceId={service.id} entityName={service.title} entityKind="service" triggerLabel="Yêu cầu tư vấn" triggerVariant="ghost" showIcon={false} />
+              </div>
             </DetailSection>
             <DetailSection title="Người đại diện ELC">
               <ServiceDirectorCard />

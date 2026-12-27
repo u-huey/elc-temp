@@ -26,7 +26,7 @@ interface Props {
   className?: string
 }
 
-export function ServiceZaloButton({ id, title, slug, line, briefPrompts, placement, answers, product, label, variant = "default", size, className }: Props) {
+export function useServiceZalo({ id, title, slug, line, briefPrompts, placement, answers, product }: Pick<Props, "id" | "title" | "slug" | "line" | "briefPrompts" | "placement" | "answers" | "product">) {
   const contacts = useContacts()
   const zalo = contacts.find((c) => c.type === "zalo" && c.isActive) || contacts.find((c) => c.type === "zalo")
   const href = zalo?.href ?? "https://zalo.me/0789978898"
@@ -43,6 +43,13 @@ export function ServiceZaloButton({ id, title, slug, line, briefPrompts, placeme
     })
     trackContactClick({ channel: "zalo", leadType: "service", entityId: id, entityName: title, context })
   }
+
+  return { href, onClick }
+}
+
+export function ServiceZaloButton({ label, variant = "default", size, className, ...props }: Props) {
+  const { href, onClick } = useServiceZalo(props)
+  const info = SERVICE_LINES[props.line]
 
   return (
     <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick} className={buttonVariants({ variant, size, className })}>

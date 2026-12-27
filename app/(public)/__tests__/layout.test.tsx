@@ -20,7 +20,7 @@ vi.mock("@/shared/lib/consent-server", () => ({ getStoredConsent: async () => nu
 vi.mock("@/shared/components/organisms/layout/user/chunk-error-listener", () => ({ ChunkErrorListener: () => null }));
 vi.mock("@/shared/components/organisms/layout/user/top-progress-bar", () => ({ TopProgressBar: () => null }));
 vi.mock("@/shared/components/rex/patterns/consent/consent-banner", () => ({ ConsentBanner: () => null }));
-vi.mock("@/shared/components/organisms/sections/sticky-contact-actions", () => ({ StickyContactActions: () => null }));
+vi.mock("@/shared/components/rex/ask/ask-elc", () => ({ AskElc: () => null }));
 vi.mock("@/shared/providers/filter-transition-provider", () => ({ FilterTransitionProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/shared/providers/product-floating-provider", () => ({ ProductFloatingProvider: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/shared/providers/contact-provider", () => ({ ContactProvider: ({ children }: { children: ReactNode }) => children }));

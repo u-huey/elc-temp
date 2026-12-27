@@ -22,4 +22,5 @@
 | 0020 | Bỏ app `v2/`, chỉ còn một app (thay 0007) | Accepted (2026-12-25) |
 | 0021 | Logo thương hiệu: Simple Icons (thay mục logo của 0016) | Accepted (2026-12-25) |
 | 0022 | Một khung chung cho trang chi tiết | Accepted (chủ dự án, 2026-12-27) |
+| 0023 | Một nút "Hỏi ELC" thay nút nổi "+" | Accepted (chủ dự án, 2026-12-27) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

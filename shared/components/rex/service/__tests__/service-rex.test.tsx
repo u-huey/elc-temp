@@ -90,10 +90,11 @@ describe("trang /dich-vu/[slug] giao diện mới", () => {
     expect(el.querySelector("main#noi-dung nav[aria-label='Đường dẫn trang'] a")?.getAttribute("href")).toBe("/dich-vu");
     expect(el.querySelector("[data-track-view]")).toBeTruthy();
   });
-  it("hai chỗ nhắn Zalo (đầu và cuối) cộng yêu cầu tư vấn; khối cuối liệt kê điều cần gửi", () => {
+  it("đầu trang không có nút liên hệ; khối cuối có Zalo và yêu cầu tư vấn, liệt kê điều cần gửi", () => {
     const el = mount(<ServiceDetailRex service={svc()} {...shell} faqs={[]} related={[]} />);
-    expect([...el.querySelectorAll("a[target='_blank']")]).toHaveLength(2);
-    expect([...el.querySelectorAll("button")].filter((b) => b.textContent === "Yêu cầu tư vấn")).toHaveLength(2);
+    expect([...el.querySelectorAll("a[target='_blank']")]).toHaveLength(1);
+    expect(el.querySelector("header a[target='_blank']")).toBeNull();
+    expect([...el.querySelectorAll("button")].filter((b) => b.textContent === "Yêu cầu tư vấn")).toHaveLength(1);
     expect(el.textContent).toContain("Gửi sẵn những thông tin này để được báo giá nhanh hơn");
     expect([...el.querySelectorAll("li")].map((l) => l.textContent)).toEqual(expect.arrayContaining(["Diện tích sàn", "Số tầng", "Khảo sát báo giá miễn phí"]));
   });
@@ -109,7 +110,7 @@ describe("trang /dich-vu/[slug] giao diện mới", () => {
     expect(ld).toMatch(/FAQPage/);
     expect(ld).toMatch(/BreadcrumbList/);
     expect(el.querySelector("main a[href='/dich-vu/cap-gio-tuoi']")?.textContent).toContain("Cấp gió tươi");
-    expect([...el.querySelectorAll("a[target='_blank']")]).toHaveLength(3);
+    expect([...el.querySelectorAll("a[target='_blank']")]).toHaveLength(2);
     expect(el.querySelectorAll(".bg-pane, .bg-background")).toHaveLength(0);
   });
   it("thiếu ảnh, mô tả, nhãn, hỏi đáp, dịch vụ liên quan: không vẽ khối trống, không lộ lớp cũ, không gạch ngang dài", () => {

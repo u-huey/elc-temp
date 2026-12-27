@@ -15,7 +15,6 @@ describe("một kiểu chữ cho mọi nội dung tiptap (ADR-0025)", () => {
     expect(rule(".rex-prose h2")).toContain("font-size: 1.125rem");
     expect(rule(".rex-prose h3")).toContain("font-size: 0.9375rem");
     expect(rule(".rex-prose :is(a, strong, b)")).toContain("font-weight: inherit");
-    expect(rule(".rex-prose a")).toContain("text-decoration-color: var(--faint)");
     expect(rule(".rex-prose li::marker")).toContain("color: var(--faint)");
   });
 
@@ -24,6 +23,18 @@ describe("một kiểu chữ cho mọi nội dung tiptap (ADR-0025)", () => {
     expect(css).not.toContain(".rich-text");
     expect(read("app/globals.css")).not.toMatch(/\.tiptap table \{|\.tiptap \.tableWrapper \{/);
     expect(read("shared/components/rex/patterns/rich-text-field.tsx")).toContain("rex-prose");
+  });
+
+  it("gạch chân giống liên kết, bảng giống Rex: không ép bề rộng ô, tiêu đề cột màu nhạt", () => {
+    expect(rule(".rex-prose :is(a, u)")).toContain("text-decoration-color: var(--faint)");
+    expect(rule(".rex-prose :is(a, u)")).toContain("text-underline-offset: 3px");
+    expect(rule(".rex-prose th, .rex-prose td")).not.toContain("min-width");
+    expect(rule(".rex-prose th")).toContain("color-mix(in srgb, var(--ink) 15%, var(--faint))");
+  });
+
+  it("danh sách lồng cách cấp con như danh sách số: 6px, thụt 20px", () => {
+    expect(rule(".rex-prose li + li, .rex-prose li > :is(ul, ol)")).toContain("margin-top: 0.375rem");
+    expect(rule(".rex-prose ul, .rex-prose ol")).toContain("padding-left: 1.25rem");
   });
 
   it("/san-pham dùng chung Prose", () => {

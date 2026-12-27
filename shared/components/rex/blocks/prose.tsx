@@ -3,6 +3,7 @@
 // Kiểu thân bài nằm hết trong `.rex-prose` (bảng cuộn trong khung, ảnh max-width 100%, code cuộn ngang, iframe giữ tỉ lệ).
 import { generateHTML } from "@tiptap/html/server";
 
+import { CodeCopy } from "@/shared/components/rex/blocks/code-copy";
 import { getTiptapExtensionsForRender, normalizeTiptapJson } from "@/shared/lib/tiptap-render";
 import { enhanceTiptapHtml } from "@/shared/lib/tiptap-html";
 import { addHeadingIds } from "@/shared/lib/doc-toc";
@@ -40,7 +41,14 @@ export function renderProse(content: unknown, fallbackAlt?: string, anchors = tr
 
 export function ProseHtml({ html, className }: { html: string; className?: string }) {
   if (!html) return null;
-  return <div className={cn("rex-prose", className)} dangerouslySetInnerHTML={{ __html: html }} />;
+  const body = <div className={cn("rex-prose", className)} dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!html.includes('class="code-block"')) return body;
+  return (
+    <>
+      {body}
+      <CodeCopy />
+    </>
+  );
 }
 
 export function Prose({ content, className, fallbackAlt, anchors = true }: { content: unknown; className?: string; fallbackAlt?: string; anchors?: boolean }) {

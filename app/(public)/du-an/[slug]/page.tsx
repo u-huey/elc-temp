@@ -176,6 +176,7 @@ async function ProjectDetailView({
       />
       <ProjectDetailRex
         title={project.title}
+        updatedAt={project.updatedAt || project.createdAt}
         crumbs={breadcrumbItems}
         categoryLabel={displayCategory}
         images={images}

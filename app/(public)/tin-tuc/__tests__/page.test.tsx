@@ -57,6 +57,7 @@ describe("/tin-tuc", () => {
     expect(html).toContain("Bài viết liên quan");
     expect(html).toContain('href="/tin-tuc/bai-hai"');
     expect(html).toContain('"@type":"Article"');
+    expect(html).toContain('Cập nhật <time dateTime="2026-12-02T00:00:00.000Z">02/12/2026</time>');
     expect(html).toContain('"@type":"BreadcrumbList"');
     expect(html).toContain('href="#muc-mot"');
     expect(html).toContain('aria-current="page"');

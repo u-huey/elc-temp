@@ -110,6 +110,11 @@ describe("chi tiết dự án, giao diện mới (elc-temp#115)", () => {
     expect(alts).toEqual(["Mặt tiền", "Biệt thự Thảo Điền - ảnh 2"]);
   });
 
+  it("ngày cập nhật nằm dưới tiêu đề", () => {
+    const el = mount(detail({ updatedAt: "2026-02-03T00:00:00Z" }));
+    expect(el.querySelector("article header time")!.textContent).toBe("03/02/2026");
+  });
+
   it("không còn khối dự án trước và dự án tiếp theo", () => {
     const el = mount(detail());
     expect(el.textContent).not.toContain("Dự án trước");

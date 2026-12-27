@@ -186,7 +186,6 @@ export default async function NewsDetailPage({ params }: PageProps) {
 
   const createdAt = newsItem.createdAt || "";
 
-  const formattedDate = formatArticleDate(createdAt);
   const content = await resolveContentVariablesInDoc(newsItem.content, resolveContentVariablesAction);
   const body = renderProse(content, title);
 
@@ -215,13 +214,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
       <DetailShell
         crumbs={[{ label: "Tin tức", href: "/tin-tuc" }, { label: title }]}
         title={title}
-        meta={
-          formattedDate ? (
-            <time dateTime={createdAt} className="font-mono text-xs text-muted-foreground uppercase">
-              {formattedDate}
-            </time>
-          ) : undefined
-        }
+        updatedAt={newsItem.updatedAt || createdAt}
         actions={<ShareButtonRex url={`${BASE_URL}${path}`} title={title} className="border-transparent bg-transparent" />}
         toc={body.toc}
         directory={directory}

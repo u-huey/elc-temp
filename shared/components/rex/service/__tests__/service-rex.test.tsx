@@ -102,7 +102,8 @@ describe("trang /dich-vu/[slug] giao diện mới", () => {
     expect(el.textContent).toContain("Bài viết");
     expect(el.querySelector("details summary")?.textContent).toBe("Bao lâu thì khảo sát?");
     expect(el.textContent).toContain("Sau khi kỹ sư xem bản vẽ.");
-    expect(el.querySelector("time")?.getAttribute("datetime")).toBe("2026-02-03T00:00:00.000Z");
+    expect(el.querySelectorAll("time")).toHaveLength(1);
+    expect(el.querySelector("article header time")?.getAttribute("datetime")).toBe("2026-02-03T00:00:00.000Z");
     const ld = [...el.querySelectorAll("script[type='application/ld+json']")].map((s) => s.textContent).join("");
     expect(ld).toMatch(/"WebPage"/);
     expect(ld).toMatch(/"Service"/);

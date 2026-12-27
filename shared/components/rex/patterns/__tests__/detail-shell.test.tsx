@@ -36,9 +36,9 @@ describe("khung trang chi tiết", () => {
     expect(html).toContain("Các trang khác");
   });
 
-  it("các slot: câu dẫn, thông tin, hành động, ảnh bìa, phần sau bài, mục lục", () => {
-    const html = render({ lead: "Câu dẫn", meta: "Ngày", actions: <button type="button">Chia sẻ</button>, cover: <p>Bìa</p>, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }] });
-    for (const piece of ["Câu dẫn", "Ngày", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
+  it("các slot: câu dẫn, ngày, hành động, ảnh bìa, phần sau bài, mục lục", () => {
+    const html = render({ lead: "Câu dẫn", updatedAt: "2026-02-03T00:00:00Z", actions: <button type="button">Chia sẻ</button>, cover: <p>Bìa</p>, after: <p>Sau bài</p>, toc: [{ id: "a", text: "Mục A", level: 2 }, { id: "b", text: "Mục B", level: 2 }] });
+    for (const piece of ["Câu dẫn", "Cập nhật", "Chia sẻ", "Bìa", "Sau bài", 'href="#a"']) expect(html).toContain(piece);
     expect(render()).not.toContain('aria-label="Mục lục"');
   });
 
@@ -72,9 +72,11 @@ describe("khung trang chi tiết", () => {
     expect(host.querySelector('.detail-side .bg-card')).toBeNull();
   });
 
-  it("ngày và chia sẻ nằm sau thân bài", () => {
-    const html = render({ meta: "Ngày đăng", actions: <button type="button">Chia sẻ</button> });
-    expect(html.indexOf("Thân bài")).toBeLessThan(html.indexOf("Ngày đăng"));
+  it("ngày nằm ngay dưới tiêu đề, trước câu dẫn; chia sẻ sau thân bài", () => {
+    const html = render({ lead: "Câu dẫn", updatedAt: "2026-02-03T00:00:00Z", actions: <button type="button">Chia sẻ</button> });
+    expect(html.indexOf("</h1>")).toBeLessThan(html.indexOf("Cập nhật"));
+    expect(html.indexOf("Cập nhật")).toBeLessThan(html.indexOf("Câu dẫn"));
+    expect(html.indexOf("Thân bài")).toBeLessThan(html.indexOf("Chia sẻ"));
   });
 
   it("vùng bấm ở 'Các trang khác' cao từ 44px", () => {

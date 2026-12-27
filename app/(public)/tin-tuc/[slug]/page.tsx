@@ -12,7 +12,8 @@ import { ProductCardRex } from "@/shared/components/rex/product-list/product-car
 import { BuyNowButton } from "@/shared/components/organisms/layout/user/buy-now-button";
 import { getCategoriesAction } from "@/modules/category/presentation/actions";
 import { getGroupsAction } from "@/modules/group/presentation/actions";
-import { getNewsAction,getNewsBySlugAction } from "@/modules/news/presentation/actions";
+import { getNewsBySlugAction } from "@/modules/news/presentation/actions";
+import { getRelatedNews } from "@/modules/news/application/getRelatedNews";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import {
 matchLinksByName,
@@ -70,11 +71,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 async function getCachedNewsDetailData(slug: string) {
-  const allNews = await getNewsAction({ isPublished: true }).then(unwrapActionResult);
-  const newsItemIndex = (allNews ?? []).findIndex((n) => n.slug === slug);
+  const newsItem = await getNewsBySlugAction(slug).then(unwrapActionResult);
 
-  if (newsItemIndex === -1) {
-    const newsItem = await getNewsBySlugAction(slug).then(unwrapActionResult);
+  if (!newsItem || !newsItem.isPublished) {
     return {
       newsItem,
       relatedNews: [],
@@ -84,24 +83,7 @@ async function getCachedNewsDetailData(slug: string) {
     };
   }
 
-  const newsItem = allNews[newsItemIndex];
-
-  // Lấy tin tức liên quan theo category_id (nếu có), loại trừ bài hiện tại.
-  // Bổ sung các bài viết khác nếu không đủ 3 bài.
-  const sameCategoryNews = newsItem.categoryId
-    ? allNews.filter(
-        (n) => n.categoryId === newsItem.categoryId && n.slug !== slug,
-      )
-    : [];
-  // Khi newsItem không có categoryId (hiện tại 0/117 bài có), so sánh
-  // "n.categoryId !== newsItem.categoryId" là null !== null -> luôn false,
-  // nên fallback từng bị loại sạch, relatedNews luôn rỗng cho MỌI bài. Chỉ
-  // loại theo category khi bài hiện tại THẬT SỰ có category để tránh trùng
-  // với sameCategoryNews ở trên; không có category thì lấy mọi bài khác.
-  const fallbackNews = allNews.filter(
-    (n) => n.slug !== slug && (!newsItem.categoryId || n.categoryId !== newsItem.categoryId),
-  );
-  const relatedNews = [...sameCategoryNews, ...fallbackNews].slice(0, 3);
+  const relatedNews = await getRelatedNews(newsItem);
 
   // "Sản phẩm liên quan": ưu tiên category_id nếu admin đã gán trực tiếp (chính
   // xác tuyệt đối); nếu chưa gán (hiện tại 0/94 bài có category_id — chưa ai gắn

@@ -37,6 +37,12 @@ describe("một kiểu chữ cho mọi nội dung tiptap (ADR-0025)", () => {
     expect(rule(".rex-prose ul, .rex-prose ol")).toContain("padding-left: 1.25rem");
   });
 
+  it("nút chép không che chữ: khung chừa chỗ, chỉ phần mã cuộn ngang", () => {
+    expect(rule(".rex-prose .code-block pre")).toContain("padding-right: 2.5rem");
+    expect(rule(".rex-prose .code-block pre code")).toContain("display: block");
+    expect(rule(".rex-prose .code-block pre code")).toContain("overflow-x: auto");
+  });
+
   it("/san-pham dùng chung Prose", () => {
     const page = read("app/(public)/san-pham/page.tsx");
     expect(page).toContain("<Prose ");

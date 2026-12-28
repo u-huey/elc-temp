@@ -1,5 +1,7 @@
 // Chân trang như /rex: không nền, logo + đường kẻ mảnh + một câu nói ELC làm gì (chữ thật, để người và AI fetch hiểu ngay). Không lặp menu của header.
 // Đổi theo cỡ màn như Rex: dưới 640px logo ở hàng trên (không đường kẻ); 640-1279px logo + đường kẻ ở hàng trên, câu xuống hàng dưới; từ 1280px một hàng, câu nằm bên phải.
+import Link from "next/link"
+
 import { CookieSettingsButton } from "@/shared/components/rex/patterns/consent/cookie-settings-button"
 import { Logo } from "@/shared/components/rex/patterns/logo"
 
@@ -19,6 +21,7 @@ export function SiteFooter() {
         <div className="flex min-w-0 flex-col gap-2 xl:w-4xl xl:flex-none">
           <p className="font-mono text-sm leading-relaxed text-muted-foreground text-balance">{FOOTER_ABOUT}</p>
           <div className="flex flex-wrap gap-x-4">
+            <Link href="/thu-vien" prefetch={false} className={FOOTER_LINK}>Thư viện ảnh</Link>
             <a href="/llms.txt" className={FOOTER_LINK}>Dành cho AI (llms.txt)</a>
             <CookieSettingsButton className={FOOTER_LINK} />
           </div>

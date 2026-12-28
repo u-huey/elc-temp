@@ -75,6 +75,7 @@ describe("khung public mới: header và chân trang (elc-temp#115)", () => {
     expect(a).toBeTruthy();
     expect(a.textContent).toBe("Dành cho AI (llms.txt)");
     expect(a.closest("footer nav")).toBeNull();
+    expect(el.querySelector('footer a[href="/thu-vien"]')?.textContent).toBe("Thư viện ảnh");
   });
 
   it("chân trang như Rex: logo, đường kẻ, một câu nói ELC làm gì (VRV, thông gió, toàn quốc) và không ghi bản quyền; không lặp menu header", () => {

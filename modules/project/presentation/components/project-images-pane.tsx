@@ -128,6 +128,19 @@ export function ProjectImagesPane({ form }: { form: UseFormReturn<ProjectFormVal
                       className={FOCUS}
                     />
                   </Field>
+                  <Field>
+                    <FieldLabel htmlFor={`${inputId}-caption-${i}`} className="font-normal text-muted-foreground">
+                      {i === 0 ? "Chú thích ảnh đại diện" : `Chú thích ảnh ${i + 1}`}
+                    </FieldLabel>
+                    <Input
+                      id={`${inputId}-caption-${i}`}
+                      value={img.caption ?? ""}
+                      maxLength={160}
+                      placeholder="Hiện dưới ảnh trên website, không bắt buộc"
+                      onChange={(e) => patch(i, { caption: e.target.value.trim() ? e.target.value : undefined })}
+                      className={FOCUS}
+                    />
+                  </Field>
                   <NativeSelect
                     aria-label={`Giai đoạn chụp ảnh ${i + 1}`}
                     value={img.role ?? ""}

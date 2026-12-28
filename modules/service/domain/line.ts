@@ -14,8 +14,6 @@ export interface ServiceLineInfo {
   hubIntro: string;
   /** Label of the Zalo button. */
   ctaLabel: string;
-  /** First line of the pre-filled Zalo message. */
-  messageOpener: string;
 }
 
 export const SERVICE_LINES: Record<ServiceLine, ServiceLineInfo> = {
@@ -24,13 +22,11 @@ export const SERVICE_LINES: Record<ServiceLine, ServiceLineInfo> = {
     hubIntro:
       "Điều hòa trung tâm VRV, hệ thống cấp gió tươi thu hồi nhiệt và lắp đặt máy lạnh cho nhà ở, thương mại và công trình.",
     ctaLabel: "Nhận khảo sát và báo giá",
-    messageOpener: "Chào ELC, tôi muốn nhận khảo sát và báo giá:",
   },
   "dich-vu": {
     label: "Dịch vụ máy lạnh",
     hubIntro: "Vệ sinh bảo trì, sửa chữa, thu cũ đổi mới và cho thuê máy lạnh.",
     ctaLabel: "Đặt lịch",
-    messageOpener: "Chào ELC, tôi muốn đặt lịch dịch vụ:",
   },
 };
 

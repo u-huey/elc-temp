@@ -131,7 +131,7 @@ describe("AskElc", () => {
   it("ở trang dịch vụ, Zalo chỉ mở liên kết, không chép gì, và đo đúng dịch vụ", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    await mount({ kind: "service", id: "s1", name: "Lắp máy lạnh", slug: "lap", line: "thi-cong", briefPrompts: ["Địa chỉ"] });
+    await mount({ kind: "service", id: "s1", name: "Lắp máy lạnh", slug: "lap", line: "thi-cong" });
     await open();
     expect(links()[0].textContent).toBe("Zalo");
     expect(links()[0].className).toBe(links()[1].className);

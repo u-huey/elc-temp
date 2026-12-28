@@ -3,12 +3,13 @@
 import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
 
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/rex/ui/dialog";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/rex/ui/dialog";
 import { isMobileDevice } from "@/shared/lib/zalo-message";
 
 const ZALO_HOST = /^(www\.)?zalo\.me$/;
 const FINDER = 7;
 const VERSION = 5;
+const VERSION_BYTES = 44;
 const LOGO_CLEARANCE = 0.17;
 
 export function ZaloQrDialog() {
@@ -23,10 +24,15 @@ export function ZaloQrDialog() {
       const from = link.getBoundingClientRect();
       const x = from.left + from.width / 2 - window.innerWidth / 2;
       const y = from.top + from.height / 2 - window.innerHeight / 2;
-      const { create } = await import("qrcode");
-      const { size, data } = create(link.href, { errorCorrectionLevel: "H", version: VERSION }).modules;
-      setQr({ dots: dotPath(data, size), size, x, y });
-      setOpen(true);
+      try {
+        const { create } = await import("qrcode");
+        const version = link.href.length <= VERSION_BYTES ? VERSION : undefined;
+        const { size, data } = create(link.href, { errorCorrectionLevel: "H", version }).modules;
+        setQr({ dots: dotPath(data, size), size, x, y });
+        setOpen(true);
+      } catch {
+        window.location.assign(link.href);
+      }
     };
     window.addEventListener("click", onClick, true);
     return () => window.removeEventListener("click", onClick, true);
@@ -42,6 +48,7 @@ export function ZaloQrDialog() {
         <DialogTitle className="sr-only">Nhắn Zalo cho ELC</DialogTitle>
         {qr && <QrCode dots={qr.dots} size={qr.size} />}
         <DialogDescription className="qr-late text-center text-balance">Mở Zalo trên điện thoại, quét mã để nhắn ELC.</DialogDescription>
+        <DialogClose className="sr-only rounded-full text-sm focus-visible:not-sr-only focus-visible:px-3 focus-visible:py-1 focus-visible:outline-2 focus-visible:outline-ring">Đóng</DialogClose>
       </DialogContent>
     </Dialog>
   );

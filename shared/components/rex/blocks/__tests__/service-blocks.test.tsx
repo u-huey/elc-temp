@@ -27,7 +27,7 @@ afterEach(() => { act(() => root?.unmount()); host?.remove(); root = undefined; 
 const OLD = /\b(type-(headline|title|heading|body|label|legal|caption|body-strong|body-sm)|animate-fade-in-up|text-\[|max-w-\[)/;
 
 describe("ServiceZaloButton (Rex)", () => {
-  const props = { id: "s1", title: "Lắp đặt", slug: "lap-dat", line: "thi-cong" as const, briefPrompts: ["Diện tích"], placement: "detail-hero" as const };
+  const props = { id: "s1", title: "Lắp đặt", slug: "lap-dat", line: "thi-cong" as const, placement: "detail-hero" as const };
   it("là liên kết Zalo mở tab mới, bấm thì chỉ báo GA4, không chép gì", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });

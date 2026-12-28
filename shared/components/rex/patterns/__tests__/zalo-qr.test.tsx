@@ -35,6 +35,16 @@ describe("ZaloQrDialog", () => {
     expect((await clickZalo(DESKTOP, 0, href)).qr).not.toBeNull();
   });
 
+  it("link dài vẫn ra QR, và có nút đóng", async () => {
+    expect((await clickZalo(DESKTOP, 0, `https://zalo.me/0789978898?ref=${"a".repeat(60)}`)).qr).not.toBeNull();
+    expect([...document.querySelectorAll("button")].some((b) => b.textContent === "Đóng")).toBe(true);
+  });
+
+  it("tablet Android ở chế độ trang cho máy tính: con trỏ cảm ứng nên mở Zalo", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    expect((await clickZalo("Mozilla/5.0 (X11; Linux x86_64)", 5)).prevented).toBe(false);
+  });
+
   it("link chia sẻ chat.zalo.me và link khác: để nguyên", async () => {
     expect((await clickZalo(DESKTOP, 0, "https://chat.zalo.me/")).prevented).toBe(false);
   });

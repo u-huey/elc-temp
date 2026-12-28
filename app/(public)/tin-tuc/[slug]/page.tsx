@@ -220,6 +220,11 @@ export default async function NewsDetailPage({ params }: PageProps) {
         updatedAt={newsItem.updatedAt || createdAt}
         actions={<ShareButton url={`${BASE_URL}${path}`} title={title} label="Chia sẻ bài viết này" />}
         toc={body.toc}
+        cover={
+          cover && !body.html.includes(cover.url) && (
+            <DetailCover src={cover.url} alt={cover.alt || title} caption={cover.caption?.trim()} />
+          )
+        }
         directory={directory}
         current={path}
         after={
@@ -267,9 +272,6 @@ export default async function NewsDetailPage({ params }: PageProps) {
           </>
         }
       >
-        {cover && !body.html.includes(cover.url) && (
-          <DetailCover src={cover.url} alt={cover.alt || title} caption={cover.caption?.trim()} />
-        )}
         <DocBody title={title} html={body.html} toc={body.toc} />
       </DetailShell>
     </>

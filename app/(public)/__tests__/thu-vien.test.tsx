@@ -24,7 +24,7 @@ describe("/thu-vien", () => {
       expect(page.querySelector(`a[href="${href}"]`)).toBeTruthy();
     }
 
-    const photos = [...page.querySelectorAll('a[href^="/du-an/"] img')];
+    const photos = [...page.querySelectorAll('article:has(a[href^="/du-an/"]) img')];
     expect(photos.map((img) => img.getAttribute("src"))).toEqual(["https://r2/projects/1778981289793-uw5ql0bhz0j.webp"]);
     expect(photos[0].getAttribute("alt")).toContain("Dàn nóng Daikin");
 

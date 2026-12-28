@@ -95,7 +95,7 @@ export function ProductListView({
       <ListingSection title="Danh sách sản phẩm" description={`${totalCount} sản phẩm`}>
         <div className="flex flex-wrap items-center gap-2">{controls}</div>
         {products.length > 0 ? (
-          <ul className="-mx-2 grid grid-cols-2 gap-x-1 gap-y-4 md:grid-cols-3 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-4 md:grid-cols-3 md:gap-x-4 md:gap-y-6 lg:grid-cols-4">
             {products.map((product, i) => (
               <li key={product.id} className="flex min-w-0 flex-col">
                 <ProductCardRex product={product} priority={i < 4} action={renderAction?.(product)} />

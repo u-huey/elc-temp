@@ -149,10 +149,9 @@ describe("dịch vụ không ảnh (elc-temp#416)", () => {
 
   it("thẻ liên quan ghi rõ chưa có ảnh", () => {
     const el = mount(<ServiceDetailRex service={svc()} related={[bare]} faqs={[]} {...shell} />);
-    const link = el.querySelector("a[href='/dich-vu/khong-anh']")!;
-    expect(link).toBeTruthy();
-    expect(link.querySelector("img")).toBeNull();
-    expect(link.textContent).toContain("Chưa có ảnh");
+    const card = el.querySelector("a[href='/dich-vu/khong-anh']")!.closest("article")!;
+    expect(card.querySelector("img")).toBeNull();
+    expect(card.textContent).toContain("Chưa có ảnh");
     expect(el.innerHTML).not.toContain("placeholder.png");
   });
 });

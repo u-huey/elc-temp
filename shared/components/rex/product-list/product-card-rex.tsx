@@ -1,9 +1,8 @@
-import Image from "next/image";
-import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { STOCK_STATUS, STOCK_STATUS_MAP, resolveDefaultVariant, resolveProductDisplayPrice, toLegacyStockStatusForBadge, type ProductWithRelations } from "@/modules/catalog/domain";
 import { vnd } from "@/modules/catalog/presentation/components/public/rex/money";
+import { MediaCard } from "@/shared/components/rex/patterns/media-card";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 
@@ -14,44 +13,29 @@ export function ProductCardRex({ product, priority = false, action }: { product:
   const image = primaryImageUrl(product.images);
   const stock = toLegacyStockStatusForBadge(product.displayStockStatus);
   return (
-    <article className="group relative flex h-full min-w-0 flex-col gap-3 rounded-xl p-2 transition-colors hover:bg-accent">
-      <div className="relative aspect-square w-full overflow-hidden rounded-md bg-white">
-        {image && (
-          <Image
-            src={image}
-            alt={product.images[0]?.alt || `${product.name} chính hãng tại Điện máy ELC`}
-            fill
-            sizes="(min-width: 80rem) 16rem, (min-width: 48rem) 33vw, 50vw"
-            className="object-contain p-3"
-            priority={priority}
-          />
+    <MediaCard
+      heading
+      product
+      href={`/san-pham/${product.slug}`}
+      title={product.name}
+      image={image ? { src: image, alt: product.images[0]?.alt || `${product.name} chính hãng tại Điện máy ELC` } : null}
+      sizes="(min-width: 80rem) 16rem, (min-width: 48rem) 33vw, 50vw"
+      priority={priority}
+      meta={product.brand?.name}
+      action={action}
+    >
+      <p className="mt-auto flex flex-wrap items-baseline gap-x-2 font-mono text-sm">
+        <span>{price > 0 ? vnd(price) : "Liên hệ báo giá"}</span>
+        {price > 0 && discount > 0 && variant && (
+          <>
+            <s className="text-xs text-muted-foreground">{vnd(variant.originalPrice ?? 0)}</s>
+            <span className="text-xs text-destructive">-{discount}%</span>
+          </>
         )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {product.brand?.name && <span className="font-mono text-xs text-muted-foreground uppercase">{product.brand.name}</span>}
-        <h3 className="line-clamp-2 min-h-10 text-sm font-normal tracking-tight text-balance">
-          <Link
-            href={`/san-pham/${product.slug}`}
-            prefetch={false}
-            className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-ring"
-          >
-            {product.name}
-          </Link>
-        </h3>
-        <p className="mt-auto flex flex-wrap items-baseline gap-x-2 font-mono text-sm">
-          <span>{price > 0 ? vnd(price) : "Liên hệ báo giá"}</span>
-          {price > 0 && discount > 0 && variant && (
-            <>
-              <s className="text-xs text-muted-foreground">{vnd(variant.originalPrice ?? 0)}</s>
-              <span className="text-xs text-destructive">-{discount}%</span>
-            </>
-          )}
-        </p>
-        {stock && stock !== STOCK_STATUS.IN_STOCK && STOCK_STATUS_MAP[stock] && (
-          <Badge variant="secondary" className="mt-1">{STOCK_STATUS_MAP[stock]}</Badge>
-        )}
-      </div>
-      {action && <div className="relative z-10">{action}</div>}
-    </article>
+      </p>
+      {stock && stock !== STOCK_STATUS.IN_STOCK && STOCK_STATUS_MAP[stock] && (
+        <Badge variant="secondary" className="mt-1">{STOCK_STATUS_MAP[stock]}</Badge>
+      )}
+    </MediaCard>
   );
 }

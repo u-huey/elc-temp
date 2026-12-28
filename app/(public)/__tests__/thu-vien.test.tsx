@@ -14,10 +14,10 @@ vi.mock("@/modules/project/presentation/actions", () => ({
     data: [
       {
         slug: "villa",
-        title: "Villa",
+        title: "Villa VRV khí tươi",
         services: [{ slug: "dieu-hoa-trung-tam-vrv-cho-biet-thu-nha-o" }, { slug: "he-thong-cap-gio-tuoi-thu-hoi-nhiet" }],
         images: [photo("1-bia", "Mặt tiền villa")],
-        description: { type: "doc", content: [inBody("2-dan", "Dàn nóng Daikin VRV trên mái"), inBody("3-khi", "Máy cấp khí tươi treo trần"), inBody("4-san", "Sân trước")] },
+        description: { type: "doc", content: [inBody("2-dan", "Dàn nóng Daikin VRV trên mái"), inBody("3-khi", "Máy cấp khí tươi treo trần"), inBody("4-san", "Sân trước"), inBody("7-khong-alt", "")] },
       },
       {
         slug: "nha-pho",
@@ -58,12 +58,12 @@ describe("/thu-vien", () => {
     expect(shown(0)).toEqual([r2("2-dan")]);
     expect(shown(1)).toEqual([r2("3-khi")]);
     const xuong = Array.from({ length: 14 }, (_, i) => r2(`${100 + i}-xuong`));
-    expect(shown(2)).toEqual([r2("1-bia"), r2("1778985265620-lo-mat"), xuong[0], r2("6-trong"), r2("4-san"), r2("5-dan"), ...xuong.slice(1)]);
+    expect(shown(2)).toEqual([r2("1-bia"), r2("1778985265620-lo-mat"), xuong[0], r2("6-trong"), r2("4-san"), r2("7-khong-alt"), r2("5-dan"), ...xuong.slice(1)]);
 
     const details = sections[2].querySelector("details")!;
     expect(details.hasAttribute("open")).toBe(false);
-    expect(details.querySelector("summary")!.textContent).toBe("Xem thêm 7 ảnh");
-    expect(details.querySelectorAll("img")).toHaveLength(7);
+    expect(details.querySelector("summary")!.textContent).toBe("Xem thêm 8 ảnh");
+    expect(details.querySelectorAll("img")).toHaveLength(8);
     expect(sections[0].querySelector("details")).toBeNull();
 
     const card = sections[0].querySelector("article")!;

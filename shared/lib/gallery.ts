@@ -57,7 +57,7 @@ export const SCREEN_DIR = "/images/thu-vien";
 function cleanPhotos(project: GalleryProject) {
   return [...(project.images ?? []), ...richTextImages(project.description)].flatMap(({ url, alt, caption }) =>
     url && !isHiddenPhoto(url)
-      ? [{ url, alt: alt || project.title || "", title: caption || project.title || "", href: `/du-an/${project.slug}` }]
+      ? [{ url, subject: alt ?? "", alt: alt || project.title || "", title: caption || project.title || "", href: `/du-an/${project.slug}` }]
       : [],
   );
 }
@@ -75,7 +75,7 @@ export function galleryGroups(projects: GalleryProject[]) {
     photos: (service && alt
       ? published
           .filter(({ services }) => services.some(({ slug }) => service.test(slug ?? "")))
-          .flatMap(({ photos }) => photos.filter((photo) => alt.test(photo.alt)))
+          .flatMap(({ photos }) => photos.filter((photo) => alt.test(photo.subject)))
       : remaining()
     ).filter(claim),
   }));

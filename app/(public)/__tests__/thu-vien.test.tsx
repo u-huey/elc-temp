@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("next/image", () => ({ default: (p: { src: string; alt: string }) => createElement("img", { src: p.src, alt: p.alt }) }));
 vi.mock("@/modules/project/presentation/actions", () => ({
   getProjectsAction: async () => ({
-    data: [{ id: "p1", slug: "villa-mr-vuong", images: [{ url: "https://r2/projects/1778981289793-uw5ql0bhz0j.webp" }] }],
+    data: [{ id: "p1", slug: "villa-mr-vuong", images: [{ url: "https://r2/projects/1778981289793-uw5ql0bhz0j.webp" }], description: { type: "doc", content: [{ type: "image", attrs: { src: "https://r2/projects/1781623451443-atl9ifm133.webp" } }] } }],
     error: null,
   }),
 }));
@@ -25,7 +25,7 @@ describe("/thu-vien", () => {
     }
 
     const photos = [...page.querySelectorAll('article:has(a[href^="/du-an/"]) img')];
-    expect(photos.map((img) => img.getAttribute("src"))).toEqual(["https://r2/projects/1778981289793-uw5ql0bhz0j.webp"]);
+    expect(photos.map((img) => img.getAttribute("src"))).toEqual(["https://r2/projects/1778981289793-uw5ql0bhz0j.webp", "https://r2/projects/1781623451443-atl9ifm133.webp"]);
     expect(photos[0].getAttribute("alt")).toContain("Dàn nóng Daikin");
 
     const screens = [...page.querySelectorAll('img[src^="/images/thu-vien/"]')].map((img) => img.getAttribute("src")!);

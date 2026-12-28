@@ -35,6 +35,7 @@ export function ZaloQrDialog() {
       }
     };
     window.addEventListener("click", onClick, true);
+    void import("qrcode").catch(() => {});
     return () => window.removeEventListener("click", onClick, true);
   }, []);
 
@@ -43,7 +44,7 @@ export function ZaloQrDialog() {
       <DialogContent
         showCloseButton={false}
         style={{ "--from-x": `${qr?.x ?? 0}px`, "--from-y": `${qr?.y ?? 0}px` } as CSSProperties}
-        className="qr-pop justify-items-center gap-4 data-closed:animate-none data-open:animate-none sm:max-w-xs"
+        className="qr-pop w-80 justify-items-center gap-4 data-closed:animate-none data-open:animate-none sm:max-w-80"
       >
         <DialogTitle className="sr-only">Nhắn Zalo cho ELC</DialogTitle>
         {qr && <QrCode dots={qr.dots} size={qr.size} />}
@@ -57,8 +58,8 @@ export function ZaloQrDialog() {
 function QrCode({ dots, size }: { dots: string; size: number }) {
   const corners = [[0, 0], [size - FINDER, 0], [0, size - FINDER]];
   return (
-    <div className="relative rounded-lg bg-white p-3 text-black">
-      <svg role="img" aria-label="Mã QR Zalo" viewBox={`0 0 ${size} ${size}`} className="size-56" fill="currentColor">
+    <div className="relative w-full max-w-64 rounded-lg bg-white p-3 text-black">
+      <svg role="img" aria-label="Mã QR Zalo" viewBox={`0 0 ${size} ${size}`} className="aspect-square h-auto w-full" fill="currentColor">
         <path d={dots} />
         {corners.map(([x, y]) => (
           <g key={`${x}-${y}`}>
@@ -67,7 +68,7 @@ function QrCode({ dots, size }: { dots: string; size: number }) {
           </g>
         ))}
       </svg>
-      <Image src="/logo/elc-mark.svg" alt="" width={56} height={56} unoptimized className="absolute top-1/2 left-1/2 size-14 -translate-x-1/2 -translate-y-1/2 brightness-0" />
+      <Image src="/logo/elc-mark.svg" alt="" width={56} height={56} unoptimized className="absolute top-1/2 left-1/2 h-auto w-1/4 -translate-x-1/2 -translate-y-1/2 brightness-0" />
     </div>
   );
 }

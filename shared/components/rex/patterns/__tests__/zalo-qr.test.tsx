@@ -10,6 +10,8 @@ import { ZaloQrDialog } from "../zalo-qr";
 let root: Root;
 afterEach(() => { act(() => root.unmount()); document.body.innerHTML = ""; vi.unstubAllGlobals(); });
 
+const qr = () => document.querySelector('svg[aria-label="Mã QR Zalo"]');
+
 const DESKTOP = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)";
 
 async function clickZalo(userAgent: string, maxTouchPoints = 0, href = "https://zalo.me/0789978898") {
@@ -50,12 +52,11 @@ describe("ZaloQrDialog", () => {
   });
 
   it.each([
-    ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)", 5],
-    ["iPad xưng là Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", 5],
-    ["tablet Android", "Mozilla/5.0 (Linux; Android 14; SM-X700)", 5],
-  ])("%s: để liên kết tự mở Zalo", async (_, userAgent, touches) => {
-    const { prevented, qr } = await clickZalo(userAgent, touches);
-    expect(prevented).toBe(false);
-    expect(qr).toBeNull();
+    ["iPhone", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"],
+    ["iPad xưng là Mac", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"],
+    ["tablet Android", "Mozilla/5.0 (Linux; Android 14; SM-X700)"],
+  ])("%s: để liên kết tự mở Zalo", async (_, userAgent) => {
+    expect((await clickZalo(userAgent, 5)).prevented).toBe(false);
+    expect(qr()).toBeNull();
   });
 });

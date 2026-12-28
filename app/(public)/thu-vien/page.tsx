@@ -20,8 +20,10 @@ export default async function GalleryPage() {
   const { data: projects } = await getProjectsAction({ isPublished: true });
   const findPhoto = (file: string) => {
     for (const project of projects) {
-      const image = project.images.find(({ url }) => url.endsWith(`/${file}`));
-      if (image) return { slug: project.slug, url: image.url };
+      const url =
+        project.images.find((image) => image.url.endsWith(`/${file}`))?.url ??
+        JSON.stringify(project.description)?.match(new RegExp(`https://[^"]*/${file}`))?.[0];
+      if (url) return { slug: project.slug, url };
     }
   };
 

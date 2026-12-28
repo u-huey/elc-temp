@@ -2,6 +2,7 @@ import { getPublicLayoutData } from "@/modules/settings";
 import { ChunkErrorListener } from "@/shared/components/organisms/layout/user/chunk-error-listener";
 import { FilterTransitionProvider } from "@/shared/providers/filter-transition-provider";
 import { ProductFloatingProvider } from "@/shared/providers/product-floating-provider";
+import { ZaloQrDialog } from "@/shared/components/rex/patterns/zalo-qr";
 import { ContactProvider } from "@/shared/providers/contact-provider";
 import { TopProgressBar } from "@/shared/components/organisms/layout/user/top-progress-bar";
 import { AskElc } from "@/shared/components/rex/ask/ask-elc";
@@ -112,6 +113,7 @@ export default async function PublicLayout({ children }: PublicLayoutProps) {
           <div id="main" className="flex-1">{children}</div>
           <SiteFooter />
           <AskElc />
+          <ZaloQrDialog />
         </div>
       </div>
       <ConsentBanner initialConsent={storedConsent} />

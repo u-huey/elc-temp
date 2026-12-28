@@ -66,12 +66,10 @@ import { BriefStep } from "./steps/BriefStep";
 import {
   briefFieldsForForm,
   buildBriefQualify,
-  displayAnswer,
-  isUnknown,
   UNKNOWN_ANSWER,
   unsettledFields,
 } from "../../domain/brief";
-import { ServiceZaloButton } from "@/modules/service/presentation/components/ServiceZaloButton";
+import { ServiceZaloButton } from "@/shared/components/rex/blocks/service-zalo-button";
 import { ProjectTypePickerStep, type PickedProjectType } from "./steps/ProjectTypePickerStep";
 import { ProjectCategoryPickerStep, type PickedProjectCategory } from "./steps/ProjectCategoryPickerStep";
 import { AttachmentStep } from "./steps/AttachmentStep";
@@ -501,17 +499,6 @@ function budgetFallbackFor(cluster: ProductCluster, capacityQuestionId: Capacity
 function buildServiceQualify(service: ServiceWithRelations | undefined, fallbackLine: ServiceLine): Record<string, string> {
   if (!service) return { line: fallbackLine };
   return { service: service.title, serviceSlug: service.slug, line: service.line };
-}
-
-// What the Zalo message after the form pre-fills: the real answers, by question text. A
-// "Chưa biết" stays blank there, so the visitor can still fill it in while chatting.
-function zaloAnswers(fields: ServiceWithRelations["briefFields"], answers: Record<string, string>): Record<string, string> {
-  const result: Record<string, string> = {};
-  for (const field of fields) {
-    const value = answers[field.key]?.trim();
-    if (value && !isUnknown(value)) result[field.label] = displayAnswer(field, value);
-  }
-  return result;
 }
 
 interface PickedState {
@@ -1071,8 +1058,6 @@ export function LeadFormScreen({
                 title={pickedService.title}
                 slug={pickedService.slug}
                 line={pickedService.line}
-                briefPrompts={pickedService.briefPrompts}
-                answers={zaloAnswers(pickedService.briefFields, briefAnswers)}
                 placement="lead-form-done"
                 label="Nhắn Zalo để được báo giá nhanh hơn"
                 size="lg"

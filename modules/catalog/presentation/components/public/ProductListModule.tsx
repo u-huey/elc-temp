@@ -2,7 +2,6 @@ import { notFound } from "next/navigation";
 import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
 import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
 
-import { resolveProductDisplayPrice } from "@/modules/catalog/domain/price";
 import { BuyNowButton } from "@/shared/components/organisms/layout/user/buy-now-button";
 
 import { ProductFilterDialogButton } from "@/modules/catalog/presentation/components/public/ProductFilterDialogButton";
@@ -125,7 +124,7 @@ export async function ProductListModule({
       }
       products={displayProducts}
       renderAction={(p) => (
-        <BuyNowButton productId={p.id} productName={p.name} productSlug={p.slug} salePrice={resolveProductDisplayPrice(p)} className="w-full" />
+        <BuyNowButton productId={p.id} productName={p.name} className="w-full" />
       )}
       totalCount={totalCount}
       emptyText={

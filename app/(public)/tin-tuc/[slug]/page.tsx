@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
-import { PRODUCT_STATUS,resolveProductDisplayPrice } from "@/modules/catalog/domain";
+import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
 import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
 import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
@@ -242,7 +242,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
                 <ul className="grid grid-cols-2 gap-4 @xl:grid-cols-3 @4xl:grid-cols-5">
                   {relatedProducts.map((p) => (
                     <li key={p.id} className="min-w-0">
-                      <ProductCardRex product={p} action={<BuyNowButton productId={p.id} productName={p.name} productSlug={p.slug} salePrice={resolveProductDisplayPrice(p)} className="w-full" />} />
+                      <ProductCardRex product={p} action={<BuyNowButton productId={p.id} productName={p.name} className="w-full" />} />
                     </li>
                   ))}
                 </ul>

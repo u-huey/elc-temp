@@ -20,12 +20,6 @@ interface TrackContactClickInput {
 
 const CONTACT_CLICK_ENDPOINT = "/api/contact-click";
 
-// Call this from the onClick of any Zalo/Messenger/Hotline contact link —
-// see ask-elc.tsx (the generic case) and OrderButton/BuyNowButton/
-// ProductFloatingBar/ZaloContactModal (already have their own onClick for
-// the copy-message/modal flow, this just adds to it). Records the click as
-// a lead server-side (see app/api/contact-click/route.ts) and fires the
-// qualify_lead signal both to GA4 and our own tracking_events table.
 export function trackContactClick({ channel, leadType, entityId, entityName, context }: TrackContactClickInput) {
   if (typeof window === "undefined") return;
 

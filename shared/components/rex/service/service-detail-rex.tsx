@@ -64,7 +64,7 @@ export function ServiceDetailRex({
   return (
     <>
       <TrackView entityType="service" entityId={service.id} entityName={service.title} />
-      <AskSubject value={{ kind: "service", id: service.id, name: service.title, slug: service.slug, line: service.line, briefPrompts: service.briefPrompts }} />
+      <AskSubject value={{ kind: "service", id: service.id, name: service.title, slug: service.slug, line: service.line }} />
       {jsonLd.map((schema, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLdHtml({ "@context": "https://schema.org", ...schema }) }} />
       ))}

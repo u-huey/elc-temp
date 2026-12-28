@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import type { ServiceLine } from "@/modules/service/domain/line";
 
 export type AskSubjectValue =
-  | { kind: "service"; id: string; name: string; slug: string; line: ServiceLine; briefPrompts: string[] }
+  | { kind: "service"; id: string; name: string; slug: string; line: ServiceLine }
   | { kind: "project"; id: string; name: string };
 
 const Subject = createContext<AskSubjectValue | null>(null);

@@ -24,7 +24,7 @@ html:has([data-ui="rex"]) {
     --header-h: 3.5rem; --bar-mix: 76%; --bar-blur: 10px;
     --z-raised: 10; --z-header: 20; --z-overlay: 40; --z-dialog: 50; --z-popover: 55; --z-tooltip: 58; --z-toast: 60;
   /* thời lượng (interaction-motion.md mục 1). fast: hover nhỏ · base: hover nút · morph: nút bung thành hộp · sheet: trượt (menu, thanh bên) · reveal: vào khung nhìn. */
-  --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-reveal: 600ms;
+  --dur-fast: 100ms; --dur-base: 150ms; --dur-morph: 280ms; --dur-sheet: 320ms; --dur-pop: 480ms; --dur-reveal: 600ms;
     /* Token gốc Rex (design-system/adr/0015, đo ở 03-token-do-duoc). Mọi màu khác suy từ paper và ink. */
     --paper: #f5f5f4;
     --ink: #181d16;
@@ -683,3 +683,14 @@ html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pa
 [data-ui="rex"] .detail-collapse { height: var(--collapsible-panel-height); overflow: hidden; transition: height var(--dur-sheet) var(--ease-sheet); }
 [data-ui="rex"] .detail-collapse[data-starting-style], [data-ui="rex"] .detail-collapse[data-ending-style] { height: 0; }
 @media (prefers-reduced-motion: reduce) { [data-ui="rex"] .detail-collapse { transition: none; } }
+
+html:has([data-ui="rex"]) .qr-pop { transition: transform var(--dur-pop) var(--ease-sheet), opacity var(--dur-base) linear; animation: qr-breathe var(--dur-reveal) ease-in-out var(--dur-pop); will-change: transform; }
+html:has([data-ui="rex"]) .qr-pop[data-starting-style], html:has([data-ui="rex"]) .qr-pop[data-ending-style] { transform: translate(var(--from-x), var(--from-y)) scale(0.12); opacity: 0; }
+html:has([data-ui="rex"]) .qr-pop[data-ending-style] { transition: transform var(--dur-sheet) var(--ease-sheet), opacity var(--dur-sheet) var(--ease-sheet); }
+html:has([data-ui="rex"]) .qr-pop::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(105deg, transparent 38%, color-mix(in srgb, var(--focus) 6%, transparent) 44%, color-mix(in srgb, var(--focus) 22%, transparent) 50%, color-mix(in srgb, var(--focus) 6%, transparent) 56%, transparent 62%) no-repeat 100% 0 / 320% 100%; opacity: 0; animation: qr-sweep var(--dur-reveal) linear var(--dur-pop); }
+html:has([data-ui="rex"]) .qr-late { animation: qr-fade var(--dur-pop) linear backwards; }
+html:has([data-ui="rex"]):has(.qr-pop) [data-slot="dialog-overlay"] { animation-duration: var(--dur-sheet); }
+@keyframes qr-breathe { 50% { scale: 1.015; } }
+@keyframes qr-sweep { from { background-position: 100% 0; opacity: 1; } to { background-position: 0 0; opacity: 1; } }
+@keyframes qr-fade { 0%, 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html:has([data-ui="rex"]) .qr-pop, html:has([data-ui="rex"]) .qr-pop[data-ending-style] { transition: none; animation: none; } html:has([data-ui="rex"]) .qr-pop::after, html:has([data-ui="rex"]) .qr-late { animation: none; } }

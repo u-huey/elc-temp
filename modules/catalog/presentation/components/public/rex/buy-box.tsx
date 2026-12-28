@@ -1,20 +1,16 @@
 "use client"
 
-// Ô giá và nút: chọn công suất (sang trang khác) và lựa chọn như điện áp (đổi giá tại chỗ); Zalo giữ đúng hành vi và sự kiện của bản cũ.
 import Link from "next/link"
-import { useEffect, useRef, useState, type ReactNode } from "react"
-import { toast } from "sonner"
+import { useEffect, useState, type ReactNode } from "react"
 
 import { toLegacyStockStatusForBadge, VARIANT_STOCK_STATUS, type ProductWithRelations } from "@/modules/catalog/domain"
 import { BrandIcon } from "@/shared/components/rex/patterns/brand-icon"
 import { trackContactClick } from "@/modules/inquiry"
 import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
-import { SidePanel } from "@/shared/components/rex/patterns/side-panel"
 import { Badge } from "@/shared/components/rex/ui/badge"
 import { Button, buttonVariants } from "@/shared/components/rex/ui/button"
 import { useContacts } from "@/shared/providers/contact-provider"
 import { useProductFloating } from "@/shared/providers/product-floating-provider"
-import { buildZaloProductMessage, isMobileDevice } from "@/shared/lib/zalo-message"
 import { cn } from "@/shared/lib/utils"
 import { vnd } from "./money"
 
@@ -89,7 +85,7 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
 
       {/* Dưới lg đã có hai nút dính ở đáy, không lặp trong ô. */}
       <div className="mt-auto hidden gap-2 lg:grid lg:grid-cols-2">
-        <ZaloProductButton product={product} price={price} label="Nhắn Zalo hỏi giá lắp" />
+        <ZaloProductButton product={product} label="Nhắn Zalo hỏi giá lắp" />
         <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg", variant: "secondary" })}>Gửi bản vẽ</Link>
       </div>
       </div>
@@ -97,52 +93,16 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
   )
 }
 
-function ZaloProductButton({ product, price, label = "Nhắn Zalo", className }: { product: ProductWithRelations; price: number; label?: string; className?: string }) {
+function ZaloProductButton({ product, label = "Nhắn Zalo", className }: { product: ProductWithRelations; label?: string; className?: string }) {
   const contacts = useContacts()
   const zalo = contacts.find((c) => c.type === "zalo" && c.isActive) ?? contacts.find((c) => c.type === "zalo")
-  const phone = contacts.find((c) => c.type === "phone" && c.isActive)
-  const [open, setOpen] = useState(false)
-  const tracked = useRef(false)
-  const href = zalo?.href ?? "https://zalo.me/0789978898"
-  const message = buildZaloProductMessage({ productName: product.name, salePrice: price, productSlug: product.slug })
-  const track = () => trackContactClick({ channel: "zalo", leadType: "product", entityId: product.id, entityName: product.name })
-  const trackOnce = () => {
-    if (tracked.current) return
-    tracked.current = true
-    track()
-  }
-  const copy = () => navigator.clipboard.writeText(message)
 
   return (
-    <>
-      <a href={href} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), className)}
-        onClick={(e) => {
-          if (isMobileDevice()) {
-            // Điện thoại: để liên kết tự mở app Zalo (giữ cử chỉ người dùng), chép tin nhắn chạy kèm.
-            copy().catch(() => {})
-            toast.success("Đã sao chép thông tin sản phẩm", { description: "Dán vào Zalo để gửi cho tư vấn viên." })
-            track()
-          } else {
-            e.preventDefault()
-            tracked.current = false
-            setOpen(true)
-          }
-        }}>
-        <BrandIcon name="zalo" data-icon="inline-start" className="size-5" />
-        {label}
-      </a>
-      <SidePanel open={open} onOpenChange={setOpen} title="Gửi yêu cầu qua Zalo" description={product.name}>
-        <p role="group" aria-label="Nội dung tin nhắn sẽ gửi" className="rounded-lg bg-muted p-4 text-sm whitespace-pre-line wrap-anywhere">{message}</p>
-        <Button size="lg" onClick={() => {
-          window.open(href, "_blank", "noopener,noreferrer")
-          copy().then(() => toast.success("Đã sao chép. Trong Zalo, dán rồi bấm gửi.")).catch(() => toast.error("Không sao chép được, vui lòng chép thủ công."))
-          trackOnce()
-        }}>Mở Zalo để gửi</Button>
-        {phone && (
-          <p className="text-center text-sm text-muted-foreground">Hoặc gọi <a href={phone.href} className="text-foreground underline" onClick={() => trackContactClick({ channel: "hotline", leadType: "product", entityId: product.id, entityName: product.name })}>{phone.value}</a></p>
-        )}
-      </SidePanel>
-    </>
+    <a href={zalo?.href ?? "https://zalo.me/0789978898"} target="_blank" rel="noopener noreferrer" className={cn(buttonVariants({ size: "lg" }), className)}
+      onClick={() => trackContactClick({ channel: "zalo", leadType: "product", entityId: product.id, entityName: product.name })}>
+      <BrandIcon name="zalo" data-icon="inline-start" className="size-5" />
+      {label}
+    </a>
   )
 }
 
@@ -153,10 +113,9 @@ export function ProductDock({ product }: { product: ProductWithRelations }) {
     setActive(true)
     return () => setActive(false)
   }, [setActive])
-  const price = (product.variants ?? []).find((v) => v.isDefault)?.displayPrice || 0
   return (
     <div className="sticky bottom-0 z-raised grid grid-cols-2 gap-2 bg-background p-2 lg:hidden">
-      <ZaloProductButton product={product} price={price} />
+      <ZaloProductButton product={product} />
       <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg", variant: "secondary" })}>Gửi bản vẽ</Link>
     </div>
   )

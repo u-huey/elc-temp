@@ -27,8 +27,8 @@ afterEach(() => { act(() => root?.unmount()); host?.remove(); root = undefined; 
 const OLD = /\b(type-(headline|title|heading|body|label|legal|caption|body-strong|body-sm)|animate-fade-in-up|text-\[|max-w-\[)/;
 
 describe("ServiceZaloButton (Rex)", () => {
-  const props = { id: "s1", title: "Lắp đặt", slug: "lap-dat", line: "thi-cong" as const, briefPrompts: ["Diện tích"], placement: "detail-hero" as const };
-  it("là liên kết Zalo mở tab mới, bấm thì chép nội dung, báo GA4 và nhắc dán", async () => {
+  const props = { id: "s1", title: "Lắp đặt", slug: "lap-dat", line: "thi-cong" as const, placement: "detail-hero" as const };
+  it("là liên kết Zalo mở tab mới, bấm thì chỉ báo GA4, không chép gì", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     const el = mount(<ServiceZaloButton {...props} />);
@@ -37,8 +37,8 @@ describe("ServiceZaloButton (Rex)", () => {
     expect(a.target).toBe("_blank");
     expect(a.rel).toContain("noopener");
     await act(async () => { a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true })); });
-    expect(writeText).toHaveBeenCalled();
-    expect(toastSuccess).toHaveBeenCalled();
+    expect(writeText).not.toHaveBeenCalled();
+    expect(toastSuccess).not.toHaveBeenCalled();
     expect(track).toHaveBeenCalledWith(expect.objectContaining({ channel: "zalo", leadType: "service", entityId: "s1", context: expect.objectContaining({ serviceSlug: "lap-dat", ctaPlacement: "detail-hero" }) }));
   });
   it("không dùng lớp cũ", () => {

@@ -142,7 +142,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
         <BuyAndReceive brand={product.brand} />
       {services.length > 0 && (
         <Pane title="Lắp đặt và dịch vụ đi kèm" description="Nhắn Zalo để được khảo sát và báo giá đúng với nơi bạn lắp.">
-          <ServiceCards services={services} product={{ name: product.name, slug: product.slug }} />
+          <ServiceCards services={services} />
         </Pane>
       )}
       </div>

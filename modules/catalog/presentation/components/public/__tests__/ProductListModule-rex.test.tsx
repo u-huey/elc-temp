@@ -18,7 +18,7 @@ vi.mock("@/modules/catalog/presentation/components/public/ProductFilterDialogBut
 vi.mock("@/modules/catalog/presentation/components/public/ProductSearchBox", () => ({ ProductSearchBox: () => <form data-control="search" /> }));
 vi.mock("@/modules/catalog/presentation/components/public/ProductSortSelect", () => ({ ProductSortSelect: () => <span data-control="sort" /> }));
 vi.mock("@/modules/event/presentation/components/TrackSearch", () => ({ TrackSearch: (p: { term: string; results: number }) => <i data-track={p.term} data-results={p.results} /> }));
-vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: (p: { productSlug: string }) => <button data-buy={p.productSlug}>Mua ngay</button> }));
+vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: (p: { productId: string }) => <button data-buy={p.productId}>Mua ngay</button> }));
 
 import { ProductListModule } from "../ProductListModule";
 import { searchEntity } from "../../../search-entity";

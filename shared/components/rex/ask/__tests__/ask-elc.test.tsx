@@ -128,7 +128,7 @@ describe("AskElc", () => {
     expect(links().at(-1)!.getAttribute("href")).toBe("/form?projectId=p1&entityName=Nh%C3%A0+A&entityKind=project&returnTo=%2Ftrang-dang-xem");
   });
 
-  it("ở trang dịch vụ, Zalo soạn sẵn nội dung và đo đúng dịch vụ", async () => {
+  it("ở trang dịch vụ, Zalo chỉ mở liên kết, không chép gì, và đo đúng dịch vụ", async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     await mount({ kind: "service", id: "s1", name: "Lắp máy lạnh", slug: "lap", line: "thi-cong", briefPrompts: ["Địa chỉ"] });
@@ -138,8 +138,7 @@ describe("AskElc", () => {
     act(() => links()[1].click());
     expect(track).toHaveBeenLastCalledWith(expect.objectContaining({ channel: "hotline", context: { serviceSlug: "lap", serviceLine: "thi-cong", ctaPlacement: "ask-sheet" } }));
     act(() => links()[0].click());
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Lắp máy lạnh"));
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("- Địa chỉ:"));
+    expect(writeText).not.toHaveBeenCalled();
     expect(track).toHaveBeenCalledWith(expect.objectContaining({ channel: "zalo", leadType: "service", entityId: "s1", context: { serviceSlug: "lap", serviceLine: "thi-cong", ctaPlacement: "ask-sheet" } }));
     expect(links().at(-1)!.getAttribute("href")).toContain("serviceId=s1");
   });

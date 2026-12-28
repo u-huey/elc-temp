@@ -60,7 +60,7 @@ function Channel({ contact, subject }: { contact: Contact; subject: AskSubjectVa
 }
 
 function ServiceZaloAction({ contact, subject }: { contact: Contact; subject: Extract<AskSubjectValue, { kind: "service" }> }) {
-  const zalo = useServiceZalo({ id: subject.id, title: subject.name, slug: subject.slug, line: subject.line, briefPrompts: subject.briefPrompts, placement: "ask-sheet" });
+  const zalo = useServiceZalo({ id: subject.id, title: subject.name, slug: subject.slug, line: subject.line, placement: "ask-sheet" });
   return <ContactRow contact={contact} {...zalo} />;
 }
 

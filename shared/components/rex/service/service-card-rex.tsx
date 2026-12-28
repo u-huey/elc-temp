@@ -33,7 +33,7 @@ export function ServiceCardRex({ service }: { service: ServiceWithRelations }) {
         )}
       </div>
       <div className="relative z-10">
-        <ServiceZaloButton id={card.id} title={card.title} slug={card.slug} line={card.line} briefPrompts={card.briefPrompts} placement="hub-card" className="w-full" />
+        <ServiceZaloButton id={card.id} title={card.title} slug={card.slug} line={card.line} placement="hub-card" className="w-full" />
       </div>
     </article>
   );

@@ -27,6 +27,13 @@ vi.mock("@/modules/project/presentation/actions", () => ({
         description: { type: "doc", content: [inBody("5-dan", "Dàn nóng treo tường")] },
       },
       {
+        slug: "xuong",
+        title: "Xưởng",
+        services: [],
+        images: [],
+        description: { type: "doc", content: Array.from({ length: 14 }, (_, i) => inBody(`${100 + i}-xuong`, "Trong xưởng")) },
+      },
+      {
         slug: "quan",
         title: "Quán",
         services: [],
@@ -50,7 +57,14 @@ describe("/thu-vien", () => {
     const shown = (i: number) => [...sections[i].querySelectorAll("img")].map((img) => img.getAttribute("src"));
     expect(shown(0)).toEqual([r2("2-dan")]);
     expect(shown(1)).toEqual([r2("3-khi")]);
-    expect(shown(2)).toEqual([r2("1-bia"), r2("1778985265620-lo-mat"), r2("6-trong")]);
+    const xuong = Array.from({ length: 14 }, (_, i) => r2(`${100 + i}-xuong`));
+    expect(shown(2)).toEqual([r2("1-bia"), r2("1778985265620-lo-mat"), xuong[0], r2("6-trong"), r2("4-san"), r2("5-dan"), ...xuong.slice(1)]);
+
+    const details = sections[2].querySelector("details")!;
+    expect(details.hasAttribute("open")).toBe(false);
+    expect(details.querySelector("summary")!.textContent).toBe("Xem thêm 7 ảnh");
+    expect(details.querySelectorAll("img")).toHaveLength(7);
+    expect(sections[0].querySelector("details")).toBeNull();
 
     const card = sections[0].querySelector("article")!;
     expect(card.querySelector("a")!.getAttribute("href")).toBe("/du-an/villa");

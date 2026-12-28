@@ -66,14 +66,17 @@ export function galleryGroups(projects: GalleryProject[]) {
   const published = projects.map((project) => ({ services: project.services ?? [], photos: cleanPhotos(project) }));
   const shown = new Set<string>();
   const claim = ({ url }: { url: string }) => !shown.has(url) && Boolean(shown.add(url));
-  const covers = published.flatMap(({ photos }) => photos.find(claim) ?? []);
+  const remaining = () => {
+    const lists = published.map(({ photos }) => photos.filter(({ url }) => !shown.has(url)));
+    return [...lists.flatMap((photos) => photos.slice(0, 1)), ...lists.flatMap((photos) => photos.slice(1))];
+  };
   return GROUPS.map(({ service, alt, ...group }) => ({
     ...group,
-    photos:
-      service && alt
-        ? published
-            .filter(({ services }) => services.some(({ slug }) => service.test(slug ?? "")))
-            .flatMap(({ photos }) => photos.filter((photo) => alt.test(photo.alt) && claim(photo)))
-        : covers,
+    photos: (service && alt
+      ? published
+          .filter(({ services }) => services.some(({ slug }) => service.test(slug ?? "")))
+          .flatMap(({ photos }) => photos.filter((photo) => alt.test(photo.alt)))
+      : remaining()
+    ).filter(claim),
   }));
 }

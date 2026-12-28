@@ -126,14 +126,15 @@ describe("sitemapResponse", () => {
   it("declares the /thu-vien screens and the project photos it shows", async () => {
     const lists: Record<string, unknown> = {
       sitemap: { items },
-      projects: [{ slug: "a", title: "A", services: [], images: [{ url: "https://cdn/1780129894715-bien-so.webp" }], description: { type: "doc", content: [{ type: "image", attrs: { src: "https://cdn/6-trong.webp" } }] } }],
+      projects: [{ slug: "a", title: "A", services: [], images: [{ url: "https://cdn/1780129894715-bien-so.webp" }], description: { type: "doc", content: [{ type: "image", attrs: { src: "https://cdn/6-trong.webp" } }, { type: "image", attrs: { src: "https://cdn/7-sau.webp" } }] } }],
     };
     vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(lists[url.replace("http://go/", "")] ?? [])));
     const xml = await (await sitemapResponse("pages", PAGES_FIXED_ROUTES)).text();
     const gallery = xml.split("<url>").find((part) => part.includes("/thu-vien</loc>"))!;
     expect(gallery).toContain("<image:loc>https://cdn/6-trong.webp</image:loc>");
+    expect(gallery).toContain("<image:loc>https://cdn/7-sau.webp</image:loc>");
     expect(gallery).not.toContain("1780129894715");
     expect(gallery).toContain("/images/thu-vien/cong-trinh-dieu-hoa-thong-gio-dien-may-elc.webp</image:loc>");
-    expect(gallery.match(/<image:image>/g)).toHaveLength(6);
+    expect(gallery.match(/<image:image>/g)).toHaveLength(7);
   });
 });

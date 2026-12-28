@@ -16,6 +16,25 @@ export const metadata: Metadata = {
   alternates: { canonical: `${BASE_URL}/thu-vien` },
 };
 
+const VISIBLE_PHOTOS = 12;
+
+function Photos({ photos }: { photos: ReturnType<typeof galleryGroups>[number]["photos"] }) {
+  const cards = photos.map(({ url, alt, title, href }) => ({ id: url, href, title, image: { src: url, alt } }));
+  return (
+    <>
+      <RelatedCards items={cards.slice(0, VISIBLE_PHOTOS)} />
+      {cards.length > VISIBLE_PHOTOS && (
+        <details>
+          <summary className="min-h-8 cursor-pointer py-1 text-sm underline underline-offset-4">Xem thêm {cards.length - VISIBLE_PHOTOS} ảnh</summary>
+          <div className="pt-4">
+            <RelatedCards items={cards.slice(VISIBLE_PHOTOS)} />
+          </div>
+        </details>
+      )}
+    </>
+  );
+}
+
 export default async function GalleryPage() {
   const { data: projects } = await getProjectsAction({ isPublished: true });
   const groups = galleryGroups(projects);
@@ -30,7 +49,7 @@ export default async function GalleryPage() {
               </li>
             ))}
           </ul>
-          <RelatedCards items={group.photos.map(({ url, alt, title, href }) => ({ id: url, href, title, image: { src: url, alt } }))} />
+          <Photos photos={group.photos} />
         </ListingSection>
       ))}
       <ListingSection title="Giao diện website" description="Trang dienmayelc.com.vn trên máy tính và điện thoại.">

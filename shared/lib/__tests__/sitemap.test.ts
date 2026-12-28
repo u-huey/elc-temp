@@ -122,4 +122,17 @@ describe("sitemapResponse", () => {
     expect(xml).toContain("/llms-full.txt</loc>");
     expect(xml).toContain("/thu-vien</loc>");
   });
+
+  it("declares the /thu-vien screens and the project photos it shows", async () => {
+    const lists: Record<string, unknown> = {
+      sitemap: { items },
+      projects: [{ slug: "a", images: [], description: { type: "doc", content: [{ type: "image", attrs: { src: "https://cdn/1781623451443-atl9ifm133.webp" } }] } }],
+    };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(lists[url.replace("http://go/", "")] ?? [])));
+    const xml = await (await sitemapResponse("pages", PAGES_FIXED_ROUTES)).text();
+    const gallery = xml.split("<url>").find((part) => part.includes("/thu-vien</loc>"))!;
+    expect(gallery).toContain("<image:loc>https://cdn/1781623451443-atl9ifm133.webp</image:loc>");
+    expect(gallery).toContain("/images/thu-vien/cong-trinh-dieu-hoa-thong-gio-dien-may-elc.webp</image:loc>");
+    expect(gallery.match(/<image:image>/g)).toHaveLength(6);
+  });
 });

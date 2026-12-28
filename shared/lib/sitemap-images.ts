@@ -1,4 +1,5 @@
 import { HOME_IMAGES } from "@/shared/components/rex/home/home-images";
+import { findPhoto, GALLERY_GROUPS, SCREEN_DIR } from "@/shared/lib/gallery";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { SitemapGroup } from "@/shared/lib/sitemap";
 
@@ -59,12 +60,21 @@ async function listRows(resource: string): Promise<Row[]> {
   }
 }
 
+async function galleryImages(): Promise<string[]> {
+  const projects = await listRows("projects");
+  return GALLERY_GROUPS.flatMap((group) => [
+    ...group.photos.flatMap(({ file }) => findPhoto(projects, file)?.url ?? []),
+    ...group.screens.map(({ file }) => `${SCREEN_DIR}/${file}`),
+  ]).flatMap(absoluteUrl);
+}
+
 export async function sitemapImages(group: SitemapGroup): Promise<Map<string, string[]>> {
   const lists = await Promise.all(
     LISTS[group].map(async ([resource, prefix]) =>
       (await listRows(resource)).map((row) => [`${prefix}${row.slug}`, rowImages(row)] as const),
     ),
   );
-  const home: [string, string[]][] = group === "pages" ? [["", HOME_IMAGES.flatMap(absoluteUrl)]] : [];
-  return new Map([...home, ...lists.flat()]);
+  const fixed: [string, string[]][] =
+    group === "pages" ? [["", HOME_IMAGES.flatMap(absoluteUrl)], ["/thu-vien", await galleryImages()]] : [];
+  return new Map([...fixed, ...lists.flat()]);
 }

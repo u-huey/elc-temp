@@ -1,3 +1,4 @@
+import { DetailCover } from "@/shared/components/rex/patterns/detail-cover";
 import type { Metadata } from "next";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import { PRODUCT_STATUS } from "@/modules/catalog/domain";
@@ -189,6 +190,8 @@ export default async function NewsDetailPage({ params }: PageProps) {
   const content = await resolveContentVariablesInDoc(newsItem.content, resolveContentVariablesAction);
   const body = renderProse(content, title);
 
+  const cover = newsItem.images?.[0];
+
   const articleSchema = SEOSchema.getArticle({
     title,
     slug,
@@ -264,6 +267,9 @@ export default async function NewsDetailPage({ params }: PageProps) {
           </>
         }
       >
+        {cover && !body.html.includes(cover.url) && (
+          <DetailCover src={cover.url} alt={cover.alt || title} caption={cover.caption?.trim()} />
+        )}
         <DocBody title={title} html={body.html} toc={body.toc} />
       </DetailShell>
     </>

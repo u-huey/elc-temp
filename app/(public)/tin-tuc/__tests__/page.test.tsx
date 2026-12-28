@@ -27,7 +27,7 @@ vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ Buy
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => { await new Promise((r) => setTimeout(r, 0)); order.push("faq xong"); return { data: [{ id: "f", question: "Hỏi?", answer: "Đáp" }] }; }, FAQAccordion: () => null }));
 vi.mock("@/shared/components/rex/blocks/prose", () => ({
-  renderProse: () => ({ html: '<p>Thân bài giả</p><h2 id="muc-mot">Mục một</h2><h2 id="muc-hai">Mục hai</h2>', toc: [{ id: "muc-mot", text: "Mục một", level: 2 }, { id: "muc-hai", text: "Mục hai", level: 2 }] }),
+  renderProse: () => ({ html: '<p>Thân bài giả</p><img src="/trong-bai.jpg"><h2 id="muc-mot">Mục một</h2><h2 id="muc-hai">Mục hai</h2>', toc: [{ id: "muc-mot", text: "Mục một", level: 2 }, { id: "muc-hai", text: "Mục hai", level: 2 }] }),
   ProseHtml: ({ html }: { html: string }) => <div dangerouslySetInnerHTML={{ __html: html }} />,
 }));
 vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: ({ label }: { label: string }) => <button type="button">{label}</button> }));
@@ -100,6 +100,19 @@ describe("/tin-tuc", () => {
     for (const heading of [...host.querySelectorAll("h2.detail-h2")].filter((h) => h.textContent !== "Bài viết liên quan")) expect(heading.closest("section")!.outerHTML).not.toContain("bg-card");
     expect(host.querySelector('article [data-slot="collapsible"] a[href="#noi-dung"]')!.textContent).toBe("Bài một");
     expect(html.match(/<h2 [^>]*class="detail-h2/g)).toHaveLength(3);
+  });
+
+  it("chi tiết: ảnh bìa kèm chú thích, không lặp ảnh đã có trong thân bài", async () => {
+    const keep = news.list;
+    news.list = [
+      news.mk("4", "co-bia", "Có bìa", { images: [{ url: "/bia.jpg", caption: " Chú thích bìa " }] }),
+      news.mk("5", "trung-anh", "Trùng ảnh", { images: [{ url: "/trong-bai.jpg", caption: "Chú thích trùng" }] }),
+    ];
+    const html = await detail("co-bia");
+    expect(html).toContain('src="/bia.jpg"');
+    expect(html).toMatch(/<figcaption[^>]*>Chú thích bìa<\/figcaption>/);
+    expect(await detail("trung-anh")).not.toContain("<figure");
+    news.list = keep;
   });
 
   it("chi tiết: bài không tồn tại hoặc chưa đăng thì 404", async () => {

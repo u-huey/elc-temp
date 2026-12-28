@@ -32,7 +32,7 @@ import {
   makeCover,
   moveImage,
   removeImage,
-  setImageAlt,
+  setImageText,
 } from "../../application/productImages";
 import type { ProductFormValues } from "../hooks/useProductForm";
 
@@ -164,12 +164,25 @@ export function ProductImagesPane({
                       maxLength={160}
                       placeholder="Ví dụ: Dàn lạnh giấu trần Daikin 6HP"
                       onChange={(e) =>
-                        commit(setImageAlt(images, i, e.target.value))
+                        commit(setImageText(images, i, "alt", e.target.value))
                       }
                       className={FOCUS}
                     />
                   </Field>
                 </div>
+                <Field>
+                  <FieldLabel htmlFor={`${inputId}-caption-${i}`} className="font-normal text-muted-foreground">
+                    {i === 0 ? "Chú thích ảnh đại diện" : `Chú thích ảnh ${i + 1}`}
+                  </FieldLabel>
+                  <Input
+                    id={`${inputId}-caption-${i}`}
+                    value={img.caption ?? ""}
+                    maxLength={160}
+                    placeholder="Hiện dưới ảnh trên website, không bắt buộc"
+                    onChange={(e) => commit(setImageText(images, i, "caption", e.target.value))}
+                    className={FOCUS}
+                  />
+                </Field>
                 <div className="flex flex-wrap items-center gap-1">
                   {i === 0 ? (
                     <span className="inline-flex h-9 items-center gap-1 px-2 text-xs text-muted-foreground">

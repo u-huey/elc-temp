@@ -7,7 +7,7 @@ import {
   moveImage,
   removeImage,
   normalizeImages,
-  setImageAlt,
+  setImageText,
   addImages,
 } from "../productImages";
 
@@ -56,19 +56,19 @@ describe("removeImage", () => {
   });
 });
 
-describe("setImageAlt", () => {
+describe("setImageText", () => {
   it("đặt mô tả, giữ cropVariants", () => {
     const l = [img("a", { cropVariants: { "1:1": "u" } })];
-    const r = setImageAlt(l, 0, "Dàn lạnh");
+    const r = setImageText(l, 0, "alt", "Dàn lạnh");
     expect(r[0].alt).toBe("Dàn lạnh");
     expect(r[0].cropVariants).toEqual({ "1:1": "u" });
   });
   it("giữ nguyên dấu cách khi đang gõ (không cắt từng phím)", () => {
-    expect(setImageAlt([img("a")], 0, "Dàn lạnh ")[0].alt).toBe("Dàn lạnh ");
+    expect(setImageText([img("a")], 0, "alt", "Dàn lạnh ")[0].alt).toBe("Dàn lạnh ");
   });
   it("để trống thì bỏ alt", () => {
     expect(
-      setImageAlt([img("a", { alt: "x" })], 0, "  ")[0].alt,
+      setImageText([img("a", { alt: "x" })], 0, "alt", "  ")[0].alt,
     ).toBeUndefined();
   });
 });
@@ -115,5 +115,9 @@ describe("normalizeImages (trước khi Lưu)", () => {
     ]);
     expect(r[0].alt).toBe("Dàn lạnh");
     expect(r[1].alt).toBeUndefined();
+  });
+  it("cắt khoảng trắng chú thích và bỏ chú thích rỗng", () => {
+    const r = normalizeImages([img("a", { caption: "  Sau lắp  " }), img("b", { caption: " " })]);
+    expect(r).toEqual([img("a", { caption: "Sau lắp" }), img("b")]);
   });
 });

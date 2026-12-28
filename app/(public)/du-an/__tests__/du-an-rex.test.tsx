@@ -1,9 +1,10 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-const proj = { id: "p1", title: "Biệt thự Thảo Điền", slug: "biet-thu-thao-dien", images: [], isFeatured: false, isPublished: true, orderIndex: 1, projectTypeId: "t1", categories: [], services: [] };
+const proj = { id: "p1", title: "Biệt thự Thảo Điền", slug: "biet-thu-thao-dien", images: [] as { url: string; alt?: string }[], isFeatured: false, isPublished: true, orderIndex: 1, projectTypeId: "t1", categories: [], services: [] };
+const projects = [proj];
 vi.mock("@/modules/project/presentation/actions", () => ({
-  getProjectsAction: async () => ({ success: true, data: [proj] }),
+  getProjectsAction: async () => ({ success: true, data: projects }),
   getCategoriesByProjectTypeIdAction: async () => ({ success: true, data: [] }),
 }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ success: true, data: [] }) }));
@@ -23,5 +24,16 @@ describe("ProjectListModule", () => {
     expect(html).toContain('href="/du-an/biet-thu-thao-dien"');
     expect(html).toContain('"@type":"ItemList"');
     expect(html).toContain('"@type":"BreadcrumbList"');
+  });
+
+  it("ảnh thẻ dự án mô tả công trình: alt của ảnh, không có thì tên dự án", async () => {
+    projects.splice(0, 1,
+      { ...proj, id: "p2", images: [{ url: "/images/a.webp", alt: "Dàn nóng trên mái" }] },
+      { ...proj, id: "p3", title: "Nhà phố Long An", images: [{ url: "/images/b.webp", alt: "  " }] },
+    );
+    const html = renderToStaticMarkup(await ProjectListModule({ searchParams: {} }));
+    expect(html).toContain('alt="Dàn nóng trên mái"');
+    expect(html).toContain('alt="Nhà phố Long An"');
+    expect(html).not.toContain('alt=""');
   });
 });

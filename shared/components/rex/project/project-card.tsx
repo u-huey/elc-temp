@@ -16,7 +16,7 @@ export function ProjectCardRex({ project, priority = false }: { project: Project
         {image ? (
           <Image
             src={image}
-            alt=""
+            alt={project.images?.[0]?.alt?.trim() || project.title}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             className="object-cover"

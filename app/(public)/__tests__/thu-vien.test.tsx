@@ -19,7 +19,7 @@ describe("/thu-vien", () => {
     const page = document.createElement("div");
     page.innerHTML = renderToStaticMarkup(await GalleryPage());
 
-    expect([...page.querySelectorAll("h2")]).toHaveLength(3);
+    expect([...page.querySelectorAll("h2")]).toHaveLength(4);
     for (const href of ["/dich-vu/dieu-hoa-trung-tam", "/dich-vu/he-thong-cap-gio-tuoi-thu-hoi-nhiet", "/du-an"]) {
       expect(page.querySelector(`a[href="${href}"]`)).toBeTruthy();
     }

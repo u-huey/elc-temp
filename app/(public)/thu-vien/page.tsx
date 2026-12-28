@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { getProjectsAction } from "@/modules/project/presentation/actions";
 import { Breadcrumbs } from "@/shared/components/rex/blocks/breadcrumbs";
-import { DetailGallery } from "@/shared/components/rex/patterns/detail-gallery";
 import { ListingSection, ListingShell } from "@/shared/components/rex/patterns/listing-shell";
 import { RelatedCards } from "@/shared/components/rex/patterns/related-cards";
 import { BASE_URL } from "@/shared/lib/seo-schema";
@@ -43,14 +42,23 @@ export default async function GalleryPage() {
               return found ? [{ id: file, href: `/du-an/${found.slug}`, title: caption, image: { src: found.url, alt } }] : [];
             })}
           />
-          <DetailGallery
-            images={group.screens.map(({ file, heading }) => ({
-              url: `/images/thu-vien/${file}`,
-              alt: `Ảnh ghép giao diện website Điện máy ELC, có dòng chữ “${heading}”`,
-            }))}
-          />
         </ListingSection>
       ))}
+      <ListingSection title="Giao diện website" description="Trang dienmayelc.com.vn trên máy tính và điện thoại.">
+        <RelatedCards
+          items={GALLERY_GROUPS.flatMap((group) =>
+            group.screens.map(({ file, heading }) => ({
+              id: file,
+              href: group.links[0].href,
+              title: heading.replace(/\.$/, ""),
+              image: {
+                src: `/images/thu-vien/${file}`,
+                alt: `Ảnh ghép giao diện website Điện máy ELC, có dòng chữ “${heading}”`,
+              },
+            })),
+          )}
+        />
+      </ListingSection>
     </ListingShell>
   );
 }

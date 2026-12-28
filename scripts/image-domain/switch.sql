@@ -11,7 +11,7 @@ DECLARE
   changed bigint;
 BEGIN
   FOR col IN
-    SELECT c.relname AS tbl, a.attname AS name, format_type(a.atttypid, a.atttypmod) AS type
+    SELECT c.relname AS tbl, a.attname AS name, format_type(a.atttypid, NULL) AS type
     FROM pg_attribute a
     JOIN pg_class c ON c.oid = a.attrelid
     WHERE c.relnamespace = 'public'::regnamespace
@@ -33,6 +33,11 @@ BEGIN
 END $$;
 
 \if :{?apply}
+\else
+  \set apply 0
+\endif
+SELECT :'apply' = '1' AS commit_now \gset
+\if :commit_now
   COMMIT;
   \echo APPLIED
 \else

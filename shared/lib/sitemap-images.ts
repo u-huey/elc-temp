@@ -1,3 +1,4 @@
+import { HOME_IMAGES } from "@/shared/components/rex/home/home-images";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { SitemapGroup } from "@/shared/lib/sitemap";
 
@@ -64,5 +65,6 @@ export async function sitemapImages(group: SitemapGroup): Promise<Map<string, st
       (await listRows(resource)).map((row) => [`${prefix}${row.slug}`, rowImages(row)] as const),
     ),
   );
-  return new Map(lists.flat());
+  const home: [string, string[]][] = group === "pages" ? [["", HOME_IMAGES.flatMap(absoluteUrl)]] : [];
+  return new Map([...home, ...lists.flat()]);
 }

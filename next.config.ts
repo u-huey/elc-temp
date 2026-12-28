@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "img.dienmayelc.com.vn",
+      },
+      {
+        protocol: "https",
         hostname: "pub-d68f2955d9cf48a697d203e342f5ac2b.r2.dev",
       },
     ],

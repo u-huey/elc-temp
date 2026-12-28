@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { sitemapImages } from "@/shared/lib/sitemap-images";
 import { toSitemapLastmod } from "@/shared/lib/sitemap-lastmod";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 
@@ -29,14 +30,23 @@ export async function sitemapResponse(group: SitemapGroup, fixedRoutes: string[]
     ...items.filter((e) => e.group === group),
   ];
 
+  const images = await sitemapImages(group);
+  const imageTags = (path: string) =>
+    (images.get(path) ?? [])
+      .map((url) => `
+    <image:image>
+      <image:loc>${url.replaceAll("&", "&amp;")}</image:loc>
+    </image:image>`)
+      .join("");
+
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">${routes
     .map(({ path, last_mod }) => {
       const lastmod = toSitemapLastmod(last_mod);
       return `
   <url>
     <loc>${BASE_URL}${path}</loc>${lastmod ? `
-    <lastmod>${lastmod}</lastmod>` : ""}
+    <lastmod>${lastmod}</lastmod>` : ""}${imageTags(path)}
   </url>`;
     })
     .join("")}

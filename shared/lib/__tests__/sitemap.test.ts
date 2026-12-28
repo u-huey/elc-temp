@@ -44,6 +44,52 @@ describe("sitemapResponse", () => {
     await expect(sitemapResponse("pages", [""])).rejects.toThrow();
   });
 
+  it("declares each URL's cover, gallery and in-content images", async () => {
+    const lists: Record<string, unknown> = {
+      sitemap: { items: [{ path: "/tin-tuc/a", group: "posts" }, { path: "/du-an/a", group: "posts" }] },
+      news: [
+        {
+          slug: "a",
+          images: [{ url: "https://cdn/n.webp?w=1&h=2" }],
+          content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "image", attrs: { src: "/images/in.webp" } }] }, { type: "image", attrs: { src: "data:image/png;base64,x" } }] },
+        },
+        { slug: "draft", images: [{ url: "https://cdn/draft.webp" }] },
+      ],
+      projects: [{ slug: "a", images: [{ url: "https://cdn/p.webp" }, { url: "https://cdn/p.webp" }] }],
+      "project-types": [],
+    };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(lists[url.replace("http://go/", "")])));
+    const xml = await (await sitemapResponse("posts")).text();
+    const [, news, project] = xml.split("<url>");
+    expect(xml).toContain('xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"');
+    expect(news).toContain("<image:loc>https://cdn/n.webp?w=1&amp;h=2</image:loc>");
+    expect(news).toContain("/images/in.webp</image:loc>");
+    expect(news.match(/<image:image>/g)).toHaveLength(2);
+    expect(project.match(/<image:image>/g)).toHaveLength(1);
+    expect(xml).not.toContain("draft.webp");
+  });
+
+  it("reads product and category images from their own list shapes", async () => {
+    const lists: Record<string, unknown> = {
+      sitemap: { items: [{ path: "/san-pham/p", group: "products" }, { path: "/san-pham/c", group: "categories" }] },
+      products: { data: [{ slug: "p", images: [{ url: "https://cdn/p.webp" }] }] },
+      categories: [{ slug: "c", image_url: "https://cdn/c.webp" }],
+      groups: [],
+      brands: [],
+      "hp-pages": [],
+    };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(lists[url.replace("http://go/", "")])));
+    expect(await (await sitemapResponse("products")).text()).toContain("<image:loc>https://cdn/p.webp</image:loc>");
+    expect(await (await sitemapResponse("categories")).text()).toContain("<image:loc>https://cdn/c.webp</image:loc>");
+  });
+
+  it("still serves the URLs when an image list fails", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => (url.endsWith("/sitemap") ? Response.json({ items }) : new Response("boom", { status: 500 }))));
+    const xml = await (await sitemapResponse("posts")).text();
+    expect(xml).toContain("/tin-tuc/a</loc>");
+    expect(xml).not.toContain("<image:image>");
+  });
+
   it("lists llms.txt and llms-full.txt in the pages sitemap", async () => {
     api({ items });
     const xml = await (await sitemapResponse("pages", PAGES_FIXED_ROUTES)).text();

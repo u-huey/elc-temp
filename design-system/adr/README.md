@@ -30,4 +30,5 @@
 | 0028 | Mỗi mục trong danh sách trang một dòng, tên dự án bỏ phần mở đầu lặp lại (thay một phần mục 5 của 0022) | Accepted (2026-12-27) |
 | 0029 | Một khung chung cho trang danh sách (thay một phần 0019) | Accepted (chủ dự án, 2026-12-27) |
 | 0030 | Mọi nút Zalo một cách xử lý: máy tính hiện mã QR, thiết bị cảm ứng mở Zalo | Accepted (chủ dự án, 2026-12-28) |
+| 0031 | Một kiểu card cho mọi chỗ ảnh kèm chữ (thay mục 1 của 0024, một phần 0013) | Accepted (chủ dự án, 2026-12-28) |
 Mẫu: `0000-mau.md`. Muốn đổi một quyết định: viết ADR mới, ghi "Superseded by", chờ chủ dự án duyệt.

@@ -1,5 +1,5 @@
 # ADR-0024: mục liên quan là card
-- **Trạng thái:** Accepted (chủ dự án, 2026-12-27, elc-temp#395)
+- **Trạng thái:** Accepted (chủ dự án, 2026-12-27, elc-temp#395); kiểu card ở mục 1 thay bởi 0031
 - **Ngày:** 2026-12-27 · **Người quyết:** chủ dự án
 
 ## Bối cảnh

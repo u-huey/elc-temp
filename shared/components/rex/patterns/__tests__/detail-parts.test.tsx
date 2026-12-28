@@ -61,12 +61,14 @@ describe("thư viện ảnh, thẻ liên quan", () => {
     expect(cards).toHaveLength(2);
     for (const card of cards) {
       expect(card.children).toHaveLength(1);
-      expect(card.firstElementChild!.tagName).toBe("A");
-      for (const token of ["h-full", "bg-card", "border-border", "rounded-xl"]) expect(card.firstElementChild!.classList).toContain(token);
+      expect(card.firstElementChild!.tagName).toBe("ARTICLE");
+      for (const token of ["h-full", "bg-card", "shadow-surface", "rounded-xl"]) expect(card.firstElementChild!.classList).toContain(token);
+      expect(card.querySelectorAll("a")).toHaveLength(1);
+      expect(card.querySelector("a")!.classList).toContain("after:inset-0");
     }
-    const link = cards[0].querySelector('a[href="/dich-vu/a"]')!;
-    expect(link.firstElementChild!.querySelector("img")!.getAttribute("alt")).toBe("Ảnh A");
-    for (const piece of ["A", "Nổi bật", "Tóm tắt", "x · y"]) expect(link.textContent).toContain(piece);
+    expect(cards[0].querySelector('a[href="/dich-vu/a"]')!.textContent).toBe("A");
+    expect(cards[0].querySelector("article")!.firstElementChild!.querySelector("img")!.getAttribute("alt")).toBe("Ảnh A");
+    for (const piece of ["A", "Nổi bật", "Tóm tắt", "x · y"]) expect(cards[0].textContent).toContain(piece);
     expect(host.querySelector("ul")!.className).toMatch(/grid-cols-2.*grid-cols-3/);
     expect(renderToStaticMarkup(<RelatedCards items={[]} />)).toBe("");
   });

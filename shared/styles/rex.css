@@ -15,6 +15,8 @@
   --color-faint: var(--faint);
   --color-focus: var(--focus);
   --shadow-search: var(--shadow-search);
+  --shadow-surface: var(--shadow-surface);
+  --shadow-lift: var(--shadow-lift);
 }
 
 html:has([data-ui="rex"]) {
@@ -39,6 +41,8 @@ html:has([data-ui="rex"]) {
     --edge-bottom: color-mix(in oklab, var(--ink) 13%, transparent);
     /* Bóng hộp tìm Rex: viền 1px + 7 lớp bậc thang (đo ở /rex/docs). */
     --shadow-search: 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent), 0 1px 1px color-mix(in oklab, var(--ink) 3%, transparent), 0 2px 2px -1px color-mix(in oklab, var(--ink) 4%, transparent), 0 4px 4px -2px color-mix(in oklab, var(--ink) 4%, transparent), 0 8px 8px -4px color-mix(in oklab, var(--ink) 5%, transparent), 0 16px 16px -8px color-mix(in oklab, var(--ink) 6%, transparent), 0 32px 32px -16px color-mix(in oklab, var(--ink) 7%, transparent), 0 48px 64px -24px color-mix(in oklab, var(--ink) 10%, transparent);
+    --shadow-surface: 0 1px 2px color-mix(in oklab, var(--ink) 6%, transparent), 0 4px 10px -2px color-mix(in oklab, var(--ink) 7%, transparent);
+    --shadow-lift: 0 0 0 1px color-mix(in oklab, var(--ink) 4%, transparent), 0 4px 8px -2px color-mix(in oklab, var(--ink) 8%, transparent), 0 12px 24px -6px color-mix(in oklab, var(--ink) 12%, transparent), 0 28px 48px -16px color-mix(in oklab, var(--ink) 18%, transparent);
 
     --background: var(--paper);
     --foreground: var(--ink);

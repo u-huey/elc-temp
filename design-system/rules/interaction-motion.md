@@ -54,7 +54,8 @@ Mọi hover **bọc trong `@media (hover: hover)`** (không có hover giả trê
 | Viên lọc, tab | nền 0 → 5%, chữ muted → ink | base |
 | Liên kết chân trang, tiêu đề bản tin | gạch chân hiện | tức thì |
 | Ô (pane), thẻ tĩnh | **không đổi**; ô không phải nút thì không có hover | - |
-Con trỏ `pointer` cho mọi thứ bấm được; ô và nhãn `default`. Không kết hợp (đổi màu + dịch + bóng) trừ ngoại lệ ghi trong bảng.
+| Card ảnh bấm được (`patterns/media-card.tsx`, ADR-0031) | phóng 1,03 và bóng `--shadow-surface` → `--shadow-lift`; giảm chuyển động thì chỉ đổi bóng; không gạch chân | base |
+Con trỏ `pointer` cho mọi thứ bấm được; ô và nhãn `default`. Không kết hợp (đổi màu + dịch + bóng) trừ ngoại lệ ghi trong bảng (card ảnh).
 - **Focus** (khác Rex, ADR-0012 mục 3): mọi trang dùng token focus riêng (`outline: 2px solid var(--focus)`, offset 2px; `-2px` cho mục trong danh sách); chỉ hiện khi dùng bàn phím (`:focus-visible`).
 - **Nhấn** (cảm ứng): vùng bấm ≥ 44px; không có hiệu ứng nhấn riêng ngoài trạng thái `:active` đổi nền như hover.
 - Kiểm: **chưa có** `audit-hover` (đo trên trình duyệt thật: rê chuột vào từng phần tử bấm được; ≤ 1 nhóm thuộc tính đổi; thời lượng thuộc tập token; không đổi khi `(hover: none)`).

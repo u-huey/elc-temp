@@ -84,7 +84,7 @@ export default async function BranchDetail({ params }: Props) {
       <BranchDetailRex
         name={branch.name}
         updatedAt={branch.updatedAt || branch.createdAt}
-        image={image ? { src: image, alt: branch.images[0]?.alt || branch.name } : undefined}
+        image={image ? { src: image, alt: branch.images[0]?.alt || branch.name, caption: branch.images[0]?.caption?.trim() } : undefined}
         address={branch.address || undefined}
         phone={branch.phone || undefined}
         email={branch.email || undefined}

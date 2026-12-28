@@ -44,7 +44,7 @@ export function ProjectListRex({
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">
           {mobileFilters && <div className="flex justify-end lg:hidden">{mobileFilters}</div>}
           {projects.length > 0 ? (
-            <ul aria-label="Dự án" className="grid grid-cols-1 -mx-2 gap-x-1 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul aria-label="Dự án" className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {projects.map((project, i) => (
                 <li key={project.id} className="flex min-w-0 flex-col">
                   <ProjectCardRex project={project} priority={i < 6} />

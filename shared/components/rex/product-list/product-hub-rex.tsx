@@ -28,7 +28,7 @@ export function ProductHubRex({ sections, children }: { sections: ProductHubSect
             </Link>
           }
         >
-          <ul className="grid grid-cols-2 -mx-2 gap-x-1 gap-y-4 lg:grid-cols-4">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-4 md:gap-y-6 lg:grid-cols-4">
             {section.initialProducts.map((product, i) => (
               <li key={product.id} className="flex min-w-0 flex-col">
                 <ProductCardRex product={product} priority={i === 0 && section === sections[0]} />

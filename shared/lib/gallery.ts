@@ -42,3 +42,14 @@ export const GALLERY_GROUPS = [
     ],
   },
 ];
+
+export const SCREEN_DIR = "/images/thu-vien";
+
+export function findPhoto(projects: { slug?: string | null; images?: { url?: string }[] | null; description?: unknown }[], file: string) {
+  for (const project of projects) {
+    const url =
+      project.images?.find((image) => image.url?.endsWith(`/${file}`))?.url ??
+      JSON.stringify(project.description)?.match(new RegExp(`https://[^"]*/${file}`))?.[0];
+    if (url) return { slug: project.slug, url };
+  }
+}

@@ -5,8 +5,8 @@ import { getProjectsAction } from "@/modules/project/presentation/actions";
 import { Breadcrumbs } from "@/shared/components/rex/blocks/breadcrumbs";
 import { ListingSection, ListingShell } from "@/shared/components/rex/patterns/listing-shell";
 import { RelatedCards } from "@/shared/components/rex/patterns/related-cards";
+import { findPhoto, GALLERY_GROUPS, SCREEN_DIR } from "@/shared/lib/gallery";
 import { BASE_URL } from "@/shared/lib/seo-schema";
-import { GALLERY_GROUPS } from "./groups";
 
 const DESCRIPTION = "Ảnh công trình điều hòa trung tâm VRV, cấp gió tươi thu hồi nhiệt do ELC thi công, kèm ảnh giao diện website.";
 
@@ -18,15 +18,6 @@ export const metadata: Metadata = {
 
 export default async function GalleryPage() {
   const { data: projects } = await getProjectsAction({ isPublished: true });
-  const findPhoto = (file: string) => {
-    for (const project of projects) {
-      const url =
-        project.images.find((image) => image.url.endsWith(`/${file}`))?.url ??
-        JSON.stringify(project.description)?.match(new RegExp(`https://[^"]*/${file}`))?.[0];
-      if (url) return { slug: project.slug, url };
-    }
-  };
-
   return (
     <ListingShell crumbs={<Breadcrumbs items={[{ label: "Thư viện ảnh" }]} />} title="Thư viện ảnh" description={DESCRIPTION}>
       {GALLERY_GROUPS.map((group) => (
@@ -40,7 +31,7 @@ export default async function GalleryPage() {
           </ul>
           <RelatedCards
             items={group.photos.flatMap(({ file, caption, alt }) => {
-              const found = findPhoto(file);
+              const found = findPhoto(projects, file);
               return found ? [{ id: file, href: `/du-an/${found.slug}`, title: caption, image: { src: found.url, alt } }] : [];
             })}
           />
@@ -54,7 +45,7 @@ export default async function GalleryPage() {
               href: group.links[0].href,
               title: heading.replace(/\.$/, ""),
               image: {
-                src: `/images/thu-vien/${file}`,
+                src: `${SCREEN_DIR}/${file}`,
                 alt: `Ảnh ghép giao diện website Điện máy ELC, có dòng chữ “${heading}”`,
               },
             })),

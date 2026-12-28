@@ -132,7 +132,7 @@ describe("thông tin và cơ sở (giao diện mới)", () => {
         name="Văn phòng TP.HCM"
         directory={[]}
         current="/thong-tin/a"
-        image={{ src: "/b.jpg", alt: "Văn phòng" }}
+        image={{ src: "/b.jpg", alt: "Văn phòng", caption: "Mặt tiền" }}
         address="12 Nguyễn Huệ"
         phone="0900 000 001"
         email="a@elc.vn"
@@ -147,6 +147,7 @@ describe("thông tin và cơ sở (giao diện mới)", () => {
     expect(el.querySelector("a[href='mailto:a@elc.vn']")).toBeTruthy();
     expect(el.querySelector("iframe")?.getAttribute("title")).toBe("Bản đồ Văn phòng TP.HCM");
     expect(el.querySelector("article")?.textContent).toContain("Mô tả cơ sở");
+    expect(el.querySelector("figcaption")?.textContent).toBe("Mặt tiền");
   });
 
   it("chi tiết cơ sở thiếu liên hệ: không vẽ dl rỗng", () => {

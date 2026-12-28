@@ -2,6 +2,7 @@
 export interface ArticleImage {
   src: string;
   alt: string;
+  caption?: string;
 }
 
 export interface ArticleSummary {

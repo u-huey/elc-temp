@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from "react"
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, type CarouselApi } from "@/shared/components/rex/ui/carousel"
 import { cn } from "@/shared/lib/utils"
 
-export function ProductGallery({ images, alt }: { images: { url: string; alt?: string | null }[]; alt: string }) {
+export function ProductGallery({ images, alt }: { images: { url: string; alt?: string | null; caption?: string | null }[]; alt: string }) {
   const [api, setApi] = useState<CarouselApi>()
   const [index, setIndex] = useState(0)
   const [plugins] = useState(() => [WheelGesturesPlugin()])
@@ -38,9 +38,12 @@ export function ProductGallery({ images, alt }: { images: { url: string; alt?: s
         <CarouselContent>
           {images.map((image, i) => (
             <CarouselItem key={image.url} aria-label={`Ảnh ${i + 1} trên ${images.length}`}>
-              <div className={frame}>
-                <Image src={image.url} alt={image.alt || alt} fill priority={i === 0} sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
-              </div>
+              <figure className="flex min-w-0 flex-col gap-2">
+                <div className={frame}>
+                  <Image src={image.url} alt={image.alt || alt} fill priority={i === 0} sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
+                </div>
+                {image.caption?.trim() && <figcaption className="text-center text-sm text-muted-foreground">{image.caption.trim()}</figcaption>}
+              </figure>
             </CarouselItem>
           ))}
         </CarouselContent>

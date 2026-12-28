@@ -18,6 +18,9 @@ const LISTS: Record<SitemapGroup, [resource: string, pathPrefix: string][]> = {
   posts: [["news", "/tin-tuc/"], ["projects", "/du-an/"], ["project-types", "/du-an/"]],
 };
 
+const MAX_IMAGES_PER_URL = 1000;
+const LIST_TIMEOUT_MS = 10_000;
+
 function richTextImages(node: unknown): string[] {
   if (Array.isArray(node)) return node.flatMap(richTextImages);
   if (!node || typeof node !== "object") return [];
@@ -40,12 +43,12 @@ function rowImages(row: Row): string[] {
     ...richTextImages(row.content),
     ...richTextImages(row.description),
   ];
-  return [...new Set(sources.flatMap(absoluteUrl))];
+  return [...new Set(sources.flatMap(absoluteUrl))].slice(0, MAX_IMAGES_PER_URL);
 }
 
 async function listRows(resource: string): Promise<Row[]> {
   try {
-    const res = await fetch(`${process.env.GO_API_URL}/${resource}`, { cache: "no-store" });
+    const res = await fetch(`${process.env.GO_API_URL}/${resource}`, { cache: "no-store", signal: AbortSignal.timeout(LIST_TIMEOUT_MS) });
     if (!res.ok) throw new Error(`API answered ${res.status}`);
     const body = (await res.json()) as Row[] | { data?: Row[] };
     return Array.isArray(body) ? body : (body.data ?? []);

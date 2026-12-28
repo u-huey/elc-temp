@@ -90,6 +90,31 @@ describe("sitemapResponse", () => {
     expect(xml).not.toContain("<image:image>");
   });
 
+  it("caps a URL at 1000 images", async () => {
+    const lists: Record<string, unknown> = {
+      sitemap: { items: [{ path: "/san-pham/p", group: "products" }] },
+      products: { data: [{ slug: "p", images: Array.from({ length: 1001 }, (_, n) => ({ url: `https://cdn/${n}.webp` })) }] },
+    };
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => Response.json(lists[url.replace("http://go/", "")])));
+    const xml = await (await sitemapResponse("products")).text();
+    expect(xml.match(/<image:image>/g)).toHaveLength(1000);
+  });
+
+  it("gives up on an image list that hangs", async () => {
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(AbortSignal.abort(new DOMException("timed out", "TimeoutError")));
+    vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith("/sitemap")) return Promise.resolve(Response.json({ items }));
+      return new Promise<Response>((_, reject) => {
+        const signal = init?.signal;
+        if (signal?.aborted) reject(signal.reason);
+      });
+    }));
+    const xml = await (await sitemapResponse("posts")).text();
+    expect(xml).toContain("/tin-tuc/a</loc>");
+    expect(timeout).toHaveBeenCalled();
+    timeout.mockRestore();
+  }, 1000);
+
   it("lists llms.txt and llms-full.txt in the pages sitemap", async () => {
     api({ items });
     const xml = await (await sitemapResponse("pages", PAGES_FIXED_ROUTES)).text();

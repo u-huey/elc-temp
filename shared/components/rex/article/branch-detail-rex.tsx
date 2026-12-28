@@ -44,7 +44,7 @@ export function BranchDetailRex({
       updatedAt={updatedAt}
       cover={
         <>
-          {image && <DetailCover src={image.src} alt={image.alt} />}
+          {image && <DetailCover src={image.src} alt={image.alt} caption={image.caption} />}
           <DetailFacts rows={rows} />
           {mapSrc && <DetailMap title={`Bản đồ ${name}`} src={mapSrc} />}
         </>

@@ -5,6 +5,7 @@ import { DetailCover } from "../detail-cover";
 import { DetailFacts } from "../detail-facts";
 import { DetailGallery } from "../detail-gallery";
 import { DetailMap } from "../detail-map";
+import { ProductGallery } from "../product-gallery";
 import { RelatedCards } from "../related-cards";
 
 const flat = /bg-card|bg-pane|border-border bg-|shadow/;
@@ -39,9 +40,18 @@ describe("các mảnh cắm vào khung trang chi tiết", () => {
 describe("thư viện ảnh, thẻ liên quan", () => {
   it("thư viện: mỗi ảnh một mục, không bọc khung", () => {
     const html = renderToStaticMarkup(<DetailGallery images={[{ url: "/a.jpg", alt: "A" }, { url: "/b.jpg", alt: "B" }]} />);
-    expect(html.match(/<li class/g)).toHaveLength(2);
+    expect(html.match(/<li>/g)).toHaveLength(2);
     expect(html).toContain('alt="B"');
     expect(html).not.toMatch(flat);
+  });
+
+  it("thư viện dự án và sản phẩm: chú thích thành figcaption chỉ ở ảnh có chú thích", () => {
+    const images = [{ url: "/a.jpg", alt: "A", caption: "Chú thích A" }, { url: "/b.jpg", alt: "B", caption: "  " }];
+    for (const gallery of [<DetailGallery key="p" images={images} />, <ProductGallery key="s" images={images} alt="Máy" />]) {
+      const host = document.createElement("div");
+      host.innerHTML = renderToStaticMarkup(gallery);
+      expect([...host.querySelectorAll("figure > figcaption")].map((c) => c.textContent)).toEqual(["Chú thích A"]);
+    }
   });
 
   it("thẻ liên quan: mỗi mục một card, cả card là một liên kết, ảnh trên chữ dưới", () => {

@@ -95,6 +95,11 @@ const detail = (over: Partial<React.ComponentProps<typeof ProjectDetailRex>> = {
 );
 
 describe("chi tiết dự án, giao diện mới (elc-temp#115)", () => {
+  it("ảnh bìa và thư viện dự án hiện chú thích", () => {
+    const el = mount(detail({ images: [{ url: "/c.jpg", alt: "Bìa", caption: "Chú thích bìa" }, { url: "/d.jpg", alt: "", caption: "Chú thích sau" }] }));
+    expect([...el.querySelectorAll("figcaption")].map((c) => c.textContent)).toEqual(["Chú thích bìa", "Chú thích sau"]);
+  });
+
   it("một h1 là tên dự án, nằm trong article; có thông tin dự án dạng dl và nội dung bài", () => {
     const el = mount(detail());
     expect(el.querySelectorAll("h1")).toHaveLength(1);

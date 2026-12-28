@@ -7,6 +7,8 @@ vi.mock("@/modules/event", () => ({ logEventAction: vi.fn(async () => ({})) }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 
 import { ContactProvider } from "@/shared/providers/contact-provider";
+import { BASE_URL } from "@/shared/lib/seo-schema";
+import { sitemapImages } from "@/shared/lib/sitemap-images";
 import { HomeRex } from "../home-rex";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -34,6 +36,15 @@ describe("khung trang chủ giao diện mới", () => {
     const labels = secs.map((s) => s.getAttribute("aria-label")?.slice(0, 2)).filter(Boolean);
     expect(labels).toEqual(["03"]); // ô 04 (liên hệ) chỉ có khi có dữ liệu liên hệ
     expect(el.querySelectorAll("h1")).toHaveLength(1);
+  });
+
+  it("sitemap khai đúng mọi ảnh có alt của trang chủ", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json([])));
+    const shown = [...mount().querySelectorAll("img")].filter((img) => img.getAttribute("alt")).map((img) => new URL(img.getAttribute("src")!, BASE_URL).href);
+    const declared = (await sitemapImages("pages")).get("");
+    vi.unstubAllGlobals();
+    expect(shown.length).toBeGreaterThan(100);
+    expect([...(declared ?? [])].sort()).toEqual([...new Set(shown)].sort());
   });
 
   it("ô 03: câu cố định + danh sách chữ chạy (ẩn với trình đọc màn hình), một câu đầy đủ cho trình đọc", () => {

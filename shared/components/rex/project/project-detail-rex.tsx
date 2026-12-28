@@ -28,7 +28,7 @@ export function ProjectDetailRex({
   updatedAt?: string;
   crumbs: BreadcrumbStep[];
   categoryLabel: string;
-  images: { url: string; alt?: string | null }[];
+  images: { url: string; alt?: string | null; caption?: string | null }[];
   facts: { label: string; value: string }[];
   body: { html: string; toc: TocItem[] };
   share?: ReactNode;
@@ -45,7 +45,7 @@ export function ProjectDetailRex({
       cover={
         <>
           <MonoLabel>Danh mục: {categoryLabel}</MonoLabel>
-          {cover && <DetailCover src={cover.url} alt={cover.alt || title} />}
+          {cover && <DetailCover src={cover.url} alt={cover.alt || title} caption={cover.caption?.trim()} />}
           <DetailFacts caption="Thông tin dự án" rows={facts} />
         </>
       }
@@ -57,7 +57,7 @@ export function ProjectDetailRex({
         <>
           {gallery.length > 0 && (
             <DetailSection title="Thêm hình ảnh">
-              <DetailGallery images={gallery.map((image, i) => ({ url: image.url, alt: image.alt || `${title} - ảnh ${i + 2}` }))} />
+              <DetailGallery images={gallery.map((image, i) => ({ url: image.url, alt: image.alt || `${title} - ảnh ${i + 2}`, caption: image.caption }))} />
             </DetailSection>
           )}
           {related}

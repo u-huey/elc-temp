@@ -115,10 +115,11 @@ describe("sitemapResponse", () => {
     timeout.mockRestore();
   }, 1000);
 
-  it("lists llms.txt and llms-full.txt in the pages sitemap", async () => {
+  it("lists llms.txt, llms-full.txt and thu-vien in the pages sitemap", async () => {
     api({ items });
     const xml = await (await sitemapResponse("pages", PAGES_FIXED_ROUTES)).text();
     expect(xml).toContain("/llms.txt</loc>");
     expect(xml).toContain("/llms-full.txt</loc>");
+    expect(xml).toContain("/thu-vien</loc>");
   });
 });

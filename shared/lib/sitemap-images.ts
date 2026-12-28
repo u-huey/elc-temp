@@ -1,5 +1,6 @@
 import { HOME_IMAGES } from "@/shared/components/rex/home/home-images";
-import { findPhoto, GALLERY_GROUPS, SCREEN_DIR } from "@/shared/lib/gallery";
+import { galleryGroups, SCREEN_DIR } from "@/shared/lib/gallery";
+import { richTextImages } from "@/shared/lib/rich-text-images";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { SitemapGroup } from "@/shared/lib/sitemap";
 
@@ -23,13 +24,6 @@ const LISTS: Record<SitemapGroup, [resource: string, pathPrefix: string][]> = {
 const MAX_IMAGES_PER_URL = 1000;
 const LIST_TIMEOUT_MS = 10_000;
 
-function richTextImages(node: unknown): string[] {
-  if (Array.isArray(node)) return node.flatMap(richTextImages);
-  if (!node || typeof node !== "object") return [];
-  const { type, attrs, content } = node as { type?: string; attrs?: { src?: string }; content?: unknown };
-  return [...(type === "image" && attrs?.src ? [attrs.src] : []), ...richTextImages(content)];
-}
-
 function absoluteUrl(src: string | null | undefined): string[] {
   if (!src || !URL.canParse(src, BASE_URL)) return [];
   const url = new URL(src, BASE_URL);
@@ -42,8 +36,7 @@ function rowImages(row: Row): string[] {
     row.image,
     row.image_url,
     row.logo_url,
-    ...richTextImages(row.content),
-    ...richTextImages(row.description),
+    ...[...richTextImages(row.content), ...richTextImages(row.description)].map((image) => image.url),
   ];
   return [...new Set(sources.flatMap(absoluteUrl))].slice(0, MAX_IMAGES_PER_URL);
 }
@@ -62,10 +55,9 @@ async function listRows(resource: string): Promise<Row[]> {
 
 async function galleryImages(): Promise<string[]> {
   const projects = await listRows("projects");
-  return GALLERY_GROUPS.flatMap((group) => [
-    ...group.photos.flatMap(({ file }) => findPhoto(projects, file)?.url ?? []),
-    ...group.screens.map(({ file }) => `${SCREEN_DIR}/${file}`),
-  ]).flatMap(absoluteUrl);
+  return galleryGroups(projects)
+    .flatMap(({ photos, screens }) => [...photos.map((photo) => photo.url), ...screens.map(({ file }) => `${SCREEN_DIR}/${file}`)])
+    .flatMap(absoluteUrl);
 }
 
 export async function sitemapImages(group: SitemapGroup): Promise<Map<string, string[]>> {

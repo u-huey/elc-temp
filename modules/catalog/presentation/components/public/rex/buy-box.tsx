@@ -12,6 +12,7 @@ import { Button, buttonVariants } from "@/shared/components/rex/ui/button"
 import { useContacts } from "@/shared/providers/contact-provider"
 import { useProductFloating } from "@/shared/providers/product-floating-provider"
 import { cn } from "@/shared/lib/utils"
+import { CapacityRail } from "./capacity-rail"
 import { vnd } from "./money"
 
 const STOCK_LABEL: Record<string, string> = { out_of_stock: "Hết hàng", contact: "Liên hệ", coming_soon: "Sắp về" }
@@ -22,9 +23,6 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
   const variant = sellable.find((v) => v.id === selectedId) ?? sellable.find((v) => v.isDefault) ?? sellable[0]
   const price = variant?.displayPrice || 0
   const siblings = product.capacitySiblings ?? []
-  const longLabels = siblings.some((s) => s.capacityLabel.length > 8)
-  const wraps = longLabels || siblings.length > 4
-  const columns = longLabels ? "grid-cols-2" : siblings.length > 6 ? "grid-cols-4" : "grid-cols-3"
   const stock = variant && variant.stockStatus !== VARIANT_STOCK_STATUS.IN_STOCK ? toLegacyStockStatusForBadge(variant.stockStatus) : null
 
   return (
@@ -34,13 +32,7 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
       {siblings.length > 1 && (
         <nav aria-label="Công suất" className="flex flex-col gap-2">
           <MonoLabel>Đổi công suất</MonoLabel>
-          <ul className={cn("grid gap-1 bg-muted p-1", wraps ? [columns, "rounded-2xl"] : "auto-cols-fr grid-flow-col rounded-full")}>
-            {siblings.map((s) => (
-              <li key={s.id}>
-                <Link href={`/san-pham/${s.slug}`} aria-current={s.isCurrent ? "page" : undefined} className={cn(buttonVariants({ size: "sm", variant: s.isCurrent ? "default" : "ghost" }), "w-full")}>{s.capacityLabel}</Link>
-              </li>
-            ))}
-          </ul>
+          <CapacityRail siblings={siblings} />
         </nav>
       )}
 

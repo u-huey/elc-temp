@@ -37,7 +37,7 @@ export function ProductGallery({ images, alt }: { images: { url: string; alt?: s
             <CarouselItem key={image.url} aria-label={`Ảnh ${i + 1} trên ${images.length}`}>
               <figure className="flex min-w-0 flex-col gap-2">
                 <div className={frame}>
-                  <Image src={image.url} alt={image.alt || alt} fill priority={i === 0} sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
+                  <Image src={image.url} alt={image.alt || alt} fill preload={i === 0} fetchPriority={i === 0 ? "high" : undefined} loading={i === 0 ? "eager" : undefined} sizes="(min-width: 1024px) 50vw, 100vw" className="object-contain" />
                 </div>
                 {image.caption?.trim() && <figcaption className="text-center text-sm text-muted-foreground">{image.caption.trim()}</figcaption>}
               </figure>

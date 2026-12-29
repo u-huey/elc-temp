@@ -8,19 +8,14 @@ import type { Metadata,Viewport } from "next";
 import { Geist,Geist_Mono,Inter } from "next/font/google";
 import "./globals.css";
 
-// Same font setup as elc-v2 (the type-scale source): Inter via next/font/google
-// (latin + vietnamese subsets so Vietnamese diacritics render in Inter, not a
-// fallback) and Geist Mono for code/SKUs. Replaces the self-hosted Inter file
-// that was copied from Linear (app/fonts, removed) and two serif/mono fonts
-// that no longer had any visible use.
 const fontSans = Inter({
   subsets: ["latin", "vietnamese"],
   axes: ["opsz"],
   variable: "--font-sans",
+  preload: false,
 });
 
-// Giao diện mới của public dùng Geist (design-system/DESIGN.md mục 4); không preload để trang cũ không tải thêm.
-const fontGeist = Geist({ subsets: ["latin", "vietnamese"], variable: "--font-geist", preload: false });
+const fontGeist = Geist({ subsets: ["latin", "vietnamese"], variable: "--font-geist" });
 
 const fontMono = Geist_Mono({
   subsets: ["latin", "latin-ext"],
@@ -29,17 +24,6 @@ const fontMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
-  // Title: brand moved to the tail ("| Điện Máy ELC") instead of leading —
-  // frees the high-weight leading position for the actual search-intent
-  // keywords (mua bán / thi công / dịch vụ / sản phẩm), while still
-  // keeping the brand name present for recognition + branded-query CTR.
-  // Brand identity for Google itself doesn't depend on this string alone
-  // — it's already covered by the domain, openGraph.siteName below, and
-  // the Organization JSON-LD schema (see SEOSchema.getOrganization in
-  // app/(public)/page.tsx) — so dropping it from the description text
-  // entirely (per explicit instruction) doesn't lose that signal.
-  // Both strings sit close to Google's practical SERP display budget
-  // (~60 chars title, ~155-160 chars description) without padding.
   title: "Mua Bán, Thi Công, Dịch Vụ Máy Lạnh & Khí Tươi | Điện Máy ELC",
   description:
     "Cung cấp máy lạnh, hệ thống cấp khí tươi thu hồi nhiệt Menred, lọc nước chính hãng. Nhận thi công công trình, sửa chữa, bảo trì, vệ sinh máy lạnh.",

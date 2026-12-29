@@ -118,6 +118,7 @@ export async function ProductListModule({
             attributes={visibleAttributeFacets}
             currentAttrTokens={currentAttrTokens}
             currentAttrRanges={currentAttrRanges}
+            totalCount={totalCount}
           />
           <ProductSortSelect />
         </>

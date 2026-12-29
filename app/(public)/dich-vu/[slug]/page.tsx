@@ -18,6 +18,7 @@ import { BASE_URL } from "@/shared/lib/seo-schema";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 import { notFound } from "next/navigation";
 import { getFAQsAction } from "@/modules/faq";
+import { getProjectsAction } from "@/modules/project/presentation/actions";
 import { getTopics } from "@/modules/news/application/getTopics";
 import { firstUnique, newestFirst, rankByLabels, systemLabels } from "@/modules/topic-label/application/rank";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
@@ -86,11 +87,12 @@ export default async function ServiceSlugPage({ params }: PageProps) {
   if (!service || !service.isPublished) notFound();
 
   const path = `/dich-vu/${slug}`;
-  const [{ data: faqs }, { data: published }, directory, topics] = await Promise.all([
+  const [{ data: faqs }, { data: published }, directory, topics, { data: projects }] = await Promise.all([
     getFAQsAction("service", service.id),
     getServicesAction({ isPublished: true }),
     getSiteDirectory({ group: "services", href: path, title: service.title, shortTitle: service.shortTitle }),
     getTopics().catch(() => []),
+    getProjectsAction({ isPublished: true, serviceSlug: slug, limit: 6 }),
   ]);
   const labelsOf = (s: typeof service) => [...systemLabels(s.categoryIds, topics), ...(s.topicLabels ?? [])];
   const others = published.filter((s) => s.id !== service.id);
@@ -104,6 +106,7 @@ export default async function ServiceSlugPage({ params }: PageProps) {
       service={service}
       faqs={faqs}
       related={related}
+      projects={projects}
       body={service.content ? renderProse(await resolveContentVariablesInDoc(service.content, resolveContentVariablesAction), service.title) : undefined}
       directory={directory}
       current={path}

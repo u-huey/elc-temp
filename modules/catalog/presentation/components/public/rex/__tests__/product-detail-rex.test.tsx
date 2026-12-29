@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ refresh: () => {} }) }));
 vi.mock("next/image", () => ({ default: (p: { alt: string; src: string }) => <span data-img={p.src} data-alt={p.alt} /> }));
 vi.mock("@/modules/review/presentation/actions", () => ({ createReviewAction: vi.fn() }));
-vi.mock("@/shared/hooks/use-recently-viewed", () => ({ useRecentlyViewed: () => ({ items: [], isLoading: false, trackView: () => {} }) }));
+const viewed = vi.hoisted(() => ({ items: [] as { id: string; slug: string; name: string; image: string | null; displayPrice: number | null }[] }));
+vi.mock("@/shared/hooks/use-recently-viewed", () => ({ useRecentlyViewed: () => ({ items: viewed.items, isLoading: false, trackView: () => {} }) }));
+vi.mock("@/shared/providers/contact-provider", () => ({ useContacts: () => [{ type: "zalo", isActive: true, href: "https://zalo.me/1" }] }));
 vi.mock("@/modules/event", () => ({ TrackView: () => null }));
 
 import { ProductDetailView, type ProductDetailViewProps } from "../product-detail-view";
@@ -13,7 +15,6 @@ import { ProductDetailView, type ProductDetailViewProps } from "../product-detai
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener: () => {}, removeEventListener: () => {} })) as unknown as typeof window.matchMedia;
 
-// Embla cần các observer mà jsdom không có.
 class Observer { observe() {} unobserve() {} disconnect() {} }
 Object.assign(window, { IntersectionObserver: Observer, ResizeObserver: Observer });
 
@@ -80,7 +81,7 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
   it("thông số, mô tả và câu hỏi nằm đủ trong HTML khi đang gập (để Google đọc)", () => {
     const el = mount(<ProductDetailView {...props()} />);
     for (const t of ["Công suất làm lạnh", "Mã dàn nóng", "Đoạn mô tả cuối cùng.", "Có, theo hãng."]) expect(text(el)).toContain(t);
-    expect(el.querySelector("[hidden]")?.textContent ?? "").not.toContain("Đoạn mô tả");
+    expect([...el.querySelectorAll('[role="tabpanel"]')].map((p) => p.querySelector("h2")?.textContent)).toEqual(["Thông số đầy đủ", "Mô tả chi tiết"]);
   });
 
   it("mức 1: cột thông tin có giá và dòng công suất, diện tích ngay cạnh tên máy", () => {
@@ -96,13 +97,11 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(column.textContent).toContain("Giá");
   });
 
-  it("mức 1 chia hai ô: ô chọn máy (tên, công suất) và ô mua (giá, nút)", () => {
+  it("một hộp mua duy nhất chứa tên, công suất, giá và nút", () => {
     const el = mount(<ProductDetailView {...props()} />);
-    const pick = el.querySelector("h1")!.closest(".bg-card")!;
-    for (const t of ["9200 BTU/h", "1.5 HP"]) expect(pick.textContent).toContain(t);
-    expect(pick.textContent).not.toContain("9.343.000");
-    const buy = el.querySelector('[data-pane="gia"]')!;
-    for (const t of ["Giá máy", "9.343.000đ", "Gửi bản vẽ"]) expect(buy.textContent).toContain(t);
+    const column = el.querySelector("h1")!.closest("[data-column]")!;
+    for (const t of ["9200 BTU/h", "1.5 HP", "9.343.000đ", "Gửi bản vẽ"]) expect(column.textContent).toContain(t);
+    expect(el.querySelectorAll('[class*="bg-card"] h2')).toHaveLength(0);
   });
 
   it("ô mức 1: tên → mã → công suất chọn → giá; không lặp dòng hãng, giá viết liền", () => {
@@ -147,9 +146,9 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(buy.textContent).not.toContain("Daikin");
   });
 
-  it("thứ tự theo mức: mua và nhận máy → thông số → mô tả → chia sẻ", () => {
+  it("thứ tự: thông số → mô tả → mua và nhận máy → chia sẻ", () => {
     const t = text(mount(<ProductDetailView {...props()} />));
-    const at = ["Mua và nhận máy", "Thông số đầy đủ", "Mô tả chi tiết", "Chia sẻ"].map((s) => t.indexOf(s));
+    const at = ["Thông số đầy đủ", "Mô tả chi tiết", "Mua và nhận máy", "Chia sẻ"].map((s) => t.indexOf(s));
     expect(at.every((i) => i >= 0)).toBe(true);
     expect([...at].sort((x, y) => x - y)).toEqual(at);
   });
@@ -168,14 +167,14 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(text(el)).toContain("Có, theo hãng.");
   });
 
-  it("ảnh là carousel: đủ mọi ảnh trong HTML, có mũi tên và ảnh nhỏ", () => {
+  it("ảnh là carousel: đủ mọi ảnh trong HTML, chỉ có ảnh nhỏ, không nút mũi tên", () => {
     const p = props();
     (p.product as { images: { url: string; alt: string }[] }).images = [{ url: "https://x/1.webp", alt: "một" }, { url: "https://x/2.webp", alt: "hai" }];
     const el = mount(<ProductDetailView {...p} />);
     const car = el.querySelector('[aria-roledescription="carousel"]')!;
     expect(car.querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(2);
-    expect(car.textContent).toContain("Ảnh trước");
-    expect(car.textContent).toContain("Ảnh sau");
+    expect(car.textContent).not.toContain("Ảnh trước");
+    expect(car.textContent).not.toContain("Ảnh sau");
     expect(el.querySelectorAll('[aria-label^="Xem ảnh"]')).toHaveLength(2);
   });
 
@@ -195,7 +194,7 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(first.textContent).toBe("Nhắn Zalo hỏi giá lắp");
     expect(first.className).toContain("bg-primary");
     expect(second.textContent).toBe("Gửi bản vẽ");
-    expect(second.className).toContain("bg-secondary");
+    expect(second.className).not.toContain("bg-primary");
   });
 
   it("giá làm tròn nghìn như bản đang chạy", () => {
@@ -237,6 +236,16 @@ describe("trang chi tiết sản phẩm, giao diện mới (elc-temp#115)", () =
     expect(el.querySelector('a[href="/san-pham/ftkb35"]')?.textContent).toBe("1.5 HP");
     const acc = el.querySelector('[aria-label="Thiết bị đi kèm"]')!;
     expect(acc.textContent).toContain("RKB25ZVMV");
+  });
+
+  it("tương tự và đã xem dùng card sản phẩm: giá, Mua ngay, có hãng thì ghi hãng", () => {
+    viewed.items = [{ id: "r1", slug: "da-xem", name: "Máy đã xem", image: null, displayPrice: null }];
+    const related = [{ id: "s1", slug: "tuong-tu", name: "Máy tương tự", images: [], brand: { name: "LG" }, displayPrice: 5000000 }] as never;
+    const el = mount(<ProductDetailView {...props({ related })} />);
+    viewed.items = [];
+    const card = (slug: string) => el.querySelector(`a[href="/san-pham/${slug}"]`)!.closest("article")!.textContent;
+    expect(card("tuong-tu")).toBe("Chưa có ảnhLGMáy tương tự5.000.000đMua ngay");
+    expect(card("da-xem")).toBe("Chưa có ảnhMáy đã xemLiên hệ báo giáMua ngay");
   });
 
   it("khối không có dữ liệu thì không vẽ", () => {

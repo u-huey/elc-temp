@@ -1,6 +1,4 @@
-// Trang chi tiết sản phẩm, giao diện mới (elc-temp#115). Xếp theo mức của IA (design-system/ia/briefs/chi-tiet-san-pham.md): ảnh | mức 1 · mua và nhận máy | dịch vụ · thông số | mô tả · câu hỏi | đánh giá · máy tương tự · chia sẻ.
-// Khối không có dữ liệu thì không vẽ. Mọi chữ (thông số, mô tả, câu hỏi) nằm trong HTML kể cả khi đang gập.
-import { ArrowDown, ArrowRight } from "lucide-react"
+import { ArrowRight } from "lucide-react"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
@@ -10,8 +8,11 @@ import type { Review, ReviewAggregate } from "@/modules/review/domain"
 import type { Service } from "@/modules/service/domain/types"
 import { cn } from "@/shared/lib/utils"
 import { MonoLabel } from "@/shared/components/rex/patterns/mono-label"
-import { Pane } from "@/shared/components/rex/patterns/pane"
+import { ListingSection } from "@/shared/components/rex/patterns/listing-shell"
 import { ProductGallery } from "@/shared/components/rex/patterns/product-gallery"
+import { RelatedCards } from "@/shared/components/rex/patterns/related-cards"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/rex/ui/tabs"
+import { StickyWhenFits } from "@/shared/components/rex/patterns/sticky-when-fits"
 import { RevealMore } from "@/shared/components/rex/patterns/reveal-more"
 import { ShareButton } from "@/shared/components/rex/blocks/share-button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/components/rex/ui/accordion"
@@ -21,11 +22,9 @@ import { primaryImageUrl } from "@/shared/lib/image-asset"
 import { BuyAndReceive } from "./buy-and-receive"
 import { BuyBox, ProductDock } from "./buy-box"
 import { ModelCode } from "./model-code"
-import { vnd } from "./money"
 import { ProductCards } from "./product-cards"
 import { RecentlyViewed } from "./recently-viewed"
 import { Reviews } from "./reviews"
-import { ServiceCards } from "./service-cards"
 
 type Attribute = NonNullable<ProductWithRelations["attributeValues"]>[number]
 
@@ -50,7 +49,7 @@ function SpecTable({ caption, rows }: { caption: string; rows: Attribute[] }) {
       <TableCaption className="sr-only">{caption}</TableCaption>
       <TableBody>
         {rows.map((av) => (
-          <TableRow key={av.id} className="border-0 hover:bg-transparent">
+          <TableRow key={av.id} className="hover:bg-transparent">
             <TableHead scope="row" className="h-auto w-2/5 px-0 py-1.5 align-top font-normal whitespace-normal text-muted-foreground">{av.name}</TableHead>
             <TableCell className="px-0 py-1.5 text-right align-top whitespace-normal wrap-anywhere">{formatAttributeValue(av)}</TableCell>
           </TableRow>
@@ -60,19 +59,15 @@ function SpecTable({ caption, rows }: { caption: string; rows: Attribute[] }) {
   )
 }
 
-// Mức 1: hợp phòng không. Chỉ các thuộc tính trả lời câu đó, có thì hiện.
 const FIT_LABELS: Record<string, string> = {
   cong_suat_lam_lanh_btu: "Công suất",
   pham_vi_lam_lanh: "Phòng",
   luu_luong_cap_gio_tuoi: "Lưu lượng gió tươi",
 }
 
-// Dữ liệu diện tích đang lặp đơn vị ("Dưới 15 m2 (Từ 30 đến 45 m3)" + "m²"): ô mức 1 chỉ lấy phần diện tích,
-// bảng thông số vẫn hiện nguyên giá trị.
 function fitValue(av: Attribute): string {
   const text = av.valueText ?? ""
   if (av.code === "pham_vi_lam_lanh" && /m(2|²)/.test(text)) return text.split("(")[0].trim().replace(/m2/g, "m²")
-  // kW chỉ để ở bảng thông số, ô mức 1 giữ một con số BTU.
   return formatAttributeValue(av).replace(/\s*\(≈[^)]*\)/, "")
 }
 
@@ -82,13 +77,11 @@ export function ProductDetailView({ product, attributeGroups, description, relat
   const accessories = all.filter((a) => ACCESSORY_CODES.includes(a.code))
   const sku = (product.variants ?? []).find((v) => v.isDefault)?.sku
   const fit = Object.keys(FIT_LABELS).flatMap((code) => all.filter((a) => a.code === code))
-  // Ngựa (HP) không suy từ BTU: hãng đặt không đều, lấy đúng thuộc tính đã nhập (xem domain/attribute-format.ts).
   const hpRow = all.find((a) => a.code === "phan_khuc_hp")
   const hp = hpRow && formatAttributeValue(hpRow).replace(/\s*HP$/i, "")
   const highlights = (product.highlights ?? []).filter((h) => h.trim())
   const specs = (
     <div className="flex flex-col gap-6">
-      {/* mã thiết bị đã ở khối "Thiết bị đi kèm", không lặp lại trong bảng */}
       {attributeGroups.map((g) => ({ ...g, rows: g.rows.filter((r) => !ACCESSORY_CODES.includes(r.code)) })).filter((g) => g.rows.length > 0).map((g) => (
         <div key={g.label ?? "chung"} className="flex flex-col gap-2">
           {g.label && <MonoLabel as="h3">{g.label}</MonoLabel>}
@@ -99,104 +92,107 @@ export function ProductDetailView({ product, attributeGroups, description, relat
   )
 
   return (
-    <main data-surface="product" className="flex min-w-0 flex-col gap-1.5 p-1.5">
-      {/* Hàng 1: ảnh | mức 1 gồm hai ô xếp chồng (chọn máy, mua). */}
-      <div className="grid gap-1.5 lg:grid-cols-2">
-        <div className="flex min-w-0 flex-col justify-center rounded-xl bg-card p-6">
-          <ProductGallery images={product.images ?? []} alt={[product.name, product.brand?.name].filter(Boolean).join(" - ")} />
-        </div>
+    <main data-surface="product" className="flex min-w-0 flex-col">
+      <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col gap-6 px-4 py-6 md:px-6 md:py-8">
+        <Breadcrumb aria-label="Đường dẫn trang" className="min-w-0">
+          <BreadcrumbList className="flex-nowrap overflow-hidden text-xs whitespace-nowrap">
+            <BreadcrumbItem><BreadcrumbLink href="/san-pham">Sản phẩm</BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator>/</BreadcrumbSeparator>
+            <BreadcrumbItem className="min-w-0"><BreadcrumbLink href={`/san-pham/${category.slug}`} className="truncate">{category.name}</BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbItem className="sr-only"><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
 
-        <div data-column className="flex min-w-0 flex-col gap-1.5">
-          <BuyBox product={product}>
-          <Breadcrumb aria-label="Đường dẫn trang">
-            <BreadcrumbList className="text-xs">
-              <BreadcrumbItem><BreadcrumbLink href="/san-pham">Sản phẩm</BreadcrumbLink></BreadcrumbItem>
-              <BreadcrumbSeparator>/</BreadcrumbSeparator>
-              <BreadcrumbItem><BreadcrumbLink href={`/san-pham/${category.slug}`}>{category.name}</BreadcrumbLink></BreadcrumbItem>
-              <BreadcrumbItem className="sr-only"><BreadcrumbPage>{product.name}</BreadcrumbPage></BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-            <div className="flex min-w-0 flex-col items-start gap-4">
-              <div className="flex min-w-0 flex-col gap-1">
-                <h1 className={cn("text-2xl leading-snug tracking-tight text-balance lg:text-3xl wrap-break-word", product.nameAlign === "center" && "text-center", product.nameAlign === "right" && "text-right")}>{product.name}</h1>
-                {sku && <ModelCode code={sku} />}
-              </div>
-              {fit.length > 0 && (
-                <dl aria-label="Công suất và diện tích phù hợp" className="flex w-full flex-col gap-1 text-sm">
-                  {fit.map((av) => (
-                    <div key={av.id} className="flex gap-3">
-                      <dt className="w-24 shrink-0 text-muted-foreground">{FIT_LABELS[av.code]}</dt>
-                      <dd className="min-w-0 wrap-anywhere">{av.code === "cong_suat_lam_lanh_btu" && hp ? `${hp} ngựa · ${fitValue(av)}` : fitValue(av)}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {all.length > 0 && <a href="#thong-so" className="inline-flex min-h-6 items-center gap-1 text-sm transition-colors duration-fast hover:text-muted-foreground">Xem thông số<ArrowDown aria-hidden className="size-4" /></a>}
-            </div>
-          </BuyBox>
-        </div>
-      </div>
+        <div className="grid min-w-0 gap-y-8 lg:grid-cols-12 lg:gap-x-12 lg:gap-y-12">
+          <div className="min-w-0 lg:col-span-7">
+            <ProductGallery images={product.images ?? []} alt={[product.name, product.brand?.name].filter(Boolean).join(" - ")} />
+          </div>
 
-      {/* Hàng 2: mức 2, điều cần biết trước khi nhắn. */}
-      <div className="grid gap-1.5 md:grid-cols-2 md:*:only:col-span-2">
-        <BuyAndReceive brand={product.brand} />
-      {services.length > 0 && (
-        <Pane title="Lắp đặt và dịch vụ đi kèm" description="Nhắn Zalo để được khảo sát và báo giá đúng với nơi bạn lắp.">
-          <ServiceCards services={services} />
-        </Pane>
-      )}
-      </div>
-
-      <div id="thong-so" className="grid scroll-mt-20 gap-1.5 lg:grid-cols-2 lg:*:only:col-span-2">
-          {all.length > 0 && (
-            <Pane title="Thông số đầy đủ">
-              {accessories.length > 0 && (
-                <div role="group" aria-label="Thiết bị đi kèm" className="flex flex-col gap-2">
-                  <MonoLabel as="h3">Thiết bị đi kèm</MonoLabel>
-                  <SpecTable caption="Thiết bị đi kèm" rows={accessories} />
+          <StickyWhenFits data-column className="min-w-0 lg:top-20 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
+            <BuyBox product={product}>
+              <div className="flex min-w-0 flex-col items-start gap-4">
+                <div className="flex min-w-0 flex-col gap-1">
+                  <h1 className={cn("text-2xl leading-snug tracking-tight text-balance wrap-break-word lg:text-3xl", product.nameAlign === "center" && "text-center", product.nameAlign === "right" && "text-right")}>{product.name}</h1>
+                  {sku && <ModelCode code={sku} />}
                 </div>
-              )}
-              {all.length > LONG_TABLE ? <RevealMore>{specs}</RevealMore> : specs}
-            </Pane>
+                {fit.length > 0 && (
+                  <dl aria-label="Công suất và diện tích phù hợp" className="flex w-full flex-col gap-1 text-sm">
+                    {fit.map((av) => (
+                      <div key={av.id} className="flex gap-3">
+                        <dt className="w-24 shrink-0 text-muted-foreground">{FIT_LABELS[av.code]}</dt>
+                        <dd className="min-w-0 wrap-anywhere">{av.code === "cong_suat_lam_lanh_btu" && hp ? `${hp} ngựa · ${fitValue(av)}` : fitValue(av)}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            </BuyBox>
+          </StickyWhenFits>
+
+          <div className="flex min-w-0 flex-col gap-12 lg:col-span-7">
+            {(all.length > 0 || description || highlights.length > 0) && (
+              <div id="thong-so" className="scroll-mt-20">
+                <Tabs defaultValue={all.length > 0 ? "specs" : "description"} className="gap-4">
+                  <TabsList aria-label="Thông tin sản phẩm" className="self-center">
+                    {all.length > 0 && <TabsTrigger value="specs">Thông số đầy đủ</TabsTrigger>}
+                    {(description || highlights.length > 0) && <TabsTrigger value="description">Mô tả chi tiết</TabsTrigger>}
+                  </TabsList>
+                  {all.length > 0 && (
+                    <TabsContent value="specs" keepMounted className="flex min-w-0 flex-col gap-4 text-base">
+                      <h2 className="sr-only">Thông số đầy đủ</h2>
+                      {accessories.length > 0 && (
+                        <div role="group" aria-label="Thiết bị đi kèm" className="flex flex-col gap-2">
+                          <MonoLabel as="h3">Thiết bị đi kèm</MonoLabel>
+                          <SpecTable caption="Thiết bị đi kèm" rows={accessories} />
+                        </div>
+                      )}
+                      {all.length > LONG_TABLE ? <RevealMore>{specs}</RevealMore> : specs}
+                    </TabsContent>
+                  )}
+                  {(description || highlights.length > 0) && (
+                    <TabsContent value="description" keepMounted className="flex min-w-0 flex-col gap-4 text-base">
+                      <h2 className="sr-only">Mô tả chi tiết</h2>
+                      {highlights.length > 0 && <ul className="list-disc pl-4 text-sm">{highlights.map((h) => <li key={h}>{h}</li>)}</ul>}
+                      {description && <RevealMore>{description}</RevealMore>}
+                    </TabsContent>
+                  )}
+                </Tabs>
+              </div>
+            )}
+            <BuyAndReceive brand={product.brand} />
+            {services.length > 0 && (
+              <ListingSection title="Lắp đặt và dịch vụ đi kèm">
+                <RelatedCards items={services.map((v) => { const src = primaryImageUrl(v.images); return { id: v.id, href: `/dich-vu/${v.slug}`, title: v.title, heading: true, image: src ? { src, alt: v.title } : null, summary: v.description } })} />
+              </ListingSection>
+            )}
+            {faqs.length > 0 && (
+              <ListingSection title="Câu hỏi thường gặp">
+                <Accordion>
+                  {faqs.map((f) => (
+                    <AccordionItem key={f.id} value={f.id}>
+                      <AccordionTrigger className="py-3 transition-colors duration-fast hover:text-muted-foreground hover:no-underline">{f.question}</AccordionTrigger>
+                      <AccordionContent keepMounted className="whitespace-pre-line text-muted-foreground">{f.answer}</AccordionContent>
+                    </AccordionItem>
+                  ))}
+                </Accordion>
+              </ListingSection>
+            )}
+            <ListingSection title="Đánh giá">
+              <Reviews productId={product.id} productName={product.name} reviews={reviews} aggregate={aggregate} />
+            </ListingSection>
+          </div>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-12 pt-6">
+          {related.length > 0 && (
+            <ListingSection title="Sản phẩm tương tự" action={<Link href={`/san-pham/${category.slug}`} className="inline-flex shrink-0 items-center gap-1 text-sm transition-colors duration-fast hover:text-muted-foreground">Xem tất cả<ArrowRight aria-hidden className="size-4" /></Link>}>
+              <ProductCards products={related.slice(0, 4)} />
+            </ListingSection>
           )}
-          {(description || highlights.length > 0) && (
-            <Pane title="Mô tả chi tiết">
-              {highlights.length > 0 && <ul className="list-disc pl-4 text-sm">{highlights.map((h) => <li key={h}>{h}</li>)}</ul>}
-              {description && <RevealMore>{description}</RevealMore>}
-            </Pane>
-          )}
+          <RecentlyViewed productId={product.id} />
+          <ShareButton url={shareUrl} title={product.name} label="Chia sẻ sản phẩm này" />
+        </div>
       </div>
-
-      <div className="grid gap-1.5 lg:grid-cols-2 lg:*:only:col-span-2">
-        {faqs.length > 0 && (
-          <Pane title="Câu hỏi thường gặp">
-            <Accordion>
-              {faqs.map((f) => (
-                <AccordionItem key={f.id} value={f.id} className="not-last:border-b-0">
-                  <AccordionTrigger className="py-3 transition-colors duration-fast hover:text-muted-foreground hover:no-underline">{f.question}</AccordionTrigger>
-                  {/* keepMounted: câu trả lời luôn nằm trong HTML cho Google đọc */}
-                  <AccordionContent keepMounted className="whitespace-pre-line text-muted-foreground">{f.answer}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </Pane>
-        )}
-          <Pane title="Đánh giá">
-            <Reviews productId={product.id} productName={product.name} reviews={reviews} aggregate={aggregate} />
-          </Pane>
-      </div>
-
-      {related.length > 0 && (
-        <Pane title="Sản phẩm tương tự" action={<Link href={`/san-pham/${category.slug}`} className="inline-flex shrink-0 items-center gap-1 text-sm transition-colors duration-fast hover:text-muted-foreground">Xem tất cả<ArrowRight aria-hidden className="size-4" /></Link>}>
-          <ProductCards items={related.slice(0, 4).map((p) => ({ id: p.id, slug: p.slug, name: p.name, image: primaryImageUrl(p.images) || null, price: p.displayPrice ? vnd(p.displayPrice) : "Liên hệ báo giá" }))} />
-        </Pane>
-      )}
-
-      <div className="rounded-xl bg-card px-6">
-        <ShareButton url={shareUrl} title={product.name} label="Chia sẻ sản phẩm này" className="border-0" />
-      </div>
-
-      <RecentlyViewed productId={product.id} />
       <ProductDock product={product} />
     </main>
   )

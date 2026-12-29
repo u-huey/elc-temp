@@ -6,7 +6,10 @@ import { MediaCard } from "@/shared/components/rex/patterns/media-card";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 
-export function ProductCardRex({ product, priority = false, action }: { product: ProductWithRelations; priority?: boolean; action?: ReactNode }) {
+export type ProductCardData = Pick<ProductWithRelations, "id" | "slug" | "name" | "images"> &
+  Partial<Pick<ProductWithRelations, "displayPrice" | "displayStockStatus" | "brand" | "variants" | "defaultVariantId">>;
+
+export function ProductCardRex({ product, priority = false, action, fullTitle }: { product: ProductCardData; priority?: boolean; action?: ReactNode; fullTitle?: boolean }) {
   const price = resolveProductDisplayPrice(product);
   const variant = resolveDefaultVariant(product);
   const discount = variant?.discountPercent ?? 0;
@@ -16,6 +19,7 @@ export function ProductCardRex({ product, priority = false, action }: { product:
     <MediaCard
       heading
       product
+      fullTitle={fullTitle}
       href={`/san-pham/${product.slug}`}
       title={product.name}
       image={image ? { src: image, alt: product.images[0]?.alt || `${product.name} chính hãng tại Điện máy ELC` } : null}

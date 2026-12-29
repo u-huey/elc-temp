@@ -1,15 +1,16 @@
-import { MediaCard } from "@/shared/components/rex/patterns/media-card"
+import { BuyNowButton } from "@/shared/components/organisms/layout/user/buy-now-button"
+import { ProductCardRex, type ProductCardData } from "@/shared/components/rex/product-list/product-card-rex"
 
-export function ProductCards({ items }: { items: { id: string; slug: string; name: string; image: string | null; price: string }[] }) {
+export function ProductCards({ products }: { products: ProductCardData[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
-      {items.map((item) => (
-        <li key={item.id} className="min-w-0">
-          <MediaCard product href={`/san-pham/${item.slug}`} title={item.name} image={item.image ? { src: item.image, alt: "" } : null} sizes="(min-width: 1024px) 25vw, 50vw">
-            <span className="mt-auto font-mono text-xs text-muted-foreground">{item.price}</span>
-          </MediaCard>
-        </li>
-      ))}
-    </ul>
+    <div className="@container">
+      <ul className="grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-4 md:gap-y-6 @min-[40rem]:grid-cols-4">
+        {products.map((product) => (
+          <li key={product.id} className="min-w-0">
+            <ProductCardRex fullTitle product={product} action={<BuyNowButton productId={product.id} productName={product.name} className="w-full" />} />
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

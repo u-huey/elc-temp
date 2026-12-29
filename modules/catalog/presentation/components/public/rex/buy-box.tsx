@@ -12,12 +12,11 @@ import { Button, buttonVariants } from "@/shared/components/rex/ui/button"
 import { useContacts } from "@/shared/providers/contact-provider"
 import { useProductFloating } from "@/shared/providers/product-floating-provider"
 import { cn } from "@/shared/lib/utils"
+import { CapacityRail } from "./capacity-rail"
 import { vnd } from "./money"
 
 const STOCK_LABEL: Record<string, string> = { out_of_stock: "Hết hàng", contact: "Liên hệ", coming_soon: "Sắp về" }
 
-// Hai ô của mức 1: chọn máy (nội dung nhận diện do trang đưa vào, cộng công suất, điện áp) và mua (giá, nút).
-// Chung một component vì lựa chọn ở ô trên đổi giá ở ô dưới.
 export function BuyBox({ product, children }: { product: ProductWithRelations; children: ReactNode }) {
   const sellable = (product.variants ?? []).filter((v) => v.isStandalone)
   const [selectedId, setSelectedId] = useState<string | undefined>()
@@ -27,19 +26,13 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
   const stock = variant && variant.stockStatus !== VARIANT_STOCK_STATUS.IN_STOCK ? toLegacyStockStatusForBadge(variant.stockStatus) : null
 
   return (
-    <>
-      <div className="flex min-w-0 flex-col gap-6 rounded-xl bg-card p-6">
+    <div className="flex min-w-0 flex-col gap-6 lg:overflow-hidden lg:rounded-xl lg:bg-card">
+      <div className="flex min-w-0 flex-col gap-6 lg:p-6 lg:pb-0">
       {children}
       {siblings.length > 1 && (
         <nav aria-label="Công suất" className="flex flex-col gap-2">
           <MonoLabel>Đổi công suất</MonoLabel>
-          <ul className="flex flex-wrap gap-1">
-            {siblings.map((s) => (
-              <li key={s.id}>
-                <Link href={`/san-pham/${s.slug}`} aria-current={s.isCurrent ? "page" : undefined} className={buttonVariants({ size: "sm", variant: s.isCurrent ? "default" : "secondary" })}>{s.capacityLabel}</Link>
-              </li>
-            ))}
-          </ul>
+          <CapacityRail siblings={siblings} />
         </nav>
       )}
 
@@ -61,7 +54,7 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
 
       </div>
 
-      <div data-pane="gia" className="flex min-w-0 flex-col gap-4 rounded-xl bg-card p-6 lg:flex-1">
+      <div data-pane="gia" className="flex min-w-0 flex-col gap-4 rounded-xl bg-muted p-4 lg:mx-2 lg:mb-2">
       <div className="flex flex-col gap-2">
         <MonoLabel>Giá máy</MonoLabel>
         <p className={cn("text-4xl tracking-tight", price > 0 && "font-mono tabular-nums")}>{price > 0 ? vnd(price) : "Liên hệ báo giá"}</p>
@@ -83,13 +76,12 @@ export function BuyBox({ product, children }: { product: ProductWithRelations; c
         )}
       </div>
 
-      {/* Dưới lg đã có hai nút dính ở đáy, không lặp trong ô. */}
-      <div className="mt-auto hidden gap-2 lg:grid lg:grid-cols-2">
+      <div className="hidden flex-col gap-2 lg:flex">
         <ZaloProductButton product={product} label="Nhắn Zalo hỏi giá lắp" />
-        <Link href="/form" prefetch={false} className={buttonVariants({ size: "lg", variant: "secondary" })}>Gửi bản vẽ</Link>
+        <Link href="/form" prefetch={false} className={cn(buttonVariants({ size: "lg", variant: "outline" }), "border-foreground/20 bg-transparent shadow-none")}>Gửi bản vẽ</Link>
       </div>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -106,7 +98,6 @@ function ZaloProductButton({ product, label = "Nhắn Zalo", className }: { prod
   )
 }
 
-/** Điện thoại và tablet: hai nút luôn trong tầm tay ở đáy (brief mục 9); ẩn nút nổi của khung public để khỏi chồng nhau. */
 export function ProductDock({ product }: { product: ProductWithRelations }) {
   const { setActive } = useProductFloating()
   useEffect(() => {

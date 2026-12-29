@@ -2,12 +2,10 @@
 
 import { useEffect } from "react"
 
-import { formatPrice } from "@/modules/catalog/domain"
 import { ProductCards } from "./product-cards"
 import { useRecentlyViewed } from "@/shared/hooks/use-recently-viewed"
-import { Pane } from "@/shared/components/rex/patterns/pane"
+import { ListingSection } from "@/shared/components/rex/patterns/listing-shell"
 
-/** Ghi lượt xem này rồi hiện các máy khách đã xem; chưa có thì không vẽ gì. */
 export function RecentlyViewed({ productId }: { productId: string }) {
   const { items, trackView } = useRecentlyViewed()
   useEffect(() => {
@@ -17,8 +15,8 @@ export function RecentlyViewed({ productId }: { productId: string }) {
   const others = items.filter((i) => i.id !== productId)
   if (others.length === 0) return null
   return (
-    <Pane title="Đã xem gần đây">
-      <ProductCards items={others.slice(0, 4).map((i) => ({ id: i.id, slug: i.slug, name: i.name, image: i.image ?? null, price: i.displayPrice ? formatPrice(i.displayPrice) : "Liên hệ báo giá" }))} />
-    </Pane>
+    <ListingSection title="Đã xem gần đây">
+      <ProductCards products={others.slice(0, 4).map((i) => ({ id: i.id, slug: i.slug, name: i.name, images: i.image ? [{ url: i.image }] : [], displayPrice: i.displayPrice }))} />
+    </ListingSection>
   )
 }

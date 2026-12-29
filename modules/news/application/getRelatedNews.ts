@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 
+import { firstUnique, newestFirst, rankByLabels } from "@/modules/topic-label/application/rank";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 
 import type { News } from "../domain";
@@ -9,7 +10,7 @@ import { normalize, topicsOf } from "./newsTopic";
 
 const LIMIT = 3;
 
-export type NewsCard = Pick<News, "id" | "slug" | "title" | "images" | "createdAt"> & { topicId?: string };
+export type NewsCard = Pick<News, "id" | "slug" | "title" | "images" | "createdAt" | "topicLabels"> & { topicId?: string };
 
 const FILLER = new Set("và là gì của có cho khi tại sao vì nào thế không như các những để hay đang được bao nhiêu một trong cần với nên bạn".split(" "));
 
@@ -30,20 +31,21 @@ export function pickRelatedNews(currentId: string, cards: NewsCard[]): NewsCard[
     const shared = own.filter((t) => current.has(t)).reduce((sum, t) => sum + rarity(t), 0);
     return shared && shared / Math.sqrt(own.reduce((sum, t) => sum + rarity(t), 0));
   };
-  return cards
-    .filter((c) => c.id !== currentId)
+  const others = cards.filter((c) => c.id !== currentId);
+  const labels = cards.find((c) => c.id === currentId)?.topicLabels ?? [];
+  const byWords = others
     .map((card) => ({ card, score: overlap(card) }))
     .sort((a, b) => b.score - a.score || b.card.createdAt.localeCompare(a.card.createdAt))
-    .slice(0, LIMIT)
     .map((r) => r.card);
+  return firstUnique(LIMIT, rankByLabels(labels, newestFirst(others), (c) => c.topicLabels ?? []), byWords);
 }
 
 const getNewsCards = unstable_cache(
   async (): Promise<NewsCard[]> => {
     const [news, topics] = await Promise.all([getNewsAction({ isPublished: true }).then(unwrapActionResult), getTopics()]);
     return news.map((n) => {
-      const { id, slug, title, images, createdAt } = n;
-      return { id, slug, title, images, createdAt, topicId: topicsOf(n, topics)[0]?.id };
+      const { id, slug, title, images, createdAt, topicLabels } = n;
+      return { id, slug, title, images, createdAt, topicLabels, topicId: topicsOf(n, topics)[0]?.id };
     });
   },
   ["news-cards"],

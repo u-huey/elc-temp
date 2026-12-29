@@ -1,4 +1,5 @@
 import { getProjectsAction } from "@/modules/project/presentation/actions";
+import { firstUnique, newestFirst, rankByLabels } from "@/modules/topic-label/application/rank";
 import { DetailSection } from "@/shared/components/rex/patterns/detail-section";
 import { RelatedCards } from "@/shared/components/rex/patterns/related-cards";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
@@ -6,6 +7,7 @@ import { primaryImageUrl } from "@/shared/lib/image-asset";
 interface RelatedProjectsProps {
   projectTypeId: string | null;
   currentProjectId: string;
+  topicLabels?: string[];
   limit?: number;
 }
 
@@ -16,6 +18,7 @@ interface RelatedProjectsProps {
 export async function RelatedProjects({
   projectTypeId,
   currentProjectId,
+  topicLabels = [],
   limit = 3,
 }: RelatedProjectsProps) {
   // Uu tien cac du an cung loai cong trinh.
@@ -31,13 +34,18 @@ export async function RelatedProjects({
     pool = all.filter((p) => p.id !== currentProjectId);
   }
 
-  const related = pool
-    .sort((a, b) => {
-      if (a.isFeatured && !b.isFeatured) return -1;
-      if (!a.isFeatured && b.isFeatured) return 1;
-      return a.orderIndex - b.orderIndex;
-    })
-    .slice(0, limit);
+  const published = topicLabels.length > 0 ? (await getProjectsAction({ isPublished: true })).data : [];
+  const matches = rankByLabels(
+    topicLabels,
+    newestFirst(published.filter((p) => p.id !== currentProjectId)),
+    (p) => p.topicLabels ?? [],
+  );
+  const usual = pool.sort((a, b) => {
+    if (a.isFeatured && !b.isFeatured) return -1;
+    if (!a.isFeatured && b.isFeatured) return 1;
+    return a.orderIndex - b.orderIndex;
+  });
+  const related = firstUnique(limit, matches, usual);
 
   if (related.length === 0) return null;
 

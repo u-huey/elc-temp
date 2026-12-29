@@ -15,6 +15,12 @@ vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <i
 vi.mock("@/modules/event", () => ({ TrackView: () => null }));
 vi.mock("@/modules/inquiry", () => ({ trackContactClick: () => {} }));
 vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQAccordion: () => null }));
+const projects = vi.hoisted(() => vi.fn(async (options?: { serviceSlug?: string }) => ({
+  data: options?.serviceSlug === "thi-cong-vrv"
+    ? [{ id: "p1", slug: "villa-mr-vuong", title: "Công trình Villa", images: [{ url: "/images/villa.webp", alt: "Dàn nóng tại Villa" }] }]
+    : [],
+})));
+vi.mock("@/modules/project/presentation/actions", () => ({ getProjectsAction: projects }));
 vi.mock("@/modules/service/presentation/actions", () => ({
   getPublishedServicesByLineAction: async () => [{ line: "thi-cong", services: [svc] }],
   getServicesAction: async () => ({ data: [svc] }),
@@ -58,5 +64,17 @@ describe("/dich-vu", () => {
     expect(el.textContent).toContain("Nội dung bài");
     expect(el.innerHTML).toContain("BreadcrumbList");
     expect(el.querySelectorAll("h1")).toHaveLength(1);
+  });
+  it("chi tiết: hiện công trình đã gắn dịch vụ, có ảnh và liên kết", async () => {
+    const el = mount(await ServiceSlugPage({ params: Promise.resolve({ slug: "thi-cong-vrv" }) }));
+    expect(projects).toHaveBeenCalledWith({ isPublished: true, serviceSlug: "thi-cong-vrv", limit: 6 });
+    expect(el.textContent).toContain("Công trình đã thực hiện");
+    expect(el.querySelector('a[href="/du-an/villa-mr-vuong"]')).not.toBeNull();
+    expect(el.querySelector('img[alt="Dàn nóng tại Villa"]')).not.toBeNull();
+  });
+  it("chi tiết: không có công trình thì không có mục", async () => {
+    projects.mockResolvedValueOnce({ data: [] });
+    const el = mount(await ServiceSlugPage({ params: Promise.resolve({ slug: "thi-cong-vrv" }) }));
+    expect(el.textContent).not.toContain("Công trình đã thực hiện");
   });
 });

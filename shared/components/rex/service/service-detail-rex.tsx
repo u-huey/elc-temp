@@ -1,5 +1,6 @@
 import { TrackView } from "@/modules/event";
 import type { FAQ } from "@/modules/faq/domain/types";
+import type { ProjectWithCategory } from "@/modules/project/domain/types";
 import { SERVICE_LINES } from "@/modules/service/domain/line";
 import type { ServiceWithRelations } from "@/modules/service/domain/types";
 import { ServiceDirectorCard } from "@/shared/components/rex/blocks/service-director-card";
@@ -14,6 +15,7 @@ import { MonoLabel } from "@/shared/components/rex/patterns/mono-label";
 import { RelatedCards } from "@/shared/components/rex/patterns/related-cards";
 import type { DirectoryGroup } from "@/shared/components/rex/patterns/site-directory";
 import { mapServiceToCardData } from "@/modules/service/domain/mappers";
+import { primaryImageUrl } from "@/shared/lib/image-asset";
 import type { TocItem } from "@/shared/lib/doc-toc";
 import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema";
 import { AskSubject } from "@/shared/providers/ask-subject-provider";
@@ -22,6 +24,7 @@ export function ServiceDetailRex({
   service,
   faqs,
   related,
+  projects = [],
   body = { html: "", toc: [] },
   directory,
   current,
@@ -29,6 +32,7 @@ export function ServiceDetailRex({
   service: ServiceWithRelations;
   faqs: FAQ[];
   related: ServiceWithRelations[];
+  projects?: ProjectWithCategory[];
   body?: { html: string; toc: TocItem[] };
   directory: DirectoryGroup[];
   current: string;
@@ -87,6 +91,21 @@ export function ServiceDetailRex({
         current={current}
         after={
           <>
+            {projects.length > 0 && (
+              <DetailSection title="Công trình đã thực hiện">
+                <RelatedCards
+                  items={projects.map((project) => {
+                    const src = primaryImageUrl(project.images);
+                    return {
+                      id: project.id,
+                      href: `/du-an/${project.slug}`,
+                      title: project.title,
+                      image: src ? { src, alt: project.images.find((i) => i.url === src)?.alt || project.title } : null,
+                    };
+                  })}
+                />
+              </DetailSection>
+            )}
             <FaqPane faqs={faqs} flat />
             <DetailSection title="Người đại diện ELC">
               <ServiceDirectorCard />

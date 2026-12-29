@@ -111,3 +111,34 @@ describe("Bộ lọc sản phẩm", () => {
     expect(Object.fromEntries(query)).toEqual({ sort_by: "price_asc", min_price: "10000000", max_price: "20000000", attr_phan_khuc_hp: expect.stringMatching(/HP$/) });
   });
 });
+
+describe("Bộ lọc khi đã áp dụng", () => {
+  const show = async (props: Partial<Parameters<typeof ProductFilterDialogButton>[0]>) => {
+    await act(async () => {
+      root.render(<ProductFilterDialogButton brands={[]} price={price} attributes={attributes} totalCount={59} {...props} />);
+    });
+  };
+  const noFacets = { price: { min: 0, max: 0, buckets: [] }, attributes: [], totalCount: 0 };
+
+  it("trang ra 0 kết quả vẫn đếm được lựa chọn và xóa được", async () => {
+    await show({ ...noFacets, currentMinPrice: "10000000", currentMaxPrice: "20000000", currentAttrTokens: { phan_khuc_hp: ["1 HP"] } });
+    expect(button(/^Lọc/)?.textContent).toBe("Lọc (2)");
+    await click(button(/^Lọc/));
+    expect(button(/^Xóa lọc$/)?.disabled).toBe(false);
+  });
+
+  it("không đếm thuộc tính mà trang đã khóa sẵn", async () => {
+    await show({ ...noFacets, lockedCode: "phan_khuc_hp", currentAttrTokens: { phan_khuc_hp: ["1 HP"] } });
+    expect(button(/^Lọc/)?.textContent).toBe("Lọc");
+  });
+
+  it("bỏ rồi chọn lại cùng giá trị thì vẫn là chưa đổi", async () => {
+    await show({ currentAttrTokens: { phan_khuc_hp: ["1 HP", "2 HP"] } });
+    await click(button(/^Lọc/));
+    const first = () => [...document.querySelectorAll("label")].find((l) => l.textContent?.startsWith("1 HP"))?.querySelector('[role="checkbox"]');
+    await click(first() ?? undefined);
+    expect(button(/^Áp dụng$/)).toBeDefined();
+    await click(first() ?? undefined);
+    expect(button(/^Xem 59 sản phẩm$/)).toBeDefined();
+  });
+});

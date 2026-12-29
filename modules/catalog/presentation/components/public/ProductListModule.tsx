@@ -119,6 +119,7 @@ export async function ProductListModule({
             currentAttrTokens={currentAttrTokens}
             currentAttrRanges={currentAttrRanges}
             totalCount={totalCount}
+            lockedCode={entity.type === "hp_page" ? entity.data.attributeCode : null}
           />
           <ProductSortSelect />
         </>

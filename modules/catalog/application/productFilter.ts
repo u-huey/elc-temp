@@ -100,3 +100,22 @@ export function filterParams(current: string, draft: FilterDraft): string {
   }
   return params.toString();
 }
+
+export function countSelected(draft: FilterDraft, lockedCode?: string | null): number {
+  const tokens = Object.entries(draft.tokens).filter(([code]) => code !== lockedCode);
+  return (
+    draft.brandIds.length +
+    Number(draft.price.some(Boolean)) +
+    tokens.reduce((sum, [, values]) => sum + values.length, 0) +
+    Object.values(draft.ranges).filter((range) => range.some(Boolean)).length
+  );
+}
+
+export function sameFilter(a: FilterDraft, b: FilterDraft): boolean {
+  const canonical = (draft: FilterDraft) =>
+    [...new URLSearchParams(filterParams("", draft))]
+      .map(([key, value]) => `${key}=${value.split(",").sort().join(",")}`)
+      .sort()
+      .join("&");
+  return canonical(a) === canonical(b);
+}

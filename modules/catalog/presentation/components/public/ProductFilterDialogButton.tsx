@@ -5,10 +5,11 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import {
+  countSelected,
   EMPTY_DRAFT,
   filterParams,
   filterSections,
-  selectedCount,
+  sameFilter,
   type FilterDraft,
   type Range,
 } from "@/modules/catalog/application/productFilter";
@@ -48,6 +49,7 @@ export interface ProductFilterDialogButtonProps {
   currentAttrTokens?: Record<string, string[]>;
   currentAttrRanges?: Record<string, Range>;
   totalCount: number;
+  lockedCode?: string | null;
 }
 
 export function ProductFilterDialogButton({
@@ -61,6 +63,7 @@ export function ProductFilterDialogButton({
   currentAttrTokens = {},
   currentAttrRanges = {},
   totalCount,
+  lockedCode,
 }: ProductFilterDialogButtonProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -77,11 +80,10 @@ export function ProductFilterDialogButton({
   };
   const [draft, setDraft] = useState(applied);
   const sections = filterSections({ price, brands: showBrandFacet ? brands : [], attributes }, applied, totalCount);
-  const countSelected = (value: FilterDraft) => sections.reduce((sum, section) => sum + selectedCount(section, value), 0);
-  const appliedCount = countSelected(applied);
-  const draftCount = countSelected(draft);
+  const appliedCount = countSelected(applied, lockedCode);
+  const draftCount = countSelected(draft, lockedCode);
   const query = searchParams.toString();
-  const unchanged = filterParams(query, draft) === filterParams(query, applied);
+  const unchanged = sameFilter(draft, applied);
 
   const handleOpenChange = (next: boolean) => {
     if (next) setDraft(applied);

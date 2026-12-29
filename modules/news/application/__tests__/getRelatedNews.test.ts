@@ -47,3 +47,10 @@ describe("bài đã gán nhãn", () => {
     expect(pickRelatedNews("loi-lg", all).map((n) => n.id)).toEqual(["nuoc", "remote-lg", "loi-toshiba"]);
   });
 });
+
+describe("bài bằng điểm nhãn", () => {
+  it("trùng từ đặc trưng trong tiêu đề đứng trước bài mới hơn", () => {
+    const all = cards.map((c) => ({ ...c, topicLabels: c.id === "nuoc" ? [] : ["chu-de:ve-sinh-bao-tri"] }));
+    expect(pickRelatedNews("loi-lg", all).map((n) => n.id).slice(0, 2)).toEqual(["remote-lg", "loi-toshiba"]);
+  });
+});

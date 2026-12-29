@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { News } from "../../domain";
 
-const product = (id: string, status = "published") => ({ id, slug: id, status, createdAt: "2026-01-01" });
+const product = (id: string, status = "published", createdAt = "2026-01-01", topicLabels: string[] = []) => ({ id, slug: id, status, createdAt, topicLabels });
 const filters: { categoryIds?: string[]; brandIds?: string[] }[] = [];
 let inCategory: ReturnType<typeof product>[] = [];
 const bySlug = new Map<string, ReturnType<typeof product>>();
@@ -111,5 +111,20 @@ describe("bài đã gán nhãn", () => {
   it("lấy hệ và hãng theo nhãn thay vì đoán từ tiêu đề", async () => {
     await getNewsProducts({ ...news("Máy lạnh treo tường Daikin"), topicLabels: ["he:at", "hang:lg"] });
     expect(filters.find((f) => f.categoryIds)).toMatchObject({ categoryIds: ["c-at"], brandIds: ["lg"] });
+  });
+});
+
+describe("nhãn chủ đề trên sản phẩm", () => {
+  const both = { ...news("Máy lạnh treo tường hay máy lạnh âm trần?"), topicLabels: ["chu-de:chon-mua"] };
+  const ids = async () => (await getNewsProducts(both)).products.map((p) => p.id);
+
+  it("vẫn xen kẽ các loại máy, sản phẩm trùng nhãn đứng đầu loại của nó", async () => {
+    inCategory = ["a", "b", "c", "d"].map((id) => product(id, "published", "2026-01-01", id === "c" ? ["chu-de:chon-mua"] : []));
+    expect(await ids()).toEqual(["c", "at-c", "a", "at-a", "b", "at-b"]);
+  });
+
+  it("bằng điểm thì giữ thứ tự danh mục, không xếp lại theo ngày", async () => {
+    inCategory = ["a", "b", "c", "d"].map((id, i) => product(id, "published", `2026-01-0${i + 1}`, ["chu-de:chon-mua"]));
+    expect(await ids()).toEqual(["a", "at-a", "b", "at-b", "c", "at-c"]);
   });
 });

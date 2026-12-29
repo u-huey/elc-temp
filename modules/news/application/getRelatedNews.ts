@@ -1,6 +1,6 @@
 import { unstable_cache } from "next/cache";
 
-import { firstUnique, newestFirst, rankByLabels } from "@/modules/topic-label/application/rank";
+import { firstUnique, rankByLabels } from "@/modules/topic-label/application/rank";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 
 import type { News } from "../domain";
@@ -37,7 +37,7 @@ export function pickRelatedNews(currentId: string, cards: NewsCard[]): NewsCard[
     .map((card) => ({ card, score: overlap(card) }))
     .sort((a, b) => b.score - a.score || b.card.createdAt.localeCompare(a.card.createdAt))
     .map((r) => r.card);
-  return firstUnique(LIMIT, rankByLabels(labels, newestFirst(others), (c) => c.topicLabels ?? []), byWords);
+  return firstUnique(LIMIT, rankByLabels(labels, byWords, (c) => c.topicLabels ?? []), byWords);
 }
 
 const getNewsCards = unstable_cache(

@@ -8,7 +8,8 @@ Gợi ý đang đoán từ chữ trong tiêu đề và loại công trình, ngư
 ## Quyết định
 1. Sản phẩm, dự án, tin, dịch vụ có `topic_labels`: `he:`, `hang:`, `chu-de:`, `khong-gian:`. Từ vựng ở `elc-go/internal/platform/topiclabel`.
 2. Sản phẩm suy `he:`, `hang:` từ danh mục và thương hiệu; dịch vụ suy `he:` từ danh mục đã chọn.
-3. Xếp theo tổng điểm nhãn trùng: hệ 8, hãng 4, chủ đề 2, không gian 1; bằng điểm thì mới trước. Riêng dịch vụ ở trang sản phẩm giữ thứ tự đã sắp.
+3. Xếp theo tổng điểm nhãn trùng: hệ 8 (trùng nhiều hệ vẫn tính một lần), chủ đề 4, hãng 2, không gian 1.
+   Bằng điểm: bài tin xếp theo độ trùng từ đặc trưng của tiêu đề rồi mới đến ngày; sản phẩm trong bài tin giữ thứ tự danh mục và xen kẽ loại máy; dự án, dịch vụ mới trước; dịch vụ ở trang sản phẩm giữ thứ tự đã sắp.
 4. Không có nhãn trùng thì theo luật cũ; thiếu chỗ thì lấp bằng luật cũ.
 5. Lưu tin, dự án, dịch vụ chưa có nhãn thì điền sẵn bằng luật; người sửa được.
 

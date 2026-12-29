@@ -5,9 +5,14 @@ import { firstUnique, labelScore, newestFirst, rankByLabels, systemLabels } from
 describe("xếp theo nhãn", () => {
   const current = ["he:may-lanh", "hang:daikin", "chu-de:ma-loi", "khong-gian:nha-o"];
 
-  it("hệ nặng hơn hãng, hãng hơn chủ đề, chủ đề hơn không gian", () => {
+  it("hệ nặng hơn chủ đề, chủ đề hơn hãng, hãng hơn không gian", () => {
     const scores = current.map((label) => labelScore(current, [label]));
-    expect(scores).toEqual([8, 4, 2, 1]);
+    expect(scores).toEqual([8, 2, 4, 1]);
+  });
+
+  it("trùng nhiều hệ vẫn chỉ tính một lần", () => {
+    const many = ["he:treo-tuong", "he:am-tran", "he:giau-tran"];
+    expect(labelScore(many, many)).toBe(8);
   });
 
   it("bỏ mục không trùng, giữ thứ tự mới trước khi bằng điểm", () => {

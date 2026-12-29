@@ -15,6 +15,8 @@ import { removedMessage } from "@/modules/change/application/doneMessage";
 import { ProductFaqPane } from "@/modules/faq/presentation/components/product-faq-pane";
 import { ShortTitleField } from "@/shared/components/rex/patterns/short-title-field";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
+import { BRAND, SPACE, TOPIC } from "@/modules/topic-label/domain";
+import { TopicLabelsPane } from "@/modules/topic-label/presentation/components/topic-labels-pane";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
 import {
@@ -397,6 +399,7 @@ export function ServiceEditor({
             <ServiceImagePane control={control} />
             <ServiceBriefPane control={control} />
             <ServiceCategoriesPane control={control} categories={categories} />
+            <TopicLabelsPane control={control} groups={[BRAND, TOPIC, SPACE]} description="Dùng để gợi ý dịch vụ. Hệ thống lấy theo danh mục đã chọn ở trên." />
 
             <Pane title="SEO" description="Cách trang dịch vụ hiện trên Google. Để trống thì dùng tên dịch vụ.">
               <FieldGroup className="gap-5">

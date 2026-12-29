@@ -56,6 +56,7 @@ export const projectSchema = z.object({
   metaTitle: z.string().nullable().optional(),
   metaDescription: z.string().nullable().optional(),
   orderIndex: z.number().int().default(0),
+  topicLabels: z.array(z.string()).optional(),
   projectTypeId: z.preprocess(
     (val) => (val === "" ? null : val),
     z.string().uuid({ message: "ID loại hình công trình không đúng định dạng UUID" }).nullable().optional()

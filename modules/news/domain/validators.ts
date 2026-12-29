@@ -30,6 +30,7 @@ export const newsSchema = z.object({
     isPublished: z.boolean().default(false),
     metaTitle: z.string().nullable().optional(),
     metaDescription: z.string().nullable().optional(),
+    topicLabels: z.array(z.string()).optional(),
     orderIndex: z.number().int().default(0),
     createdAt: z.iso.datetime({
         message: "Thời gian tạo không đúng định dạng ISO",

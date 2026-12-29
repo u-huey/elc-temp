@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { Service, CreateServiceInput, UpdateServiceInput, ServiceFilter, ServiceWithRelations, ImageAsset } from "../domain/types";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 import { isPending } from "@/modules/change/presentation/pending";
+import { fillTopicLabels } from "@/modules/topic-label/application/fillTopicLabels";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { groupServicesByLine, normalizeServiceLine } from "../domain/line";
@@ -14,6 +15,7 @@ import { briefLabels, effectiveBriefFields, parseBriefFields } from "../domain/b
 const GO_API_URL = process.env.GO_API_URL;
 
 interface GoServiceResponse {
+  topic_labels?: string[];
   id: string;
   title: string;
   short_title?: string | null;
@@ -56,6 +58,7 @@ function mapGoService(row: GoServiceResponse): ServiceWithRelations {
     briefPrompts: briefLabels(briefFields),
     briefFields,
     categoryIds: row.category_ids ?? [],
+    topicLabels: row.topic_labels ?? [],
     description: row.description,
     content: row.content as Service["content"],
     images: row.images || [],
@@ -115,7 +118,7 @@ export async function createServiceAction(input: CreateServiceInput) {
     const res = await fetch(`${GO_API_URL}/services`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify(toSnakeCaseBody(input)),
+      body: JSON.stringify(toSnakeCaseBody(await fillTopicLabels(input, () => ({ title: input.title })))),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };
@@ -149,7 +152,7 @@ export async function updateServiceAction(input: UpdateServiceInput) {
     const res = await fetch(`${GO_API_URL}/services/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify(toSnakeCaseBody(rest)),
+      body: JSON.stringify(toSnakeCaseBody(await fillTopicLabels(rest, () => ({ title: rest.title ?? "" })))),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res) };

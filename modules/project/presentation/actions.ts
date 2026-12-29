@@ -11,6 +11,8 @@ import { authHeaders } from "@/shared/lib/go-api";
 import { mapGoFacts, type GoFactsResponse } from "../application/projectFacts";
 import { toProjectBody } from "../application/projectPayload";
 import { isPending } from "@/modules/change/presentation/pending";
+import { fillTopicLabels } from "@/modules/topic-label/application/fillTopicLabels";
+import { projectSubject } from "@/modules/topic-label/application/subjects";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import type { ImageAsset } from "@/shared/lib/image-asset";
@@ -47,6 +49,7 @@ interface GoProjectServiceResponse {
 }
 
 interface GoProjectResponse {
+  topic_labels?: string[];
   id: string;
   title: string;
   short_title?: string | null;
@@ -102,6 +105,7 @@ function mapGoProject(row: GoProjectResponse): ProjectWithCategory {
     metaDescription: row.meta_description,
     orderIndex: row.order_index,
     projectTypeId: row.project_type_id,
+    topicLabels: row.topic_labels ?? [],
     clientName: row.client_name,
     location: row.location,
     completedAt: row.completed_at,
@@ -293,7 +297,7 @@ export async function createProjectAction(input: CreateProjectInput) {
     const res = await fetch(`${GO_API_URL}/projects`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify(toProjectBody({ ...input, categories: input.categories ?? [] })),
+      body: JSON.stringify(toProjectBody({ ...(await fillTopicLabels(input, () => projectSubject(input))), categories: input.categories ?? [] })),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create project") };
@@ -326,7 +330,7 @@ export async function updateProjectAction(input: UpdateProjectInput) {
     const res = await fetch(`${GO_API_URL}/projects/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify(toProjectBody(rest)),
+      body: JSON.stringify(toProjectBody(await fillTopicLabels(rest, () => projectSubject(rest)))),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update project") };

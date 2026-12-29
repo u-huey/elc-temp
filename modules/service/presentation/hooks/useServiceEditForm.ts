@@ -22,6 +22,7 @@ function serviceFormValues(service: ServiceWithRelations | null): ServiceFormVal
     slug: service?.slug ?? "",
     line: service?.line ?? "dich-vu",
     labels: service?.labels ?? [],
+    topicLabels: service?.topicLabels ?? [],
     briefFields: service?.briefFields ?? [],
     categoryIds: service?.categoryIds ?? [],
     description: service?.description ?? null,

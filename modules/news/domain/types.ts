@@ -12,6 +12,7 @@ export type Json =
   | Json[];
 
 export interface News {
+  topicLabels?: string[];
   id: string;
   title: string;
   shortTitle?: string | null;
@@ -31,6 +32,7 @@ export interface News {
 }
 
 export interface CreateNewsInput {
+  topicLabels?: string[];
   title: string;
   shortTitle?: string | null;
   titleAlign?: TitleAlign;

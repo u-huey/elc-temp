@@ -8,6 +8,8 @@ import { Controller, type FieldErrors, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { FilterSelect } from "@/shared/components/rex/patterns/filter-select";
+import { SPACE, TOPIC } from "@/modules/topic-label/domain";
+import { TopicLabelsPane } from "@/modules/topic-label/presentation/components/topic-labels-pane";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import {
   AlertDialog,
@@ -595,6 +597,7 @@ export function ProductEditor({
             />
             <ProductImagesPane form={form} />
             <ProductContentPane form={form} />
+            <TopicLabelsPane control={form.control} groups={[TOPIC, SPACE]} description="Dùng để gợi ý. Hệ thống và hãng lấy theo danh mục, thương hiệu của sản phẩm." />
             <ProductSeoPane form={form} />
           </form>
           {product && <ProductFaqPane productId={product.id} canDelete={canDelete} />}

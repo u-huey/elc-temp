@@ -22,6 +22,7 @@ export type Json =
 // resolveDefaultVariant), so displayPrice/displayStockStatus are always
 // populated in practice. See elc-go/docs/product-v2-design.md.
 export interface Product {
+    topicLabels?: string[];
     id: string;
     name: string;
     nameAlign: TitleAlign;
@@ -211,6 +212,7 @@ export interface ProductVariantInput {
 // a created product always starts as draft, and status only ever advances
 // through the dedicated submit/approve/reject/archive actions.
 export interface CreateProductInput {
+    topicLabels?: string[];
     name: string;
     nameAlign?: TitleAlign;
     slug: string;

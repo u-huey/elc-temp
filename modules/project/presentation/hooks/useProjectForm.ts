@@ -28,6 +28,7 @@ export type ProjectFormValues = {
   serviceLine?: string;
   serviceIds: string[];
   categories: { id: string; condition: "new" | "used" }[];
+  topicLabels: string[];
   clientName: string;
   location: string;
   completedAt: string;
@@ -49,6 +50,7 @@ function projectFormValues(project: ProjectWithCategory | "new" | null): Project
     serviceLine: p?.services?.[0]?.line ?? "",
     serviceIds: (p?.services ?? []).map((s) => s.id),
     categories: (p?.categories ?? []).map((c) => ({ id: c.id, condition: c.condition })),
+    topicLabels: p?.topicLabels ?? [],
     images: p?.images ?? [],
     isPublished: p?.isPublished ?? false,
     isFeatured: p?.isFeatured ?? false,

@@ -15,6 +15,7 @@ export const serviceSchema = z.object({
   slug: z.string().min(1, "Vui lòng nhập slug"),
   line: z.enum(["thi-cong", "dich-vu"]),
   labels: z.array(z.string()).optional(),
+  topicLabels: z.array(z.string()).optional(),
   // What the customer should send in the Zalo chat so staff can quote; one per line.
   briefFields: z
     .array(

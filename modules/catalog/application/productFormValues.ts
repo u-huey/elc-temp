@@ -59,6 +59,7 @@ export function mapProductToFormValues(p: ProductWithRelations): ProductFormValu
     metaDescription: p.metaDescription || "",
     productLineId: p.productLineId || null,
     highlights: p.highlights || [],
+    topicLabels: p.topicLabels ?? [],
     options,
     variants,
     attributeValues: (p.attributeValues || []).map((av) => ({

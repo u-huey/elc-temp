@@ -33,6 +33,7 @@ const LABELS: Record<Key, string> = {
   productLineId: "Dòng sản phẩm",
   images: "Ảnh",
   highlights: "Điểm nổi bật",
+  topicLabels: "Nhãn gợi ý",
   description: "Mô tả",
   options: "Tuỳ chọn",
   variants: "Biến thể",

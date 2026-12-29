@@ -172,7 +172,6 @@ export const SEOSchema = {
     const organizationAddress = postalAddress(
       showroomBranch ?? {
         address: contacts?.find((c) => c.type === "address" && c.isActive)?.value || "06 Dương Quảng Hàm, phường An Nhơn, Thành phố Hồ Chí Minh",
-        wardName: "Phường An Nhơn",
       },
     );
 

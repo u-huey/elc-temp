@@ -31,4 +31,15 @@ describe("Product không giá", () => {
     expect(buildProductSchema(product(100), detail(100, 0))).toMatchObject({ "@type": "Product" });
     expect(buildProductSchema(product(0), detail(0, 2))).toMatchObject({ "@type": "Product" });
   });
+
+  it("sản phẩm liên quan và cùng dòng chỉ là tham chiếu @id, không khai Product lồng", () => {
+    const other = { slug: "khac", name: "Khác" };
+    const schema = buildProductSchema(
+      { ...product(100), capacitySiblings: [{ ...other, isCurrent: false }] } as unknown as ProductWithRelations,
+      { ...detail(100, 0), relatedProducts: [other] } as unknown as ProductDetailData,
+    );
+    const ref = [{ "@id": expect.stringContaining("/san-pham/khac#product") }];
+    expect(schema?.isSimilarTo).toStrictEqual(ref);
+    expect(schema?.isRelatedTo).toStrictEqual(ref);
+  });
 });

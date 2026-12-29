@@ -31,7 +31,7 @@ export function ProductGallery({ images, alt }: { images: { url: string; alt?: s
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <Carousel tabIndex={0} setApi={setApi} opts={{ loop: true, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } }} plugins={plugins} aria-label="Ảnh sản phẩm" className="cursor-grab select-none active:cursor-grabbing">
+      <Carousel tabIndex={images.length > 1 ? 0 : undefined} setApi={setApi} opts={{ loop: true, breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } } }} plugins={plugins} aria-label="Ảnh sản phẩm" className="cursor-grab select-none active:cursor-grabbing">
         <CarouselContent>
           {images.map((image, i) => (
             <CarouselItem key={image.url} aria-label={`Ảnh ${i + 1} trên ${images.length}`}>

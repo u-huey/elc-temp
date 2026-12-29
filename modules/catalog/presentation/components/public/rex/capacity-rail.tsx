@@ -29,12 +29,13 @@ export function CapacityRail({ siblings }: { siblings: NonNullable<ProductWithRe
     measure()
     const observer = new ResizeObserver(measure)
     observer.observe(el)
+    for (const child of el.children) observer.observe(child)
     return () => observer.disconnect()
   }, [current, measure])
 
   return (
     <div className="min-w-0 rounded-full bg-muted">
-      <ul ref={rail} onScroll={measure} className={cn("no-scrollbar flex gap-1 overflow-x-auto rounded-full p-1", more.left && "mask-l-from-85%", more.right && "mask-r-from-85%")}>
+      <ul ref={rail} onScroll={measure} className={cn("no-scrollbar flex gap-1 overflow-x-auto scroll-px-12 rounded-full p-1", more.left && "mask-l-from-85%", more.right && "mask-r-from-85%")}>
         {siblings.map((s) => (
           <li key={s.id} className="min-w-fit flex-1">
             <Link href={`/san-pham/${s.slug}`} aria-current={s.isCurrent ? "page" : undefined} className={cn(buttonVariants({ size: "sm", variant: s.isCurrent ? "default" : "ghost" }), "w-full px-2")}>{s.capacityLabel}</Link>

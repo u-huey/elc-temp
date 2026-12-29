@@ -2,8 +2,8 @@ import { BRAND, SPACE, SYSTEM, TOPIC } from "../domain";
 
 const WEIGHTS = [
   [SYSTEM, 8],
-  [BRAND, 4],
-  [TOPIC, 2],
+  [TOPIC, 4],
+  [BRAND, 2],
   [SPACE, 1],
 ] as const;
 
@@ -15,10 +15,13 @@ interface Category {
 export const systemLabels = (categoryIds: (string | null | undefined)[], categories: Category[]) =>
   categories.filter((c) => categoryIds.includes(c.id)).map((c) => SYSTEM + c.slug);
 
-export const labelScore = (current: string[], other: string[]) =>
-  other
-    .filter((label) => current.includes(label))
-    .reduce((sum, label) => sum + (WEIGHTS.find(([prefix]) => label.startsWith(prefix))?.[1] ?? 0), 0);
+export function labelScore(current: string[], other: string[]) {
+  const shared = other.filter((label) => current.includes(label));
+  return WEIGHTS.reduce((sum, [prefix, weight]) => {
+    const hits = shared.filter((label) => label.startsWith(prefix)).length;
+    return sum + weight * (prefix === SYSTEM ? Math.min(hits, 1) : hits);
+  }, 0);
+}
 
 export const newestFirst = <T extends { createdAt: string }>(items: T[]) =>
   [...items].sort((a, b) => b.createdAt.localeCompare(a.createdAt));

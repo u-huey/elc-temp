@@ -31,8 +31,6 @@ interface PageProps {
   }>;
 }
 
-// Lighter than the page (which also fetches related
-// news/products) — generateMetadata only needs the news item itself.
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const newsItem = await getNewsBySlugAction(slug).then(unwrapActionResult);

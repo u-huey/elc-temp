@@ -71,7 +71,7 @@ describe("sản phẩm liên quan của bài", () => {
 describe("bài về thứ ELC không bán", () => {
   const count = async (title: string, ...slugs: string[]) => (await getNewsProducts(news(title, ...slugs))).products.length;
 
-  it.each(["Máy lạnh treo tường Toshiba báo lỗi 04", "Máy lạnh treo tường Aqua báo lỗi F1", "Lỗi P3 máy lạnh treo tường Casper", "Máy lạnh treo tường Chiller là gì?"])(
+  it.each(["Máy lạnh treo tường Toshiba báo lỗi 04", "Máy lạnh treo tường Aqua báo lỗi F1", "Lỗi P3 máy lạnh treo tường Casper", "Máy lạnh treo tường Chiller là gì?", "Máy lạnh treo tường Chiller Daikin là gì?"])(
     "không hiện khối sản phẩm: %s",
     async (title) => {
       expect(await count(title)).toBe(0);

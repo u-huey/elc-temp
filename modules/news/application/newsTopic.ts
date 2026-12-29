@@ -102,11 +102,11 @@ export function mentionedIn(title: string): (name: string) => boolean {
   return (name) => words.includes(` ${normalize(name)} `);
 }
 
-const NOT_SOLD = ["aqua", "casper", "chiller"];
+const NOT_SOLD = ["aqua", "casper"];
 
 export function isOffCatalog(title: string, brands: string[], soldBrands: string[]): boolean {
   const mentions = mentionedIn(title);
-  return !soldBrands.some(mentions) && [...brands, ...NOT_SOLD].some(mentions);
+  return mentions("chiller") || (!soldBrands.some(mentions) && [...brands, ...NOT_SOLD].some(mentions));
 }
 
 export function linkedProductSlugs(content: unknown, topics: Topic[]): string[] {

@@ -6,7 +6,10 @@ import { MediaCard } from "@/shared/components/rex/patterns/media-card";
 import { Badge } from "@/shared/components/rex/ui/badge";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
 
-export function ProductCardRex({ product, priority = false, action }: { product: ProductWithRelations; priority?: boolean; action?: ReactNode }) {
+export type ProductCardData = Pick<ProductWithRelations, "id" | "slug" | "name" | "images"> &
+  Partial<Pick<ProductWithRelations, "displayPrice" | "displayStockStatus" | "brand" | "variants" | "defaultVariantId">>;
+
+export function ProductCardRex({ product, priority = false, action }: { product: ProductCardData; priority?: boolean; action?: ReactNode }) {
   const price = resolveProductDisplayPrice(product);
   const variant = resolveDefaultVariant(product);
   const discount = variant?.discountPercent ?? 0;

@@ -1,8 +1,6 @@
-// Mức 2 của IA (elc-temp#115): điều khách cần biết trước khi nhắn. Nội dung theo chủ dự án trả lời ngày 12/12;
-// bảo hành và đổi trả là của từng hãng nên tên hãng lấy từ dữ liệu.
 import { BadgeCheck, RotateCcw, Truck, Wrench } from "lucide-react"
 
-import { Pane } from "@/shared/components/rex/patterns/pane"
+import { ListingSection } from "@/shared/components/rex/patterns/listing-shell"
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@/shared/components/rex/ui/item"
 
 export function BuyAndReceive({ brand }: { brand?: { name?: string | null; warrantyPolicy?: string | null } | null }) {
@@ -14,9 +12,9 @@ export function BuyAndReceive({ brand }: { brand?: { name?: string | null; warra
     { icon: RotateCcw, title: "Đổi trả", text: `ELC tiếp nhận và chuyển hãng kiểm tra. Hãng quyết định theo điều kiện của ${maker}.` },
   ]
   return (
-    <div data-pane="mua-nhan-may" className="grid min-w-0">
-      <Pane title="Mua và nhận máy">
-        <ItemGroup className="grid gap-6 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
+    <div data-pane="mua-nhan-may" className="min-w-0">
+      <ListingSection title="Mua và nhận máy">
+        <ItemGroup className="grid gap-6 sm:grid-cols-2">
           {rows.map(({ icon: Icon, title, text }) => (
             <Item key={title} role="listitem" className="items-start border-0 p-0">
               <ItemMedia variant="icon"><Icon aria-hidden /></ItemMedia>
@@ -27,7 +25,7 @@ export function BuyAndReceive({ brand }: { brand?: { name?: string | null; warra
             </Item>
           ))}
         </ItemGroup>
-      </Pane>
+      </ListingSection>
     </div>
   )
 }

@@ -99,3 +99,6 @@ Thay thứ tự khối ở mục 5 nếu khác nhau.
 | 4. Đọc thêm | mô tả, câu hỏi, máy tương tự, chia sẻ, đã xem | gập lại |
 
 Chính sách (chủ dự án, 2026-12-12): giá niêm yết chỉ gồm thiết bị và VAT; bảo hành và đổi trả theo điều kiện của từng hãng (ELC tiếp nhận, hãng quyết); giao hàng miễn phí khu gần ELC trong TP.HCM, nơi xa tính phí theo khu vực.
+
+## Bố cục đang dùng (chủ dự án, 2026-12-29, ADR-0032)
+Thay bố cục và thứ tự khối ở các mục trên nếu khác nhau: hai cột phẳng, hộp mua dính; tab Thông số/Mô tả; rồi Mua và nhận máy, dịch vụ, câu hỏi, đánh giá, tương tự, đã xem, chia sẻ. "Mua và nhận máy" nằm sau tab.

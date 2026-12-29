@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { News } from "../../domain";
 
-const product = (id: string, status = "published") => ({ id, slug: id, status });
+const product = (id: string, status = "published") => ({ id, slug: id, status, createdAt: "2026-01-01" });
 const filters: { categoryIds?: string[]; brandIds?: string[] }[] = [];
 let inCategory: ReturnType<typeof product>[] = [];
 const bySlug = new Map<string, ReturnType<typeof product>>();

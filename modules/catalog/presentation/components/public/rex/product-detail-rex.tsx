@@ -16,7 +16,7 @@ import { ProductDetailView } from "./product-detail-view"
 export async function ProductDetailRex({ product }: { product: ProductWithRelations }) {
   const category = product.category
   if (!category) notFound()
-  const [data, { data: published }, topics] = await Promise.all([loadProductDetail(product), getServicesAction({ isPublished: true }), getTopics()])
+  const [data, { data: published }, topics] = await Promise.all([loadProductDetail(product), getServicesAction({ isPublished: true }), getTopics().catch(() => [])])
   const wanted = [SYSTEM + category.slug, ...productLabels(product, topics)]
   const labelsOf = (s: (typeof published)[number]) => [...(s.categoryIds.includes(category.id) ? [SYSTEM + category.slug] : []), ...(s.topicLabels ?? [])]
   const fitting = published

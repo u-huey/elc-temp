@@ -2,7 +2,7 @@ import { getBrandsAction } from "@/modules/brand/presentation/actions";
 import { PRODUCT_STATUS, type ProductWithRelations } from "@/modules/catalog/domain";
 import { getProductsAction } from "@/modules/catalog/presentation/actions";
 import { resolveProductPathFromDb } from "@/modules/catalog/presentation/resolveProductPath";
-import { firstUnique, productLabels, rankByLabels } from "@/modules/topic-label/application/rank";
+import { firstUnique, newestFirst, productLabels, rankByLabels } from "@/modules/topic-label/application/rank";
 import { BRAND, SYSTEM } from "@/modules/topic-label/domain";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 
@@ -53,7 +53,7 @@ export async function getNewsProducts(news: News) {
   const hidden = linked.length === 0 && !news.categoryId && unsold;
   const fills = hidden ? [] : await Promise.all(about.map((t) => topicProducts(t, topics, brandIds, labels.length > 0 ? POOL : LIMIT)));
   const found = interleave(fills.map((f) => f.data));
-  const others = [...rankByLabels(labels, found, (p) => productLabels(p, topics)), ...found];
+  const others = [...rankByLabels(labels, newestFirst(found), (p) => productLabels(p, topics)), ...found];
   const listing = about.length === 1 && brandIds.length === 0 ? about[0] : undefined;
   return { products: firstUnique(LIMIT, linked, others), topic: listing, total: listing ? (fills[0]?.totalCount ?? 0) : 0 };
 }

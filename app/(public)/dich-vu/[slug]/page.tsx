@@ -90,7 +90,7 @@ export default async function ServiceSlugPage({ params }: PageProps) {
     getFAQsAction("service", service.id),
     getServicesAction({ isPublished: true }),
     getSiteDirectory({ group: "services", href: path, title: service.title, shortTitle: service.shortTitle }),
-    getTopics(),
+    getTopics().catch(() => []),
   ]);
   const labelsOf = (s: typeof service) => [...systemLabels(s.categoryIds, topics), ...(s.topicLabels ?? [])];
   const others = published.filter((s) => s.id !== service.id);

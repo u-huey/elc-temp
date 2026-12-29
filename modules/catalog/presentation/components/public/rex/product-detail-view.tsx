@@ -12,6 +12,7 @@ import { ListingSection } from "@/shared/components/rex/patterns/listing-shell"
 import { ProductGallery } from "@/shared/components/rex/patterns/product-gallery"
 import { RelatedCards } from "@/shared/components/rex/patterns/related-cards"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/rex/ui/tabs"
+import { StickyWhenFits } from "@/shared/components/rex/patterns/sticky-when-fits"
 import { RevealMore } from "@/shared/components/rex/patterns/reveal-more"
 import { ShareButton } from "@/shared/components/rex/blocks/share-button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/components/rex/ui/accordion"
@@ -107,7 +108,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
             <ProductGallery images={product.images ?? []} alt={[product.name, product.brand?.name].filter(Boolean).join(" - ")} />
           </div>
 
-          <div data-column className="min-w-0 lg:sticky lg:top-20 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
+          <StickyWhenFits data-column className="min-w-0 lg:top-20 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
             <BuyBox product={product}>
               <div className="flex min-w-0 flex-col items-start gap-4">
                 <div className="flex min-w-0 flex-col gap-1">
@@ -126,7 +127,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
                 )}
               </div>
             </BuyBox>
-          </div>
+          </StickyWhenFits>
 
           <div className="flex min-w-0 flex-col gap-12 lg:col-span-7">
             {(all.length > 0 || description || highlights.length > 0) && (

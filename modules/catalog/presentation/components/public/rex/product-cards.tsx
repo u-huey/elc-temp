@@ -7,7 +7,7 @@ export function ProductCards({ products }: { products: ProductCardData[] }) {
       <ul className="grid grid-cols-2 gap-x-3 gap-y-4 md:gap-x-4 md:gap-y-6 @min-[40rem]:grid-cols-4">
         {products.map((product) => (
           <li key={product.id} className="min-w-0">
-            <ProductCardRex product={product} action={<BuyNowButton productId={product.id} productName={product.name} className="w-full" />} />
+            <ProductCardRex fullTitle product={product} action={<BuyNowButton productId={product.id} productName={product.name} className="w-full" />} />
           </li>
         ))}
       </ul>

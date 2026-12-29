@@ -9,7 +9,7 @@ const TOPICS: [string, string[]][] = [
   ["nha-thong-minh", ["nhà thông minh", "smarthome", "smart home"]],
   ["khong-khi-suc-khoe", ["không khí", "khí tươi", "sức khỏe", "sức khoẻ", "bụi mịn", "co2", "độ ẩm", "nấm mốc"]],
   ["thiet-ke-thi-cong", ["thiết kế", "thi công", "lắp đặt"]],
-  ["chon-mua", ["nên mua", "nên chọn", "cách chọn", "chọn mua", "so sánh", "giá", "loại nào"]],
+  ["chon-mua", ["nên mua", "nên chọn", "cách chọn", "chọn mua", "so sánh", "giá bao nhiêu", "bảng giá", "báo giá", "loại nào"]],
   ["su-dung", ["cách dùng", "sử dụng", "chế độ", "remote", "điều khiển"]],
 ];
 

@@ -24,4 +24,8 @@ describe("điền sẵn nhãn", () => {
   it("lấy không gian từ loại công trình, hãng từ số liệu", () => {
     expect(suggestTopicLabels({ title: "Anh Nam", place: "Biệt thự", brands: ["Daikin"] }, options)).toEqual(["hang:daikin", "khong-gian:nha-o"]);
   });
+
+  it("bài đánh giá không bị coi là chọn mua", () => {
+    expect(suggestTopicLabels({ title: "Đánh giá máy lạnh sau một năm" }, options)).toEqual([]);
+  });
 });

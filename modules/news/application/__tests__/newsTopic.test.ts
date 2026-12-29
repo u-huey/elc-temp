@@ -67,8 +67,12 @@ describe("chủ đề của bài viết", () => {
 describe("chủ đề suy rộng", () => {
   const ids = (title: string, ...nodes: object[]) => topicsOf({ title, content: doc(...nodes) }, topics).map((t) => t.id);
 
-  it("tiêu đề chỉ nhắc máy lạnh mà thân nói nhiều về khí tươi thì chọn khí tươi", () => {
-    expect(ids("Vì sao bật máy lạnh lại buồn ngủ?", text("máy lạnh ".repeat(10)), text("khí tươi, ".repeat(5)))).toEqual(["g-kt"]);
+  it("tiêu đề nói máy lạnh mà thân nói nhiều về khí tươi thì trộn cả hai", () => {
+    expect(ids("Vì sao bật máy lạnh lại buồn ngủ?", text("máy lạnh ".repeat(10)), text("khí tươi, ".repeat(5)))).toEqual(["g-ml", "g-kt"]);
+  });
+
+  it("tiêu đề không nói máy lạnh thì khí tươi thay hẳn", () => {
+    expect(ids("Vì sao lại buồn ngủ?", text("máy lạnh ".repeat(10)), text("khí tươi, ".repeat(5)))).toEqual(["g-kt"]);
   });
 
   it("khí tươi chỉ được nhắc lướt thì vẫn là máy lạnh", () => {
@@ -85,7 +89,8 @@ describe("chủ đề suy rộng", () => {
   });
 
   it("độ ẩm trong tiêu đề là máy khử ẩm, trong thân thì không tính", () => {
-    expect(ids("Mùa mưa độ ẩm cao, máy lạnh có đủ?")).toEqual(["c-ka"]);
+    expect(ids("Mùa mưa độ ẩm cao, máy lạnh có đủ?")).toEqual(["g-ml", "c-ka"]);
+    expect(ids("Kiểm soát độ ẩm phòng gym")).toEqual(["c-ka"]);
     expect(ids("Chế độ Dry", text("độ ẩm độ ẩm máy lạnh"))).toEqual(["g-ml"]);
   });
 });

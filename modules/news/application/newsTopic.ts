@@ -25,6 +25,9 @@ const ALIASES: Record<string, string[]> = {
   "may-lanh-giau-tran-noi-ong-gio": ["máy lạnh giấu trần"],
 };
 
+const AIR_CONDITIONER = "may-lanh";
+const DEHUMIDIFIER = "may-cap-khi-tuoi-khu-am";
+
 const CENTRAL = ["vrv", "vrf", "máy lạnh trung tâm"];
 
 const TITLE_ALIASES: Record<string, string[]> = {
@@ -33,7 +36,7 @@ const TITLE_ALIASES: Record<string, string[]> = {
   "may-lanh-ap-tran": ["áp trần"],
   "may-lanh-am-tran-da-huong-thoi": ["âm trần", ...CENTRAL],
   "may-lanh-giau-tran-noi-ong-gio": ["giấu trần", ...CENTRAL],
-  "may-cap-khi-tuoi-khu-am": ["độ ẩm"],
+  [DEHUMIDIFIER]: ["độ ẩm"],
 };
 
 export const normalize = (text: string) => text.normalize("NFC").toLowerCase().replace(/điều (hòa|hoà)/g, "máy lạnh");
@@ -86,10 +89,12 @@ export function topicsOf({ title, content, categoryId }: Article, topics: Topic[
   const inTitle = findMentions(title, topics, [ALIASES, TITLE_ALIASES]);
   const inBody = findMentions(body, topics, [ALIASES]);
   const types = [...new Set(inTitle.map((m) => m.topic).filter((t) => t.groupId))];
-  if (types.length > 0) return types;
+  const conditioner = inTitle.find((m) => m.topic.slug === AIR_CONDITIONER)?.topic;
+  if (types.length > 0) return conditioner && types.every((t) => t.slug === DEHUMIDIFIER) ? [conditioner, ...types] : types;
   const picked = mostly(inTitle, inBody);
-  const topic = freshAirFor(picked, inBody, topics) ?? picked;
-  return topic ? [topic] : [];
+  const fresh = freshAirFor(picked, inBody, topics);
+  if (fresh) return conditioner ? [conditioner, fresh] : [fresh];
+  return picked ? [picked] : [];
 }
 
 export function mentionedIn(title: string): (name: string) => boolean {

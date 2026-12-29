@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { News } from "../../domain";
 
-const product = (id: string, status = "published") => ({ id, slug: id, status });
+const product = (id: string, status = "published") => ({ id, slug: id, status, createdAt: "2026-01-01" });
 const filters: { categoryIds?: string[]; brandIds?: string[] }[] = [];
 let inCategory: ReturnType<typeof product>[] = [];
 const bySlug = new Map<string, ReturnType<typeof product>>();
@@ -32,7 +32,7 @@ vi.mock("@/modules/category/presentation/actions", () => ({
     ], error: null })),
 }));
 vi.mock("@/modules/brand/presentation/actions", () => ({
-  getBrandsAction: vi.fn(async () => ({ data: ["Daikin", "LG", "Toshiba", "Panasonic"].map((name) => ({ name })), error: null })),
+  getBrandsAction: vi.fn(async () => ({ data: ["Daikin", "LG", "Toshiba", "Panasonic"].map((name) => ({ name, id: name.toLowerCase(), slug: name.toLowerCase() })), error: null })),
 }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: vi.fn(async () => ({ data: [], error: null })) }));
 
@@ -104,5 +104,12 @@ describe("lọc theo hãng và trộn loại máy", () => {
     const res = await getNewsProducts(news("Máy lạnh treo tường hay máy lạnh âm trần?"));
     expect(res.products.map((p) => p.id)).toEqual(["a", "at-a", "b", "at-b", "c", "at-c"]);
     expect(res.topic).toBeUndefined();
+  });
+});
+
+describe("bài đã gán nhãn", () => {
+  it("lấy hệ và hãng theo nhãn thay vì đoán từ tiêu đề", async () => {
+    await getNewsProducts({ ...news("Máy lạnh treo tường Daikin"), topicLabels: ["he:at", "hang:lg"] });
+    expect(filters.find((f) => f.categoryIds)).toMatchObject({ categoryIds: ["c-at"], brandIds: ["lg"] });
   });
 });

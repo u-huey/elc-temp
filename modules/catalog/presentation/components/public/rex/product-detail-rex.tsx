@@ -4,8 +4,11 @@ import { notFound } from "next/navigation"
 import type { ProductWithRelations } from "@/modules/catalog/domain"
 import { buildProductSchema, loadProductDetail } from "@/modules/catalog/presentation/product-detail-data"
 import { TrackView } from "@/modules/event"
+import { getTopics } from "@/modules/news/application/getTopics"
 import { getServicesAction } from "@/modules/service/presentation/actions"
 import { SERVICE_LINE_ORDER } from "@/modules/service/domain/line"
+import { productLabels, rankByLabels } from "@/modules/topic-label/application/rank"
+import { SYSTEM } from "@/modules/topic-label/domain"
 import { Prose } from "@/shared/components/rex/blocks/prose"
 import { BASE_URL, SEOSchema, toJsonLdHtml } from "@/shared/lib/seo-schema"
 import { ProductDetailView } from "./product-detail-view"
@@ -13,11 +16,13 @@ import { ProductDetailView } from "./product-detail-view"
 export async function ProductDetailRex({ product }: { product: ProductWithRelations }) {
   const category = product.category
   if (!category) notFound()
-  const [data, { data: published }] = await Promise.all([loadProductDetail(product), getServicesAction({ isPublished: true })])
-  const services = published
-    .filter((s) => s.categoryIds.includes(category.id))
+  const [data, { data: published }, topics] = await Promise.all([loadProductDetail(product), getServicesAction({ isPublished: true }), getTopics().catch(() => [])])
+  const wanted = [SYSTEM + category.slug, ...productLabels(product, topics)]
+  const labelsOf = (s: (typeof published)[number]) => [...(s.categoryIds.includes(category.id) ? [SYSTEM + category.slug] : []), ...(s.topicLabels ?? [])]
+  const fitting = published
+    .filter((s) => labelsOf(s).some((l) => l.startsWith(SYSTEM) && wanted.includes(l)))
     .sort((a, b) => SERVICE_LINE_ORDER.indexOf(a.line) - SERVICE_LINE_ORDER.indexOf(b.line) || a.orderIndex - b.orderIndex)
-    .slice(0, 3)
+  const services = rankByLabels(wanted, fitting, labelsOf).slice(0, 3)
   const shareUrl = `${BASE_URL}/san-pham/${product.slug}`
   const crumbs = [["Trang chủ", "/"], ["Sản phẩm", "/san-pham"], [category.name, `/san-pham/${category.slug}`], [product.name, `/san-pham/${product.slug}`]]
   const jsonLd = [

@@ -183,7 +183,7 @@ async function ProjectDetailView({
         facts={facts}
         body={renderProse(content, project.title)}
         share={<ShareButton url={`${BASE_URL}${path}`} title={project.title} label="Chia sẻ dự án này" />}
-        related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} />}
+        related={<RelatedProjects projectTypeId={project.projectTypeId} currentProjectId={project.id} topicLabels={project.topicLabels} />}
         directory={directory}
         current={path}
       />

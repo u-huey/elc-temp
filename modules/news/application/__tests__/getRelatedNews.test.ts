@@ -38,3 +38,12 @@ describe("bài viết liên quan", () => {
     expect(pickRelatedNews("x", [...cards, card("x", 5, "Vệ sinh điều hòa tủ đứng")])[0].id).toBe("ve-sinh-tu");
   });
 });
+
+describe("bài đã gán nhãn", () => {
+  const tagged = (id: string, ...topicLabels: string[]) => ({ ...cards.find((c) => c.id === id)!, topicLabels });
+
+  it("bài trùng nhãn đứng trước, chỗ còn lại theo từ khoá", () => {
+    const all = cards.map((c) => (c.id === "loi-lg" ? tagged(c.id, "he:may-lanh", "hang:lg") : c.id === "nuoc" ? tagged(c.id, "he:may-lanh") : c));
+    expect(pickRelatedNews("loi-lg", all).map((n) => n.id)).toEqual(["nuoc", "remote-lg", "loi-toshiba"]);
+  });
+});

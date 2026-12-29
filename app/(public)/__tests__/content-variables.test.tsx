@@ -12,6 +12,7 @@ const doc = vi.hoisted(() => () => {
   };
 });
 
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/shared/lib/content-variables-actions", () => ({
   resolveContentVariablesAction: async (requests: { id: string }[]) => Object.fromEntries(requests.map((r) => [r.id, 222])),
 }));

@@ -144,6 +144,7 @@ const PUBLIC_PATH: Record<string, string> = { news: "tin-tuc", service: "dich-vu
 
 async function publishContent(id: string, type: string) {
   revalidateTag("projects", { expire: 0 });
+  revalidateTag("news", { expire: 0 });
   publishCatalog();
   const path = PUBLIC_PATH[type];
   if (!path) return;

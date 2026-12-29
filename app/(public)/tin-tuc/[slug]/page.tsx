@@ -1,7 +1,5 @@
 import { DetailCover } from "@/shared/components/rex/patterns/detail-cover";
 import type { Metadata } from "next";
-import { getProductsAction } from "@/modules/catalog/presentation/actions";
-import { PRODUCT_STATUS } from "@/modules/catalog/domain";
 import { renderProse } from "@/shared/components/rex/blocks/prose";
 import { resolveContentVariablesInDoc } from "@/shared/lib/content-variables";
 import { resolveContentVariablesAction } from "@/shared/lib/content-variables-actions";
@@ -11,15 +9,10 @@ import { getSiteDirectory } from "@/modules/settings/application/getSiteDirector
 import { ShareButton } from "@/shared/components/rex/blocks/share-button";
 import { ProductCardRex } from "@/shared/components/rex/product-list/product-card-rex";
 import { BuyNowButton } from "@/shared/components/organisms/layout/user/buy-now-button";
-import { getCategoriesAction } from "@/modules/category/presentation/actions";
-import { getGroupsAction } from "@/modules/group/presentation/actions";
 import { getNewsBySlugAction } from "@/modules/news/presentation/actions";
 import { getRelatedNews } from "@/modules/news/application/getRelatedNews";
+import { getNewsProducts } from "@/modules/news/application/getNewsProducts";
 import { primaryImageUrl } from "@/shared/lib/image-asset";
-import {
-matchLinksByName,
-type NamedLink,
-} from "@/shared/lib/content-relevance";
 import { unwrapActionResult } from "@/shared/lib/action-result";
 import { getExcerptFromContent } from "@/shared/lib/rich-text";
 import { BASE_URL,SEOSchema,toJsonLdHtml } from "@/shared/lib/seo-schema";
@@ -38,7 +31,7 @@ interface PageProps {
   }>;
 }
 
-// Lighter than getCachedNewsDetailData below (which also fetches related
+// Lighter than the page (which also fetches related
 // news/products) — generateMetadata only needs the news item itself.
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -71,109 +64,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   };
 }
 
-async function getCachedNewsDetailData(slug: string) {
-  const newsItem = await getNewsBySlugAction(slug).then(unwrapActionResult);
-
-  if (!newsItem || !newsItem.isPublished) {
-    return {
-      newsItem,
-      relatedNews: [],
-      relatedProducts: [],
-      relatedProductsEntity: null,
-      relatedProductsTotal: 0,
-    };
-  }
-
-  const relatedNews = await getRelatedNews(newsItem);
-
-  // "Sản phẩm liên quan": ưu tiên category_id nếu admin đã gán trực tiếp (chính
-  // xác tuyệt đối); nếu chưa gán (hiện tại 0/94 bài có category_id — chưa ai gắn
-  // tay), rơi về khớp theo tên category/group xuất hiện nguyên văn trong tiêu đề.
-  // Lấy MỘT category/group khớp tốt nhất rồi hiển thị đầy đủ sản phẩm của nó
-  // (không chặn ở vài sản phẩm) — nếu nhiều hơn ngưỡng preview thì kèm link
-  // "Xem tất cả" sang trang category/group đó, giống hệt cách trang chủ đã làm.
-  const RELATED_PRODUCTS_PREVIEW = 15;
-
-  const [allCategories, groupsRes] = await Promise.all([
-    getCategoriesAction().then(unwrapActionResult),
-    getGroupsAction(),
-  ]);
-  const allGroups = groupsRes.data || [];
-  type EntityCandidate = NamedLink & { id: string; type: "category" | "group" };
-  const entityCandidates: EntityCandidate[] = [
-    ...allCategories.map((c) => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      type: "category" as const,
-    })),
-    ...allGroups.map((g) => ({
-      id: g.id,
-      name: g.name,
-      slug: g.slug,
-      type: "group" as const,
-    })),
-  ];
-  const matchedEntity = newsItem.categoryId
-    ? entityCandidates.find(
-        (c) => c.type === "category" && c.id === newsItem.categoryId,
-      )
-    : matchLinksByName(newsItem.title, entityCandidates, 1)[0];
-
-  let relatedProducts: Awaited<ReturnType<typeof getProductsAction>>["data"] =
-    [];
-  let relatedProductsEntity: EntityCandidate | null = null;
-  let relatedProductsTotal = 0;
-
-  if (matchedEntity) {
-    const categoryIds =
-      matchedEntity.type === "category"
-        ? [matchedEntity.id]
-        : allCategories
-            .filter(
-              (c) =>
-                c.groupId === matchedEntity.id &&
-                !c.isHidden,
-            )
-            .map((c) => c.id);
-
-    if (categoryIds.length > 0) {
-      const { data: products, totalCount } = await getProductsAction({
-        categoryIds,
-        status: PRODUCT_STATUS.PUBLISHED,
-        limit: RELATED_PRODUCTS_PREVIEW,
-        offset: 0,
-      });
-      relatedProducts = products;
-      relatedProductsTotal = totalCount;
-      relatedProductsEntity = matchedEntity;
-    }
-  }
-
-  return {
-    newsItem,
-    relatedNews,
-    relatedProducts,
-    relatedProductsEntity,
-    relatedProductsTotal,
-  };
-}
-
 export default async function NewsDetailPage({ params }: PageProps) {
   const { slug } = await params;
 
-  // Fetch current news detail using the cached helper
-  const {
-    newsItem,
-    relatedNews,
-    relatedProducts,
-    relatedProductsEntity,
-    relatedProductsTotal,
-  } = await getCachedNewsDetailData(slug);
+  const newsItem = await getNewsBySlugAction(slug).then(unwrapActionResult);
 
   if (!newsItem || !newsItem.isPublished) {
     notFound();
   }
+
+  const [relatedNews, suggested] = await Promise.all([getRelatedNews(newsItem), getNewsProducts(newsItem)]);
+  const { products: relatedProducts, topic, total } = suggested;
 
   // FAQ rows for this article. Each answer is the paragraph already shown under
   // the matching question heading, so the FAQPage markup mirrors visible text.
@@ -235,19 +136,19 @@ export default async function NewsDetailPage({ params }: PageProps) {
                 className="@container"
                 title="Sản phẩm liên quan"
                 action={
-                  relatedProductsEntity && relatedProductsTotal > relatedProducts.length ? (
+                  topic && total > relatedProducts.length ? (
                     <Link
-                      href={`/san-pham/${relatedProductsEntity.slug}`}
+                      href={`/san-pham/${topic.slug}`}
                       prefetch={false}
                       className="inline-flex shrink-0 items-center gap-1.5 rounded-lg text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                     >
-                      Xem tất cả {relatedProductsTotal} sản phẩm
+                      Xem tất cả {total} sản phẩm
                       <ArrowRight className="size-4" aria-hidden="true" />
                     </Link>
                   ) : undefined
                 }
               >
-                <ul className="grid grid-cols-2 gap-4 @xl:grid-cols-3 @4xl:grid-cols-5">
+                <ul className="grid grid-cols-2 gap-4 @xl:grid-cols-3">
                   {relatedProducts.map((p) => (
                     <li key={p.id} className="min-w-0">
                       <ProductCardRex product={p} action={<BuyNowButton productId={p.id} productName={p.name} className="w-full" />} />

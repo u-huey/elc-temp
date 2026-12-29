@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { News, CreateNewsInput, UpdateNewsInput, NewsFilter, ImageAsset } from "../domain";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 import { isPending } from "@/modules/change/presentation/pending";
@@ -263,6 +263,7 @@ export async function getNewsByIdAction(id: string) {
 }
 
 function revalidatePaths(slug?: string) {
+  revalidateTag("news", { expire: 0 });
   revalidatePath("/admin/news");
   revalidatePath("/tin-tuc");
   if (slug) {

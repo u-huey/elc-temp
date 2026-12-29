@@ -1,46 +1,39 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import type { News, NewsFilter } from "../../domain";
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
-let rows: News[] = [];
-const calls: NewsFilter[] = [];
-vi.mock("../../presentation/actions", () => ({
-  getNewsAction: vi.fn(async (f: NewsFilter) => {
-    calls.push(f);
-    const data = rows
-      .filter((n) => n.id !== f.excludeId && (!f.categoryId || n.categoryId === f.categoryId))
-      .slice(0, f.limit);
-    return { data, error: null };
-  }),
-}));
+import { pickRelatedNews, type NewsCard } from "../getRelatedNews";
 
-import { getRelatedNews } from "../getRelatedNews";
-
-const news = (id: string, categoryId: string | null = null) => ({ id, categoryId }) as News;
-const before = (current: News) => {
-  const same = current.categoryId ? rows.filter((n) => n.categoryId === current.categoryId && n.id !== current.id) : [];
-  const rest = rows.filter((n) => n.id !== current.id && (!current.categoryId || n.categoryId !== current.categoryId));
-  return [...same, ...rest].slice(0, 3);
-};
-
-beforeEach(() => {
-  calls.length = 0;
+const card = (id: string, day: number, topicId?: string, familyId = topicId): NewsCard => ({
+  id,
+  slug: id,
+  title: id,
+  images: [],
+  createdAt: `2026-01-${String(day).padStart(2, "0")}`,
+  topicId,
+  familyId,
 });
 
-describe("bài viết liên quan (elc-temp#417)", () => {
-  const cases: [string, (string | null)[]][] = [
-    ["không danh mục", [null, null, null, null, null]],
-    ["đủ ba bài cùng danh mục", ["b", "a", "a", "b", "a", "a"]],
-    ["thiếu, bù bằng bài khác", ["a", "a", "b", "a", "b", "b", "b"]],
-    ["không có bài cùng danh mục", ["a", "b", "b", null, "b"]],
-    ["ít hơn ba bài", [null, null]],
-  ];
+const cards = [
+  card("moi-nhat", 9, "c-ro"),
+  card("cung-nhom", 8, "c-at", "g-ml"),
+  card("cung-cu", 2, "c-tt", "g-ml"),
+  card("cung-moi", 5, "c-tt", "g-ml"),
+  card("khong-ro", 7),
+  card("dang-xem", 6, "c-tt", "g-ml"),
+];
+const ids = (id: string) => pickRelatedNews(id, cards).map((n) => n.id);
 
-  it.each(cases)("%s: chọn đúng bài như khi tải toàn bộ, mỗi truy vấn tối đa 3 bài", async (_, categories) => {
-    rows = categories.map((c, i) => news(`n${i}`, c));
-    for (const current of rows) {
-      expect((await getRelatedNews(current)).map((n) => n.id)).toEqual(before(current).map((n) => n.id));
-    }
-    expect(calls.every((f) => f.limit === 3 && f.isPublished === true)).toBe(true);
+describe("bài viết liên quan", () => {
+  it("cùng chủ đề trước, rồi cùng nhóm, mới trước", () => {
+    expect(ids("dang-xem")).toEqual(["cung-moi", "cung-cu", "cung-nhom"]);
+  });
+
+  it("thiếu thì bù bài mới nhất", () => {
+    expect(ids("moi-nhat")).toEqual(["cung-nhom", "khong-ro", "dang-xem"]);
+  });
+
+  it("bài không nhắc gì lấy bài mới nhất", () => {
+    expect(ids("khong-ro")).toEqual(["moi-nhat", "cung-nhom", "dang-xem"]);
   });
 });

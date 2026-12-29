@@ -12,6 +12,8 @@ const doc = vi.hoisted(() => () => {
   };
 });
 
+vi.mock("@/modules/brand/presentation/actions", () => ({ getBrandsAction: async () => ({ data: [], error: null }) }));
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("@/shared/lib/content-variables-actions", () => ({
   resolveContentVariablesAction: async (requests: { id: string }[]) => Object.fromEntries(requests.map((r) => [r.id, 222])),
 }));
@@ -25,7 +27,7 @@ vi.mock("@/modules/faq", () => ({ getFAQsAction: async () => ({ data: [] }), FAQ
 vi.mock("@/shared/components/rex/blocks/share-button", () => ({ ShareButton: () => null }));
 vi.mock("@/modules/project/presentation/components/public/RelatedProjects", () => ({ RelatedProjects: () => null }));
 vi.mock("@/modules/project/presentation/components/public/ProjectListModule", () => ({ ProjectListModule: () => null }));
-vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [], totalCount: 0 }) }));
+vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [], totalCount: 0, facets: { brands: [] } }) }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: async () => ({ data: [], error: null }) }));
 vi.mock("@/modules/service/presentation/actions", () => {

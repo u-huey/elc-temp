@@ -1,46 +1,40 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import type { News, NewsFilter } from "../../domain";
+vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
-let rows: News[] = [];
-const calls: NewsFilter[] = [];
-vi.mock("../../presentation/actions", () => ({
-  getNewsAction: vi.fn(async (f: NewsFilter) => {
-    calls.push(f);
-    const data = rows
-      .filter((n) => n.id !== f.excludeId && (!f.categoryId || n.categoryId === f.categoryId))
-      .slice(0, f.limit);
-    return { data, error: null };
-  }),
-}));
+import { pickRelatedNews, type NewsCard } from "../getRelatedNews";
 
-import { getRelatedNews } from "../getRelatedNews";
-
-const news = (id: string, categoryId: string | null = null) => ({ id, categoryId }) as News;
-const before = (current: News) => {
-  const same = current.categoryId ? rows.filter((n) => n.categoryId === current.categoryId && n.id !== current.id) : [];
-  const rest = rows.filter((n) => n.id !== current.id && (!current.categoryId || n.categoryId !== current.categoryId));
-  return [...same, ...rest].slice(0, 3);
-};
-
-beforeEach(() => {
-  calls.length = 0;
+const card = (id: string, day: number, title: string, topicId?: string): NewsCard => ({
+  id,
+  slug: id,
+  title,
+  images: [],
+  createdAt: `2026-01-${String(day).padStart(2, "0")}`,
+  topicId,
 });
 
-describe("bài viết liên quan (elc-temp#417)", () => {
-  const cases: [string, (string | null)[]][] = [
-    ["không danh mục", [null, null, null, null, null]],
-    ["đủ ba bài cùng danh mục", ["b", "a", "a", "b", "a", "a"]],
-    ["thiếu, bù bằng bài khác", ["a", "a", "b", "a", "b", "b", "b"]],
-    ["không có bài cùng danh mục", ["a", "b", "b", null, "b"]],
-    ["ít hơn ba bài", [null, null]],
-  ];
+const cards = [
+  card("moi-nhat", 9, "Máy lạnh Chiller cho nhà xưởng", "ml"),
+  card("moi-nhi", 8, "Bao lâu nên vệ sinh máy lạnh", "ml"),
+  card("loi-lg", 2, "Bảng mã lỗi máy lạnh LG", "ml"),
+  card("loi-toshiba", 3, "Máy lạnh Toshiba báo lỗi 04", "ml"),
+  card("remote-lg", 1, "Cách dùng remote máy lạnh LG", "ml"),
+  card("ve-sinh-tu", 4, "Vệ sinh máy lạnh tủ đứng", "ml"),
+  card("nuoc", 7, "Chọn lọc nước", "nuoc"),
+];
+const ids = (id: string) => pickRelatedNews(id, cards).map((n) => n.id);
 
-  it.each(cases)("%s: chọn đúng bài như khi tải toàn bộ, mỗi truy vấn tối đa 3 bài", async (_, categories) => {
-    rows = categories.map((c, i) => news(`n${i}`, c));
-    for (const current of rows) {
-      expect((await getRelatedNews(current)).map((n) => n.id)).toEqual(before(current).map((n) => n.id));
-    }
-    expect(calls.every((f) => f.limit === 3 && f.isPublished === true)).toBe(true);
+describe("bài viết liên quan", () => {
+  it("trùng từ đặc trưng (hãng, mã lỗi) đứng trước bài mới hơn", () => {
+    expect(ids("loi-lg").slice(0, 2)).toEqual(["remote-lg", "loi-toshiba"]);
+    expect(ids("ve-sinh-tu")[0]).toBe("moi-nhi");
+  });
+
+  it("không trùng gì thì lấy bài mới nhất", () => {
+    expect(ids("nuoc")).toEqual(["moi-nhat", "moi-nhi", "ve-sinh-tu"]);
+  });
+
+  it("điều hòa và máy lạnh là một từ khoá", () => {
+    expect(pickRelatedNews("x", [...cards, card("x", 5, "Vệ sinh điều hòa tủ đứng")])[0].id).toBe("ve-sinh-tu");
   });
 });

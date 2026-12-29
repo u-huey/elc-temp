@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 const order = vi.hoisted(() => [] as string[]);
+vi.mock("@/modules/brand/presentation/actions", () => ({ getBrandsAction: async () => ({ data: [], error: null }) }));
 vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 vi.mock("next/image", () => ({ default: (p: { src: string; alt?: string }) => <img alt={p.alt ?? ""} src={p.src} /> }));
 vi.mock("next/navigation", () => ({ notFound: () => { throw new Error("NEXT_NOT_FOUND"); }, usePathname: () => "/", useRouter: () => ({ push: vi.fn() }) }));
@@ -21,7 +22,7 @@ vi.mock("@/modules/news/presentation/actions", () => ({
   getNewsAction: async () => ({ data: news.list, error: null }),
   getNewsBySlugAction: async (slug: string) => ({ data: news.list.find((n) => n.slug === slug) ?? null, error: null }),
 }));
-vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [{ id: "sp", name: "Máy", slug: "may" }], totalCount: 1 }) }));
+vi.mock("@/modules/catalog/presentation/actions", () => ({ getProductsAction: async () => ({ data: [{ id: "sp", name: "Máy", slug: "may" }], totalCount: 1, facets: { brands: [] } }) }));
 vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction: async () => ({ data: [{ id: "c1", name: "Bài", slug: "danh-muc" }], error: null }) }));
 vi.mock("@/shared/components/rex/product-list/product-card-rex", () => ({ ProductCardRex: () => <p>Thẻ sản phẩm</p> }));
 vi.mock("@/shared/components/organisms/layout/user/buy-now-button", () => ({ BuyNowButton: () => null }));

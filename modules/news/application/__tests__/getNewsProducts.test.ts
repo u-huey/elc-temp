@@ -13,10 +13,18 @@ vi.mock("@/modules/catalog/presentation/resolveProductPath", () => ({
   }),
 }));
 vi.mock("@/modules/catalog/presentation/actions", () => ({
-  getProductsAction: vi.fn(async ({ limit }: { limit: number }) => ({ data: inCategory.slice(0, limit), totalCount: inCategory.length, error: null })),
+  getProductsAction: vi.fn(async ({ limit }: { limit: number }) => ({
+    data: inCategory.slice(0, limit),
+    totalCount: inCategory.length,
+    facets: { brands: [{ name: "Daikin" }, { name: "LG" }] },
+    error: null,
+  })),
 }));
 vi.mock("@/modules/category/presentation/actions", () => ({
   getCategoriesAction: vi.fn(async () => ({ data: [{ id: "c-tt", name: "Máy lạnh treo tường", slug: "tt", groupId: null }], error: null })),
+}));
+vi.mock("@/modules/brand/presentation/actions", () => ({
+  getBrandsAction: vi.fn(async () => ({ data: ["Daikin", "LG", "Toshiba", "Panasonic"].map((name) => ({ name })), error: null })),
 }));
 vi.mock("@/modules/group/presentation/actions", () => ({ getGroupsAction: vi.fn(async () => ({ data: [], error: null })) }));
 
@@ -48,5 +56,30 @@ describe("sản phẩm liên quan của bài", () => {
     const res = await getNewsProducts(news("Bụi mịn", "da-go", "nhap"));
     expect(res.products).toEqual([]);
     expect(res.topic).toBeUndefined();
+  });
+});
+
+describe("bài về thứ ELC không bán", () => {
+  const count = async (title: string, ...slugs: string[]) => (await getNewsProducts(news(title, ...slugs))).products.length;
+
+  it.each(["Máy lạnh treo tường Toshiba báo lỗi 04", "Máy lạnh treo tường Aqua báo lỗi F1", "Lỗi P3 máy lạnh treo tường Casper", "Máy lạnh treo tường Chiller là gì?"])(
+    "không hiện khối sản phẩm: %s",
+    async (title) => {
+      expect(await count(title)).toBe(0);
+    },
+  );
+
+  it("so sánh có nhắc hãng đang bán thì vẫn hiện", async () => {
+    expect(await count("Máy lạnh treo tường Toshiba hay Daikin?")).toBe(6);
+  });
+
+  it("bài tự dẫn link sản phẩm thì vẫn hiện", async () => {
+    bySlug.set("z", product("z"));
+    expect(await count("Máy lạnh treo tường Toshiba", "z")).toBe(6);
+  });
+
+  it("admin đã chọn danh mục thì vẫn hiện", async () => {
+    const res = await getNewsProducts({ ...news("Máy lạnh Toshiba"), categoryId: "c-tt" });
+    expect(res.products).toHaveLength(6);
   });
 });

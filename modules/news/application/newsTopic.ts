@@ -54,6 +54,14 @@ export function topicOf({ title, content, categoryId }: Article, topics: Topic[]
   return candidates.sort((a, b) => longestInTitle(b) - longestInTitle(a) || weight(b) - weight(a))[0];
 }
 
+const NOT_SOLD = ["aqua", "casper", "chiller"];
+
+export function isOffCatalog(title: string, brands: string[], soldBrands: string[]): boolean {
+  const words = ` ${normalize(title).replace(/[^\p{L}\p{N}]+/gu, " ")} `;
+  const mentions = (name: string) => words.includes(` ${normalize(name)} `);
+  return !soldBrands.some(mentions) && [...brands, ...NOT_SOLD].some(mentions);
+}
+
 export function linkedProductSlugs(content: unknown, topics: Topic[]): string[] {
   const listings = new Set(topics.map((t) => t.slug));
   const slugs = textNodes(content).flatMap((node) => {

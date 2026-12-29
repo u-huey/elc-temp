@@ -135,6 +135,7 @@ export type ProductDetailData = Awaited<ReturnType<typeof loadProductDetail>>;
 
 export function buildProductSchema(product: ProductWithRelations, d: ProductDetailData) {
   const { priceValidUntil, relatedProducts, reviews, aggregate, productLine, categoryWithGroup, attributeGroups, finalPrice, defaultVariant, images } = d;
+  if (!(finalPrice && finalPrice > 0) && aggregate.count === 0) return null;
   const category = product.category!;
         const pageUrl = `${BASE_URL}/san-pham/${product.slug}`;
 

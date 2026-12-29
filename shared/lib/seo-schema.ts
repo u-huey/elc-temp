@@ -47,19 +47,25 @@ export function toJsonLdHtml(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-function parseAddress(addr: string) {
-  const parts = addr.split(",").map((s) => s.trim());
-  if (parts.length >= 3) {
-    return {
-      streetAddress: parts.slice(0, parts.length - 2).join(", "),
-      addressLocality: parts[parts.length - 2],
-      addressRegion: parts[parts.length - 1],
-    };
-  }
+type AddressSource = {
+  address: string;
+  wardName?: string | null;
+  provinceName?: string | null;
+  postalCode?: string | null;
+};
+
+const bareName = (name: string) => name.replace(/^(phường|xã|thành phố|tỉnh|tp\.?)\s*/i, "").replace(/^HCM$/i, "Hồ Chí Minh").toLowerCase();
+
+function postalAddress({ address, wardName, provinceName, postalCode }: AddressSource) {
+  const region = provinceName || "Thành phố Hồ Chí Minh";
+  const known = [wardName, region].filter((name): name is string => Boolean(name)).map(bareName);
   return {
-    streetAddress: addr,
-    addressLocality: undefined,
-    addressRegion: undefined,
+    "@type": "PostalAddress",
+    streetAddress: address.split(",").map((part) => part.trim()).filter((part) => !known.includes(bareName(part))).join(", "),
+    addressLocality: wardName || undefined,
+    addressRegion: region,
+    postalCode: postalCode || undefined,
+    addressCountry: "VN",
   };
 }
 
@@ -130,6 +136,9 @@ export interface BranchInput {
   phone?: string | null;
   email?: string | null;
   address: string;
+  wardName?: string | null;
+  provinceName?: string | null;
+  postalCode?: string | null;
   images?: { url: string }[];
   mapsUrl?: string | null;
 }
@@ -144,23 +153,12 @@ export const SEOSchema = {
     const phoneVal = contacts?.find((c) => c.type === "phone" && c.isActive)?.value || "0789978898";
     const formattedPhone = formatPhone(phoneVal);
 
-    // Real structured location (tỉnh/thành + phường/xã + mã bưu chính) from
-    // the branch record itself — set via the cascading combobox in
-    // BranchManagement.tsx — instead of guessing locality/region/postcode by
-    // splitting a free-text address string on commas.
     const companyBranchCoverage = (branches || [])
       .filter((b) => b.isPublished)
       .map((b) => ({
         "@type": "Place",
         "name": b.name,
-        "address": {
-          "@type": "PostalAddress",
-          "streetAddress": b.address,
-          "addressLocality": b.wardName || undefined,
-          "addressRegion": b.provinceName || "Thành phố Hồ Chí Minh",
-          "postalCode": b.postalCode || undefined,
-          "addressCountry": "VN",
-        },
+        "address": postalAddress(b),
       }));
 
     // Create subOrganization links to all published branch LocalBusiness endpoints
@@ -170,29 +168,13 @@ export const SEOSchema = {
         "@id": `${BASE_URL}/thong-tin/${b.slug}#localbusiness`
       }));
 
-    // The Organization's own top-level address is the Showroom branch's real
-    // address (the one customers actually see as "the store") — falls back
-    // to the old contacts-string heuristic only if that branch record is
-    // somehow missing.
     const showroomBranch = branches?.find((b) => b.slug === "van-phong");
-    const mainAddress = contacts?.find((c) => c.type === "address" && c.isActive)?.value || "06 Dương Quảng Hàm, phường An Nhơn, Thành phố Hồ Chí Minh";
-    const parsedMainAddress = parseAddress(mainAddress);
-    const organizationAddress = showroomBranch
-      ? {
-          "@type": "PostalAddress",
-          "streetAddress": showroomBranch.address,
-          "addressLocality": showroomBranch.wardName || "Phường An Nhơn",
-          "addressRegion": showroomBranch.provinceName || "Thành phố Hồ Chí Minh",
-          "postalCode": showroomBranch.postalCode || undefined,
-          "addressCountry": "VN",
-        }
-      : {
-          "@type": "PostalAddress",
-          "streetAddress": parsedMainAddress.streetAddress,
-          "addressLocality": parsedMainAddress.addressLocality || "Phường An Nhơn",
-          "addressRegion": parsedMainAddress.addressRegion || "Thành phố Hồ Chí Minh",
-          "addressCountry": "VN",
-        };
+    const organizationAddress = postalAddress(
+      showroomBranch ?? {
+        address: contacts?.find((c) => c.type === "address" && c.isActive)?.value || "06 Dương Quảng Hàm, phường An Nhơn, Thành phố Hồ Chí Minh",
+        wardName: "Phường An Nhơn",
+      },
+    );
 
     return {
       "@type": "Organization",
@@ -260,7 +242,6 @@ export const SEOSchema = {
   getLocalBusiness(
     branch: BranchInput,
   ) {
-    const parsedAddress = parseAddress(branch.address);
     const companyEmail = "elc.jointstock@gmail.com";
     const mapsUrl = branch.mapsUrl;
     // Real regularHours, read directly off the verified GBP listing
@@ -277,13 +258,7 @@ export const SEOSchema = {
       "image": primaryImageUrl(branch.images) || `${BASE_URL}/opengraph-image.png`,
       "telephone": branch.phone ? formatPhone(branch.phone) : undefined,
       "email": branch.email || companyEmail,
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": parsedAddress.streetAddress,
-        "addressLocality": parsedAddress.addressLocality,
-        "addressRegion": parsedAddress.addressRegion,
-        "addressCountry": "VN",
-      },
+      "address": postalAddress(branch),
       "url": `${BASE_URL}/thong-tin/${branch.slug}`,
       ...(mapsUrl ? { "hasMap": mapsUrl, "sameAs": [mapsUrl] } : {}),
       ...(isGbpVerifiedBranch ? {

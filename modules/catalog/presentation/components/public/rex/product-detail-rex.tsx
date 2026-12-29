@@ -29,7 +29,7 @@ export async function ProductDetailRex({ product }: { product: ProductWithRelati
     buildProductSchema(product, data),
     { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: crumbs.map(([name, href], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${BASE_URL}${href}` })) },
     ...(data.faqs.length ? [{ "@context": "https://schema.org", ...SEOSchema.getFAQPage(data.faqs) }] : []),
-  ]
+  ].filter(Boolean)
   return (
     <>
       <TrackView entityType="product" entityId={product.id} entityName={product.name} gaItemId={data.defaultVariant?.sku} />

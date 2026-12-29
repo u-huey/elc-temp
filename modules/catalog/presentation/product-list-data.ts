@@ -456,6 +456,8 @@ export function buildCollectionPageSchema({ pageTitle, pageUrl, displayProducts,
                   const itemUrl = `${BASE_URL}/san-pham/${p.slug}`;
                   const price = resolveProductDisplayPrice(p);
 
+                  if (price <= 0) return { "@type": "ListItem", position: idx + 1, name: p.name, url: itemUrl };
+
                   return {
                     "@type": "ListItem",
                     position: idx + 1,
@@ -477,33 +479,19 @@ export function buildCollectionPageSchema({ pageTitle, pageUrl, displayProducts,
                       // brands AND manufactures its own products here) — now
                       // pointing at the same shared brand node above.
                       manufacturer: p.brand?.name ? { "@id": brandId(p.brand.name) } : undefined,
-                      ...(price > 0
-                        ? {
-                            offers: {
-                              "@type": "Offer",
-                              url: itemUrl,
-                              // Same 4 fields ProductDetailModule's own Offer
-                              // already carries — Google's Merchant Listing
-                              // check flagged these as missing here
-                              // specifically (confirmed live 2026-10-01),
-                              // since this listing page's Offer is a
-                              // separate node from the product's own page.
-                              description: p.metaDescription || undefined,
-                              priceCurrency: "VND",
-                              price,
-                              availability: AVAILABILITY_SCHEMA[p.displayStockStatus || ""] || "https://schema.org/InStock",
-                              priceValidUntil,
-                              validFrom: p.createdAt,
-                              // Same Organization @id as the detail page's own
-                              // Offer (ProductDetailModule) — keeps "who's
-                              // selling this" consistent everywhere the Offer
-                              // shows up, not just on the product's own page.
-                              seller: { "@id": `${BASE_URL}/#organization` },
-                              hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
-                              shippingDetails: MERCHANT_SHIPPING_DETAILS,
-                            },
-                          }
-                        : {}),
+                      offers: {
+                        "@type": "Offer",
+                        url: itemUrl,
+                        description: p.metaDescription || undefined,
+                        priceCurrency: "VND",
+                        price,
+                        availability: AVAILABILITY_SCHEMA[p.displayStockStatus || ""] || "https://schema.org/InStock",
+                        priceValidUntil,
+                        validFrom: p.createdAt,
+                        seller: { "@id": `${BASE_URL}/#organization` },
+                        hasMerchantReturnPolicy: MERCHANT_RETURN_POLICY,
+                        shippingDetails: MERCHANT_SHIPPING_DETAILS,
+                      },
                     },
                   };
                 }),

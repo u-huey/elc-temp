@@ -67,6 +67,9 @@ export default async function BranchDetail({ params }: Props) {
     phone: branch.phone,
     email: branch.email,
     address: branch.address,
+    wardName: branch.wardName,
+    provinceName: branch.provinceName,
+    postalCode: branch.postalCode,
     images: branch.images,
     mapsUrl: branch.mapsUrl,
   });

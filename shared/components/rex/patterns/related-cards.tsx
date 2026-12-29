@@ -8,6 +8,7 @@ export type RelatedCard = {
   meta?: React.ReactNode;
   summary?: string | null;
   tags?: string[];
+  heading?: boolean;
 };
 
 export function RelatedCards({ items }: { items: RelatedCard[] }) {

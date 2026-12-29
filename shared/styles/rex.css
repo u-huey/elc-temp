@@ -569,7 +569,6 @@ html:has([data-ui="rex"]) .call-tile--round svg { width: 0.75rem; height: 0.75re
 /* Public mới dùng Geist, kể cả Sheet/Drawer render ra body (elc-temp#115). */
 html:has([data-ui="rex"][data-font="geist"]) { --font-sans: var(--font-geist); }
 
-/* Trang chi tiết sản phẩm: nền ngoài xám, pane trắng (chủ dự án chốt 12/12, elc-temp#115). */
 html:has([data-ui="rex"] [data-surface="product"]) { --paper: #f2f2f1; --pane: #ffffff; --secondary-foreground: var(--ink); }
 html.dark:has([data-ui="rex"] [data-surface="product"]) { --paper: #10120f; --pane: #191b18; }
 

@@ -161,7 +161,7 @@ export function ProductDetailView({ product, attributeGroups, description, relat
             <BuyAndReceive brand={product.brand} />
             {services.length > 0 && (
               <ListingSection title="Lắp đặt và dịch vụ đi kèm">
-                <RelatedCards items={services.map((v) => { const src = primaryImageUrl(v.images); return { id: v.id, href: `/dich-vu/${v.slug}`, title: v.title, image: src ? { src, alt: v.title } : null, summary: v.description } })} />
+                <RelatedCards items={services.map((v) => { const src = primaryImageUrl(v.images); return { id: v.id, href: `/dich-vu/${v.slug}`, title: v.title, heading: true, image: src ? { src, alt: v.title } : null, summary: v.description } })} />
               </ListingSection>
             )}
             {faqs.length > 0 && (

@@ -146,7 +146,7 @@ export default async function NewsDetailPage({ params }: PageProps) {
                   ) : undefined
                 }
               >
-                <ul className="grid grid-cols-2 gap-4 @xl:grid-cols-3">
+                <ul className="grid grid-cols-2 gap-4 @lg:grid-cols-3">
                   {relatedProducts.map((p) => (
                     <li key={p.id} className="min-w-0">
                       <ProductCardRex product={p} action={<BuyNowButton productId={p.id} productName={p.name} className="w-full" />} />

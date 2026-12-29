@@ -5,34 +5,45 @@ import { unwrapActionResult } from "@/shared/lib/action-result";
 import type { News } from "../domain";
 import { getNewsAction } from "../presentation/actions";
 import { getTopics } from "./getTopics";
-import { topicOf } from "./newsTopic";
+import { normalize, topicsOf } from "./newsTopic";
 
 const LIMIT = 3;
 
-export type NewsCard = Pick<News, "id" | "slug" | "title" | "images" | "createdAt"> & {
-  topicId?: string;
-  familyId?: string;
-};
+export type NewsCard = Pick<News, "id" | "slug" | "title" | "images" | "createdAt"> & { topicId?: string };
+
+const FILLER = new Set("và là gì của có cho khi tại sao vì nào thế không như các những để hay đang được bao nhiêu một trong cần với nên bạn".split(" "));
+
+function keywords({ title, topicId }: NewsCard): Set<string> {
+  const words = normalize(title).match(/[\p{L}\p{N}]+/gu) ?? [];
+  const pairs = words.slice(1).flatMap((w, i) => (FILLER.has(w) && FILLER.has(words[i]) ? [] : [`${words[i]} ${w}`]));
+  return new Set([...words.filter((w) => !FILLER.has(w)), ...pairs, ...(topicId ? [`topic:${topicId}`] : [])]);
+}
 
 export function pickRelatedNews(currentId: string, cards: NewsCard[]): NewsCard[] {
-  const current = cards.find((c) => c.id === currentId);
-  const closeness = (c: NewsCard) => {
-    if (current?.topicId && c.topicId === current.topicId) return 2;
-    return current?.familyId && c.familyId === current.familyId ? 1 : 0;
+  const terms = new Map(cards.map((c) => [c.id, keywords(c)]));
+  const uses = new Map<string, number>();
+  for (const set of terms.values()) for (const t of set) uses.set(t, (uses.get(t) ?? 0) + 1);
+  const rarity = (t: string) => Math.log(cards.length / uses.get(t)!) ** 2;
+  const current = terms.get(currentId) ?? new Set<string>();
+  const overlap = (c: NewsCard) => {
+    const own = [...terms.get(c.id)!];
+    const shared = own.filter((t) => current.has(t)).reduce((sum, t) => sum + rarity(t), 0);
+    return shared && shared / Math.sqrt(own.reduce((sum, t) => sum + rarity(t), 0));
   };
   return cards
     .filter((c) => c.id !== currentId)
-    .sort((a, b) => closeness(b) - closeness(a) || b.createdAt.localeCompare(a.createdAt))
-    .slice(0, LIMIT);
+    .map((card) => ({ card, score: overlap(card) }))
+    .sort((a, b) => b.score - a.score || b.card.createdAt.localeCompare(a.card.createdAt))
+    .slice(0, LIMIT)
+    .map((r) => r.card);
 }
 
 const getNewsCards = unstable_cache(
   async (): Promise<NewsCard[]> => {
     const [news, topics] = await Promise.all([getNewsAction({ isPublished: true }).then(unwrapActionResult), getTopics()]);
     return news.map((n) => {
-      const topic = topicOf(n, topics);
       const { id, slug, title, images, createdAt } = n;
-      return { id, slug, title, images, createdAt, topicId: topic?.id, familyId: topic?.groupId ?? topic?.id };
+      return { id, slug, title, images, createdAt, topicId: topicsOf(n, topics)[0]?.id };
     });
   },
   ["news-cards"],

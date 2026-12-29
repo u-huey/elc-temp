@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { linkedProductSlugs, topicOf, type Topic } from "../newsTopic";
+import { linkedProductSlugs, topicsOf, type Topic } from "../newsTopic";
 
 const topics: Topic[] = [
   { id: "g-ml", name: "Máy lạnh", slug: "may-lanh" },
   { id: "c-tt", name: "Máy lạnh treo tường", slug: "may-lanh-treo-tuong", groupId: "g-ml" },
   { id: "c-at", name: "Máy lạnh âm trần đa hướng thổi", slug: "may-lanh-am-tran-da-huong-thoi", groupId: "g-ml" },
   { id: "g-kt", name: "Cấp khí tươi thu hồi nhiệt", slug: "cap-khi-tuoi-thu-hoi-nhiet" },
+  { id: "c-gt", name: "Máy lạnh giấu trần nối ống gió", slug: "may-lanh-giau-tran-noi-ong-gio", groupId: "g-ml" },
+  { id: "c-ka", name: "Máy cấp khí tươi khử ẩm", slug: "may-cap-khi-tuoi-khu-am", groupId: "g-kt" },
   { id: "c-ro", name: "Máy lọc nước RO", slug: "may-loc-nuoc-ro" },
 ];
 
@@ -16,7 +18,7 @@ const text = (value: string, href?: string) => ({
   marks: href ? [{ type: "link", attrs: { href } }] : undefined,
 });
 const doc = (...nodes: object[]) => ({ type: "doc", content: nodes.map((n) => ({ type: "paragraph", content: [n] })) });
-const topic = (title: string, ...nodes: object[]) => topicOf({ title, content: doc(...nodes) }, topics)?.id;
+const topic = (title: string, ...nodes: object[]) => topicsOf({ title, content: doc(...nodes) }, topics)[0]?.id;
 
 describe("chủ đề của bài viết", () => {
   it("tiêu đề thắng thân bài", () => {
@@ -53,12 +55,38 @@ describe("chủ đề của bài viết", () => {
   });
 
   it("danh mục admin đã gán được ưu tiên", () => {
-    expect(topicOf({ title: "Máy lạnh", content: null, categoryId: "c-ro" }, topics)?.id).toBe("c-ro");
+    expect(topicsOf({ title: "Máy lạnh", content: null, categoryId: "c-ro" }, topics).map((t) => t.id)).toEqual(["c-ro"]);
   });
 
   it("bài không nhắc gì", () => {
     expect(topic("Bụi mịn PM2.5 là gì?", text("Bụi mịn rất nhỏ."))).toBeUndefined();
-    expect(topicOf({ title: "Trống", content: null }, topics)).toBeUndefined();
+    expect(topicsOf({ title: "Trống", content: null }, topics)).toEqual([]);
+  });
+});
+
+describe("chủ đề suy rộng", () => {
+  const ids = (title: string, ...nodes: object[]) => topicsOf({ title, content: doc(...nodes) }, topics).map((t) => t.id);
+
+  it("tiêu đề chỉ nhắc máy lạnh mà thân nói nhiều về khí tươi thì chọn khí tươi", () => {
+    expect(ids("Vì sao bật máy lạnh lại buồn ngủ?", text("máy lạnh ".repeat(10)), text("khí tươi, ".repeat(5)))).toEqual(["g-kt"]);
+  });
+
+  it("khí tươi chỉ được nhắc lướt thì vẫn là máy lạnh", () => {
+    expect(ids("Vệ sinh máy lạnh", text("máy lạnh ".repeat(30)), text("khí tươi, ".repeat(5)))).toEqual(["g-ml"]);
+    expect(ids("Vệ sinh máy lạnh", text("khí tươi, ".repeat(4)))).toEqual(["g-ml"]);
+  });
+
+  it("nhiều loại máy được nêu thì lấy đủ các loại", () => {
+    expect(ids("Máy lạnh treo tường, âm trần và giấu trần khác nhau thế nào?")).toEqual(["c-tt", "c-at", "c-gt"]);
+  });
+
+  it("VRV/VRF là âm trần và giấu trần", () => {
+    expect(ids("Điều hòa trung tâm là gì? Khi nào dùng VRV/VRF")).toEqual(["c-at", "c-gt"]);
+  });
+
+  it("độ ẩm trong tiêu đề là máy khử ẩm, trong thân thì không tính", () => {
+    expect(ids("Mùa mưa độ ẩm cao, máy lạnh có đủ?")).toEqual(["c-ka"]);
+    expect(ids("Chế độ Dry", text("độ ẩm độ ẩm máy lạnh"))).toEqual(["g-ml"]);
   });
 });
 

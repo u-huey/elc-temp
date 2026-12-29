@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { News } from "../../domain";
 
 const product = (id: string, status = "published") => ({ id, slug: id, status });
+const filters: { categoryIds?: string[]; brandIds?: string[] }[] = [];
 let inCategory: ReturnType<typeof product>[] = [];
 const bySlug = new Map<string, ReturnType<typeof product>>();
 
@@ -13,15 +14,22 @@ vi.mock("@/modules/catalog/presentation/resolveProductPath", () => ({
   }),
 }));
 vi.mock("@/modules/catalog/presentation/actions", () => ({
-  getProductsAction: vi.fn(async ({ limit }: { limit: number }) => ({
-    data: inCategory.slice(0, limit),
-    totalCount: inCategory.length,
-    facets: { brands: [{ name: "Daikin" }, { name: "LG" }] },
-    error: null,
-  })),
+  getProductsAction: vi.fn(async (filter: { limit: number; categoryIds?: string[]; brandIds?: string[] }) => {
+    filters.push(filter);
+    const prefix = filter.categoryIds?.[0] === "c-at" ? "at-" : "";
+    return {
+      data: inCategory.slice(0, filter.limit).map((p) => ({ ...p, id: prefix + p.id })),
+      totalCount: inCategory.length,
+      facets: { brands: [{ id: "daikin", name: "Daikin" }, { id: "lg", name: "LG" }] },
+      error: null,
+    };
+  }),
 }));
 vi.mock("@/modules/category/presentation/actions", () => ({
-  getCategoriesAction: vi.fn(async () => ({ data: [{ id: "c-tt", name: "Máy lạnh treo tường", slug: "tt", groupId: null }], error: null })),
+  getCategoriesAction: vi.fn(async () => ({ data: [
+      { id: "c-tt", name: "Máy lạnh treo tường", slug: "tt", groupId: "g" },
+      { id: "c-at", name: "Máy lạnh âm trần", slug: "at", groupId: "g" },
+    ], error: null })),
 }));
 vi.mock("@/modules/brand/presentation/actions", () => ({
   getBrandsAction: vi.fn(async () => ({ data: ["Daikin", "LG", "Toshiba", "Panasonic"].map((name) => ({ name })), error: null })),
@@ -38,6 +46,7 @@ const news = (title: string, ...slugs: string[]) =>
   }) as unknown as News;
 
 beforeEach(() => {
+  filters.length = 0;
   bySlug.clear();
   inCategory = ["a", "b", "c", "d", "e", "f", "g", "h"].map((id) => product(id));
 });
@@ -81,5 +90,19 @@ describe("bài về thứ ELC không bán", () => {
   it("admin đã chọn danh mục thì vẫn hiện", async () => {
     const res = await getNewsProducts({ ...news("Máy lạnh Toshiba"), categoryId: "c-tt" });
     expect(res.products).toHaveLength(6);
+  });
+});
+
+describe("lọc theo hãng và trộn loại máy", () => {
+  it("tiêu đề có hãng đang bán thì lọc theo hãng, không kèm link xem tất cả", async () => {
+    const res = await getNewsProducts(news("Remote máy lạnh treo tường LG"));
+    expect(filters.find((f) => f.categoryIds)?.brandIds).toEqual(["lg"]);
+    expect(res.topic).toBeUndefined();
+  });
+
+  it("nhiều loại máy thì xen kẽ, đủ 6", async () => {
+    const res = await getNewsProducts(news("Máy lạnh treo tường hay máy lạnh âm trần?"));
+    expect(res.products.map((p) => p.id)).toEqual(["a", "at-a", "b", "at-b", "c", "at-c"]);
+    expect(res.topic).toBeUndefined();
   });
 });

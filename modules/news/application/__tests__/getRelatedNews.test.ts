@@ -4,36 +4,37 @@ vi.mock("next/cache", () => ({ unstable_cache: (fn: unknown) => fn }));
 
 import { pickRelatedNews, type NewsCard } from "../getRelatedNews";
 
-const card = (id: string, day: number, topicId?: string, familyId = topicId): NewsCard => ({
+const card = (id: string, day: number, title: string, topicId?: string): NewsCard => ({
   id,
   slug: id,
-  title: id,
+  title,
   images: [],
   createdAt: `2026-01-${String(day).padStart(2, "0")}`,
   topicId,
-  familyId,
 });
 
 const cards = [
-  card("moi-nhat", 9, "c-ro"),
-  card("cung-nhom", 8, "c-at", "g-ml"),
-  card("cung-cu", 2, "c-tt", "g-ml"),
-  card("cung-moi", 5, "c-tt", "g-ml"),
-  card("khong-ro", 7),
-  card("dang-xem", 6, "c-tt", "g-ml"),
+  card("moi-nhat", 9, "Máy lạnh Chiller cho nhà xưởng", "ml"),
+  card("moi-nhi", 8, "Bao lâu nên vệ sinh máy lạnh", "ml"),
+  card("loi-lg", 2, "Bảng mã lỗi máy lạnh LG", "ml"),
+  card("loi-toshiba", 3, "Máy lạnh Toshiba báo lỗi 04", "ml"),
+  card("remote-lg", 1, "Cách dùng remote máy lạnh LG", "ml"),
+  card("ve-sinh-tu", 4, "Vệ sinh máy lạnh tủ đứng", "ml"),
+  card("nuoc", 7, "Chọn lọc nước", "nuoc"),
 ];
 const ids = (id: string) => pickRelatedNews(id, cards).map((n) => n.id);
 
 describe("bài viết liên quan", () => {
-  it("cùng chủ đề trước, rồi cùng nhóm, mới trước", () => {
-    expect(ids("dang-xem")).toEqual(["cung-moi", "cung-cu", "cung-nhom"]);
+  it("trùng từ đặc trưng (hãng, mã lỗi) đứng trước bài mới hơn", () => {
+    expect(ids("loi-lg").slice(0, 2)).toEqual(["remote-lg", "loi-toshiba"]);
+    expect(ids("ve-sinh-tu")[0]).toBe("moi-nhi");
   });
 
-  it("thiếu thì bù bài mới nhất", () => {
-    expect(ids("moi-nhat")).toEqual(["cung-nhom", "khong-ro", "dang-xem"]);
+  it("không trùng gì thì lấy bài mới nhất", () => {
+    expect(ids("nuoc")).toEqual(["moi-nhat", "moi-nhi", "ve-sinh-tu"]);
   });
 
-  it("bài không nhắc gì lấy bài mới nhất", () => {
-    expect(ids("khong-ro")).toEqual(["moi-nhat", "cung-nhom", "dang-xem"]);
+  it("điều hòa và máy lạnh là một từ khoá", () => {
+    expect(pickRelatedNews("x", [...cards, card("x", 5, "Vệ sinh điều hòa tủ đứng")])[0].id).toBe("ve-sinh-tu");
   });
 });

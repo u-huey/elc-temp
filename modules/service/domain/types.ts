@@ -13,6 +13,7 @@ type Json =
   | Json[];
 
 export interface Service {
+  topicLabels?: string[];
   id: string;
   title: string;
   shortTitle?: string | null;
@@ -41,6 +42,7 @@ export interface Service {
 export type ServiceWithRelations = Service;
 
 export interface CreateServiceInput {
+  topicLabels?: string[];
   title: string;
   shortTitle?: string | null;
   titleAlign?: TitleAlign;

@@ -4,6 +4,8 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { News, CreateNewsInput, UpdateNewsInput, NewsFilter, ImageAsset } from "../domain";
 import { authHeaders, toSnakeCaseBody } from "@/shared/lib/go-api";
 import { isPending } from "@/modules/change/presentation/pending";
+import { fillTopicLabels } from "@/modules/topic-label/application/fillTopicLabels";
+import { newsSubject } from "@/modules/topic-label/application/subjects";
 import { submitToIndexNow } from "@/shared/lib/indexnow";
 import { BASE_URL } from "@/shared/lib/seo-schema";
 import { normalizeTitleAlign } from "@/shared/lib/title-align";
@@ -11,6 +13,7 @@ import { normalizeTitleAlign } from "@/shared/lib/title-align";
 const GO_API_URL = process.env.GO_API_URL;
 
 interface GoNewsResponse {
+  topic_labels?: string[];
   id: string;
   title: string;
   short_title?: string | null;
@@ -46,6 +49,7 @@ function mapGoNews(row: GoNewsResponse): News {
     content: row.content as News["content"],
     excerpt: row.excerpt,
     categoryId: row.category_id,
+    topicLabels: row.topic_labels ?? [],
     isPublished: row.is_published,
     metaTitle: row.meta_title,
     metaDescription: row.meta_description,
@@ -163,7 +167,7 @@ export async function createNewsAction(input: CreateNewsInput) {
     const res = await fetch(`${GO_API_URL}/news`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify(toSnakeCaseBody(input)),
+      body: JSON.stringify(toSnakeCaseBody(await fillTopicLabels(input, () => newsSubject(input)))),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to create news") };
@@ -196,7 +200,7 @@ export async function updateNewsAction(input: UpdateNewsInput) {
     const res = await fetch(`${GO_API_URL}/news/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json", ...(await authHeaders()) },
-      body: JSON.stringify(toSnakeCaseBody(rest)),
+      body: JSON.stringify(toSnakeCaseBody(await fillTopicLabels(rest, () => newsSubject(rest)))),
     });
     if (!res.ok) {
       return { data: null, error: await extractErrorMessage(res, "Failed to update news") };

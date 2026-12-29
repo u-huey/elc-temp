@@ -69,6 +69,7 @@ export function projectCondition(
 }
 
 interface Project {
+  topicLabels?: string[];
   id: string;
   title: string;
   shortTitle?: string | null;
@@ -124,6 +125,7 @@ export interface ProjectWithCategory extends Project {
 }
 
 export interface CreateProjectInput {
+  topicLabels?: string[];
   title: string;
   shortTitle?: string | null;
   titleAlign?: TitleAlign;

@@ -19,6 +19,7 @@ function newsFormValues(n: News | null): NewsFormValues {
     content: n?.content ?? null,
     excerpt: n?.excerpt ?? "",
     categoryId: n?.categoryId ?? "",
+    topicLabels: n?.topicLabels ?? [],
     isPublished: n?.isPublished ?? true,
     metaTitle: n?.metaTitle ?? "",
     metaDescription: n?.metaDescription ?? "",

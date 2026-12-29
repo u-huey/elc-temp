@@ -38,6 +38,7 @@ const LABELS: Record<string, string> = {
   project_type_id: "Loại công trình",
   line: "Mảng",
   labels: "Nhãn",
+  topic_labels: "Nhãn gợi ý",
   description: "Mô tả",
   images: "Ảnh",
   image: "Ảnh",

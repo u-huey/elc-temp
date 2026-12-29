@@ -119,6 +119,7 @@ interface GoCapacitySibling {
 }
 
 interface GoProductResponse {
+  topic_labels?: string[];
   has_pending_revision?: boolean;
   id: string;
   category_id: string;
@@ -277,6 +278,7 @@ function mapGoProduct(row: GoProductResponse): ProductWithRelations {
     categoryId: row.category_id || "",
     brandId: row.brand_id || "",
     productLineId: row.product_line_id ?? null,
+    topicLabels: row.topic_labels ?? [],
     highlights: row.highlights ?? null,
     defaultVariantId: row.default_variant_id ?? null,
     displayPrice: row.display_price ?? null,

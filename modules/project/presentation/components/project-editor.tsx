@@ -14,6 +14,7 @@ import { removedMessage } from "@/modules/change/application/doneMessage";
 import { shortProjectTitle } from "@/shared/lib/short-project-title";
 import { ShortTitleField } from "@/shared/components/rex/patterns/short-title-field";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
+import { TopicLabelsPane } from "@/modules/topic-label/presentation/components/topic-labels-pane";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { RichTextField } from "@/shared/components/rex/patterns/rich-text-field";
 import {
@@ -297,6 +298,7 @@ export function ProjectEditor({
           </Pane>
 
           <ProjectImagesPane form={form} />
+          <TopicLabelsPane control={control} description="Quyết định dự án gợi ý ở cuối trang. Để trống thì hệ thống tự điền khi lưu." />
           <ProjectEquipmentPane form={form} isNew={isNew} projectTypes={projectTypes} categories={categories} />
           <ProjectServicesPane form={form} isNew={isNew} services={services} />
           <ProjectFactsPanes form={form} publishGaps={project?.publishGaps} />

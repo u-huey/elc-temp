@@ -9,6 +9,7 @@ export type NewsFormValues = {
   content: unknown;
   excerpt: string;
   categoryId: string;
+  topicLabels: string[];
   isPublished: boolean;
   metaTitle: string;
   metaDescription: string;

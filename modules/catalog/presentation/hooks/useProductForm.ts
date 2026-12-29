@@ -53,6 +53,7 @@ const EMPTY_DEFAULTS: ProductFormValues = {
   metaDescription: "",
   productLineId: null,
   highlights: [],
+  topicLabels: [],
   options: [],
   attributeValues: [],
   // Every product needs >=1 variant (the Go backend rejects zero — see

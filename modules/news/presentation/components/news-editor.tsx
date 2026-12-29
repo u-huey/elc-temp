@@ -11,6 +11,7 @@ import type { OpenChange } from "@/modules/change/domain/types";
 import { OpenChangeAlert } from "@/modules/change/presentation/components/open-change-alert";
 import type { Resubmit } from "@/modules/change/presentation/resubmit";
 import { removedMessage } from "@/modules/change/application/doneMessage";
+import { TopicLabelsPane } from "@/modules/topic-label/presentation/components/topic-labels-pane";
 import { ShortTitleField } from "@/shared/components/rex/patterns/short-title-field";
 import { CharCounter } from "@/shared/components/rex/patterns/char-counter";
 import { Pane } from "@/shared/components/rex/patterns/pane";
@@ -340,6 +341,7 @@ export function NewsEditor({
             </Pane>
 
             <NewsImagePane control={control} />
+            <TopicLabelsPane control={control} description="Quyết định sản phẩm và bài gợi ý dưới bài. Để trống thì hệ thống tự điền khi lưu." />
 
             <Pane title="SEO" description="Cách bài viết hiện trên Google. Để trống thì dùng tiêu đề.">
               <FieldGroup className="gap-5">

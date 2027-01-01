@@ -42,3 +42,7 @@ export interface AuthResponse {
   user: AuthUser | null;
   error: string | null;
 }
+
+export interface LoginResult extends AuthResponse {
+  redirectTo: string | null;
+}

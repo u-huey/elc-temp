@@ -7,6 +7,7 @@ import {
   decodeJwtExpiry,
   refreshTokenCookieOptions,
 } from "./cookies";
+import { LOGIN_NEXT_COOKIE, internalPath, loginNextCookieOptions } from "./login-next";
 
 const GO_API_URL = process.env.GO_API_URL;
 
@@ -73,6 +74,7 @@ export async function updateSession(request: NextRequest) {
 
   const url = request.nextUrl.clone();
   url.pathname = "/login";
+  url.search = "";
 
   const accept = request.headers.get("accept") || "";
   const isRsc =
@@ -87,5 +89,9 @@ export async function updateSession(request: NextRequest) {
   const response = NextResponse.redirect(url);
   response.cookies.delete(ACCESS_TOKEN_COOKIE);
   response.cookies.delete(REFRESH_TOKEN_COOKIE);
+  const next = internalPath(pathname + request.nextUrl.search);
+  if (next && request.method === "GET") {
+    response.cookies.set(LOGIN_NEXT_COOKIE, next, loginNextCookieOptions());
+  }
   return response;
 }

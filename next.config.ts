@@ -52,6 +52,17 @@ const nextConfig: NextConfig = {
       static: 30,
     },
   },
+  async headers() {
+    return [
+      {
+        source: "/admin/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+    ];
+  },
   turbopack: {
     root: __dirname,
   },

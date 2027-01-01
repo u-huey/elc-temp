@@ -102,6 +102,8 @@ function answerOf(engine, entry) {
   if (engine === "google") {
     return entry.t?.match(/Thông tin tổng quan do AI tạo(.*?)Xem thêm \d+ chủ đề/s)?.[1];
   }
+  if (engine === "chatgpt" && !/\/u?c\//.test(entry.url)) return undefined;
+  if (engine === "gemini" && !/Bạn đã nói|content_copy\s+edit/.test(entry.t)) return undefined;
   if (entry.url?.includes("/sorry/") || !(entry.t?.length > 900)) return undefined;
   return `${entry.t} ${entry.links.join(" ")}`;
 }
@@ -184,6 +186,7 @@ function leads(from, to) {
   if (!process.env.ELC_SSH) throw new Error("Đặt ELC_SSH = tên máy chủ trong ~/.ssh/config");
   if (![from, to].every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))) throw new Error("Ngày dạng YYYY-MM-DD");
   const sql = `set default_transaction_read_only=on;
+set timezone='Asia/Ho_Chi_Minh';
 select channel, count(*) from inquiries
 where created_at >= '${from}' and created_at < date '${to}' + 1
 and coalesce(qualify_data->>'pagePath','') || ' ' || coalesce(message,'') ~* 'khi-tuoi|gio-tuoi|khí tươi|gió tươi|menred|loc-khong-khi|loc-cap'

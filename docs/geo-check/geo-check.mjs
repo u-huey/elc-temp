@@ -159,6 +159,7 @@ function run(command, args, input) {
 }
 
 function gsc(from, to) {
+  if (![from, to].every((day) => /^\d{8}$/.test(day))) throw new Error("Ngày dạng YYYYMMDD");
   const cluster = "~khí tươi|gió tươi|khi tuoi|gio tuoi|menred|hagisu|erv|hrv|thu hồi nhiệt";
   const report = `https://search.google.com/search-console/performance/search-analytics?resource_id=${encodeURIComponent(SITE)}&metrics=CLICKS%2CIMPRESSIONS%2CCTR%2CPOSITION&start_date=${from}&end_date=${to}`;
   const views = {
@@ -184,10 +185,10 @@ function leads(from, to) {
   if (![from, to].every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day))) throw new Error("Ngày dạng YYYY-MM-DD");
   const sql = `set default_transaction_read_only=on;
 select channel, count(*) from inquiries
-where created_at >= '${from}' and created_at < '${to}'
+where created_at >= '${from}' and created_at < date '${to}' + 1
 and coalesce(qualify_data->>'pagePath','') || ' ' || coalesce(message,'') ~* 'khi-tuoi|gio-tuoi|khí tươi|gió tươi|menred|loc-khong-khi|loc-cap'
 group by channel order by channel;`;
-  process.stdout.write(run("ssh", [process.env.ELC_SSH, "docker exec -i elc-postgres psql -U elc -d elc -At"], sql));
+  process.stdout.write(run("ssh", [process.env.ELC_SSH, "docker exec -i elc-postgres psql -U elc -d elc -At -v ON_ERROR_STOP=1"], sql));
 }
 
 const commands = { ask: askAll, count, gsc, leads };

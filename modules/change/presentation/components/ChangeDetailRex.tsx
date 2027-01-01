@@ -31,6 +31,7 @@ import { Skeleton } from "@/shared/components/rex/ui/skeleton";
 import { formatDateTime } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 
+import { assetChanges } from "../../application/assetDiff";
 import { catalogRows } from "../../application/catalogDiff";
 import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL, VIA_AI_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
@@ -41,6 +42,7 @@ import { getChangeAction } from "../actions";
 import { catalogNames } from "../catalogNames";
 import { contentNames } from "../contentNames";
 import { contentResubmitForm } from "../contentResubmitForm";
+import { AssetChanges } from "./asset-changes";
 import { CatalogResubmit } from "./catalog-resubmit";
 import { ChangeAuthorActions } from "./change-author-actions";
 import { ChangeDecision } from "./change-decision";
@@ -215,6 +217,8 @@ export async function ChangeDetailRex({
           <CardContent className="break-words whitespace-pre-line">{change.reason}</CardContent>
         </Card>
       )}
+
+      <AssetChanges changes={assetChanges(change.entityType, change.action, change.before, change.payload)} />
 
       <Card>
         <CardHeader>

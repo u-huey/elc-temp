@@ -12,15 +12,15 @@ export function useRequestMagicLink() {
 }
 
 // verifyMagicLinkCodeAction KHÔNG redirect() server-side — nó chỉ trả
-// {user, error}. Điều hướng theo role làm ở đây, phía client, sau khi
+// {user, error, redirectTo}. Điều hướng theo redirectTo làm ở đây, phía client, sau khi
 // mutation resolve (xem comment trong actions.ts).
 export function useVerifyMagicLinkCode() {
   const router = useRouter();
   return useMutation({
     mutationFn: ({ email, code }: { email: string; code: string }) => verifyMagicLinkCodeAction({ email, code }),
     onSuccess: (result) => {
-      if (result.user) {
-        router.push(result.user.role === "member" ? "/" : "/admin");
+      if (result.redirectTo) {
+        router.push(result.redirectTo);
         router.refresh();
       }
     },

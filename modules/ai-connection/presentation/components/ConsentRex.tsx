@@ -1,0 +1,72 @@
+import { DetailFacts } from "@/shared/components/rex/patterns/detail-facts";
+import { Pane } from "@/shared/components/rex/patterns/pane";
+import { formatDateTime } from "@/shared/lib/format";
+
+import { type ConsentRequest, isLoopbackHost, isRequestId, parseConsentRequest, scopeText } from "../../domain/consent";
+import { callMcp, type McpFailure } from "../../infrastructure/mcpApi";
+import { FAILURE_TEXT } from "../failureText";
+import { ConnectionNotice } from "./ConnectionNotice";
+import { ConsentButtons } from "./consent-buttons";
+
+async function loadRequest(id: string): Promise<ConsentRequest | McpFailure> {
+  if (!isRequestId(id)) return "gone";
+  const { body, failure } = await callMcp("GET", `/requests/${id}`);
+  return failure ?? parseConsentRequest(body) ?? "unavailable";
+}
+
+export async function ConsentRex({ requestId }: { requestId: string }) {
+  const request = await loadRequest(requestId);
+  return (
+    <>
+      <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
+        <h1 className="text-3xl font-normal tracking-tight">Cho phép kết nối AI</h1>
+        <p className="text-sm text-muted-foreground">Ứng dụng dưới đây muốn đọc dữ liệu web ELC bằng tài khoản của bạn.</p>
+      </div>
+      {typeof request === "string" ? (
+        <ConnectionNotice {...FAILURE_TEXT[request]} />
+      ) : (
+        <ConsentPane requestId={requestId} request={request} />
+      )}
+    </>
+  );
+}
+
+function ConsentPane({ requestId, request }: { requestId: string; request: ConsentRequest }) {
+  return (
+    <Pane
+      className="max-w-2xl"
+      title={<span className="font-mono text-2xl break-all">{request.redirectHost}</span>}
+      description={
+        isLoopbackHost(request.redirectHost)
+          ? "Ứng dụng đang chạy trên chính máy này. Chỉ cho phép nếu bạn vừa mở nó và bấm kết nối."
+          : "Kiểm tra đúng tên miền này. Chỉ cho phép nếu bạn vừa bấm kết nối ở đó."
+      }
+    >
+      <DetailFacts
+        rows={[
+          {
+            label: "Tên ứng dụng",
+            value: (
+              <>
+                <bdi>{request.clientName || "Không có tên"}</bdi>{" "}
+                <span className="text-muted-foreground">(ứng dụng tự khai, ELC không kiểm)</span>
+              </>
+            ),
+          },
+          ...request.scopes.map(scopeText).map((scope) => ({
+            label: "Quyền xin",
+            value: (
+              <>
+                <span className="font-medium">{scope.label}</span>
+                <span className="block text-muted-foreground">{scope.detail}</span>
+              </>
+            ),
+          })),
+          { label: "Dữ liệu đi đâu", value: "Nội dung ứng dụng đọc được sẽ gửi tới nhà cung cấp AI của nó." },
+          { label: "Hết hạn lúc", value: <span className="font-mono tabular-nums">{formatDateTime(request.expiresAt)}</span> },
+        ]}
+      />
+      <ConsentButtons requestId={requestId} redirectHost={request.redirectHost} />
+    </Pane>
+  );
+}

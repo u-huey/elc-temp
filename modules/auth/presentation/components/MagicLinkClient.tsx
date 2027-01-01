@@ -25,7 +25,7 @@ export function MagicLinkClient() {
   }, []);
 
   // verifyMagicLinkTokenAction KHÔNG redirect() server-side — nó chỉ trả
-  // {user, error}. Điều hướng theo role làm ở effect bên dưới, phía client.
+  // {user, error, redirectTo}. Điều hướng theo redirectTo làm ở effect bên dưới, phía client.
   const { data, isError, error } = useQuery({
     queryKey: ["verify-magic-link", token],
     queryFn: () => verifyMagicLinkTokenAction(token as string),
@@ -34,8 +34,8 @@ export function MagicLinkClient() {
   });
 
   useEffect(() => {
-    if (data?.user) {
-      router.push(data.user.role === "member" ? "/" : "/admin");
+    if (data?.redirectTo) {
+      router.push(data.redirectTo);
       router.refresh();
     }
   }, [data, router]);

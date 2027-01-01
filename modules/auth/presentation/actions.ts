@@ -1,12 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+
+import { LOGIN_NEXT_COOKIE, loginDestination } from "@/shared/lib/auth/login-next";
 
 import { googleLogin, logout, requestMagicLink, updateProfile, verifyMagicLinkCode, verifyMagicLinkToken } from "../application";
 import { authRepo } from "../infrastructure/authRepo";
 import {
   AuthResponse,
+  LoginResult,
   RequestMagicLinkInput,
   requestMagicLinkSchema,
   UpdateProfileInput,
@@ -14,6 +18,15 @@ import {
   VerifyMagicLinkCodeInput,
   verifyMagicLinkCodeSchema,
 } from "../domain/types";
+
+async function finishLogin(result: AuthResponse): Promise<LoginResult> {
+  if (result.error || !result.user) return { ...result, redirectTo: null };
+  const cookieStore = await cookies();
+  const redirectTo = loginDestination(result.user.role, cookieStore.get(LOGIN_NEXT_COOKIE)?.value);
+  cookieStore.delete(LOGIN_NEXT_COOKIE);
+  revalidatePath("/", "layout");
+  return { ...result, redirectTo };
+}
 
 // googleLoginAction/verifyMagicLinkCodeAction/verifyMagicLinkTokenAction are
 // all called from client code through react-query's useMutation/useQuery
@@ -24,20 +37,18 @@ import {
 // "NEXT_REDIRECT" toast, even though navigation still quietly happens
 // underneath), instead of being intercepted by Next's router the way it is
 // for a form/plain-call action. So these three deliberately do NOT redirect
-// server-side — they just return { user, error } and the calling hook
-// navigates client-side based on user.role once the mutation/query resolves.
-export async function googleLoginAction(code: string): Promise<AuthResponse> {
+// server-side — they return { user, error, redirectTo } and the calling hook
+// navigates client-side to redirectTo once the mutation/query resolves.
+export async function googleLoginAction(code: string): Promise<LoginResult> {
   try {
     const result = await googleLogin(authRepo, code);
     if (result.error) {
       console.warn("[googleLoginAction] Login failed with error:", result.error);
-    } else {
-      revalidatePath("/", "layout");
     }
-    return result;
+    return await finishLogin(result);
   } catch (error) {
     console.error("[googleLoginAction] Exception:", error);
-    return { user: null, error: error instanceof Error ? error.message : "Đã có lỗi xảy ra" };
+    return { user: null, redirectTo: null, error: error instanceof Error ? error.message : "Đã có lỗi xảy ra" };
   }
 }
 
@@ -51,30 +62,22 @@ export async function requestMagicLinkAction(input: RequestMagicLinkInput) {
   }
 }
 
-export async function verifyMagicLinkCodeAction(input: VerifyMagicLinkCodeInput): Promise<AuthResponse> {
+export async function verifyMagicLinkCodeAction(input: VerifyMagicLinkCodeInput): Promise<LoginResult> {
   try {
     const validated = verifyMagicLinkCodeSchema.parse(input);
-    const result = await verifyMagicLinkCode(authRepo, validated.email, validated.code);
-    if (!result.error) {
-      revalidatePath("/", "layout");
-    }
-    return result;
+    return await finishLogin(await verifyMagicLinkCode(authRepo, validated.email, validated.code));
   } catch (error) {
     console.error("[verifyMagicLinkCodeAction] Exception:", error);
-    return { user: null, error: error instanceof Error ? error.message : "Đã có lỗi xảy ra" };
+    return { user: null, redirectTo: null, error: error instanceof Error ? error.message : "Đã có lỗi xảy ra" };
   }
 }
 
-export async function verifyMagicLinkTokenAction(token: string): Promise<AuthResponse> {
+export async function verifyMagicLinkTokenAction(token: string): Promise<LoginResult> {
   try {
-    const result = await verifyMagicLinkToken(authRepo, token);
-    if (!result.error) {
-      revalidatePath("/", "layout");
-    }
-    return result;
+    return await finishLogin(await verifyMagicLinkToken(authRepo, token));
   } catch (error) {
     console.error("[verifyMagicLinkTokenAction] Exception:", error);
-    return { user: null, error: error instanceof Error ? error.message : "Đã có lỗi xảy ra" };
+    return { user: null, redirectTo: null, error: error instanceof Error ? error.message : "Đã có lỗi xảy ra" };
   }
 }
 

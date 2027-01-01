@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
+import { LOGIN_NEXT_COOKIE } from "../login-next";
 import { updateSession } from "../session";
 
 const visit = (path: string) => updateSession(new NextRequest(`http://localhost${path}`));
@@ -18,5 +19,17 @@ describe("updateSession: the admin gate", () => {
       expect(response.status, path).toBe(200);
       expect(response.headers.get("location"), path).toBeNull();
     }
+  });
+
+  it("remembers the page being opened in a short-lived cookie, not in the login URL", async () => {
+    const response = await visit("/admin/ket-noi?request=r1");
+    expect(response.headers.get("location")).toBe("http://localhost/login");
+    const cookie = response.cookies.get(LOGIN_NEXT_COOKIE);
+    expect(cookie).toMatchObject({ value: "/admin/ket-noi?request=r1", httpOnly: true, sameSite: "lax", maxAge: 900 });
+  });
+
+  it("does not remember a page for a request that is not a page visit", async () => {
+    const request = new NextRequest("http://localhost/admin/products", { method: "POST" });
+    expect((await updateSession(request)).cookies.get(LOGIN_NEXT_COOKIE)).toBeUndefined();
   });
 });

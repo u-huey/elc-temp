@@ -21,9 +21,9 @@ function isGoogleReady(): boolean {
 // flow ID-token/One Tap. prompt: "consent" ép Google luôn hiện lại màn xác
 // nhận account mỗi lần login, không chỉ lần đầu.
 //
-// googleLoginAction KHÔNG redirect() server-side — nó chỉ trả {user, error}
+// googleLoginAction KHÔNG redirect() server-side — nó chỉ trả {user, error, redirectTo}
 // (xem comment trong actions.ts về lý do: redirect() bên trong 1 action gọi
-// qua useMutation bị react-query bắt như 1 lỗi thật). Điều hướng theo role
+// qua useMutation bị react-query bắt như 1 lỗi thật). Điều hướng theo redirectTo
 // làm ở đây, phía client, sau khi mutation resolve.
 export function useGoogleLogin() {
   const router = useRouter();
@@ -38,13 +38,13 @@ export function useGoogleLogin() {
   const loginMutation = useMutation({
     mutationFn: (code: string) => googleLoginAction(code),
     onSuccess: (result) => {
-      if (result.user) {
+      if (result.redirectTo) {
         // router.refresh() bên cạnh push() — chỉ push() thôi thì Router Cache
         // của Next.js có thể tái dùng RSC payload cũ của layout đích (sidebar
         // admin chẳng hạn) nếu nó đã từng được fetch trước đó trong session
         // này, hiện dữ liệu cũ (thiếu avatar mới sync) dù revalidatePath đã
         // chạy phía server.
-        router.push(result.user.role === "member" ? "/" : "/admin");
+        router.push(result.redirectTo);
         router.refresh();
       }
     },

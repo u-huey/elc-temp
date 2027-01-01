@@ -1,3 +1,4 @@
+import { Badge } from "@/shared/components/rex/ui/badge";
 import {
   Table,
   TableBody,
@@ -7,6 +8,7 @@ import {
   TableRow,
 } from "@/shared/components/rex/ui/table";
 
+import { VIA_AI_LABEL } from "../../application/changeList";
 import type { ReleaseRow } from "../../application/redirectDiff";
 
 export function ReleaseTable({ rows }: { rows: ReleaseRow[] }) {
@@ -17,6 +19,7 @@ export function ReleaseTable({ rows }: { rows: ReleaseRow[] }) {
         {rows.map((row) => (
           <li key={row.from} className="flex min-w-0 flex-col gap-0.5 break-all">
             <span className="font-mono text-xs">{row.from}</span>
+            {row.viaAi && <Badge variant="outline" className="font-normal">{VIA_AI_LABEL}</Badge>}
             <span>Hành động: {row.action}</span>
             <span>Đến: {row.to}</span>
             <span>Hiện tại: {row.current}</span>
@@ -39,6 +42,7 @@ export function ReleaseTable({ rows }: { rows: ReleaseRow[] }) {
                 <TableCell className="font-mono text-xs break-all whitespace-normal">{row.from}</TableCell>
                 <TableCell className="break-words whitespace-normal">
                   {row.action}
+                  {row.viaAi && <Badge variant="outline" className="ml-2 font-normal">{VIA_AI_LABEL}</Badge>}
                   {row.note && <span className="block text-xs text-muted-foreground">{row.note}</span>}
                 </TableCell>
                 <TableCell className="font-mono text-xs break-all whitespace-normal">{row.to}</TableCell>

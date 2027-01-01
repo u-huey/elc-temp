@@ -176,6 +176,7 @@ interface GoDraft {
   restored_from: number | null;
   drafted_by: string;
   drafted_at: string;
+  via?: string;
 }
 
 interface GoState {
@@ -222,6 +223,7 @@ function mapDraft(d: GoDraft): RedirectDraft {
     restoredFrom: d.restored_from,
     draftedBy: d.drafted_by,
     draftedAt: d.drafted_at,
+    viaAi: d.via === "mcp",
   };
 }
 

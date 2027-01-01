@@ -102,9 +102,9 @@ const drafts = [
 describe("trước và sau", () => {
   it("mỗi dòng nháp: từ, hành động, đến, hiện tại", () => {
     expect(releaseRows({ drafts })).toEqual([
-      { from: "/moi-them", action: "Thêm", to: "/b", current: "—", note: "vì đổi tên" },
-      { from: "/doi-dich", action: "Sửa (tắt) · khôi phục bản 2", to: "/c", current: "/cu", note: "" },
-      { from: "/xoa", action: "Xoá", to: "—", current: "/d (tắt)", note: "" },
+      { from: "/moi-them", action: "Thêm", to: "/b", current: "—", note: "vì đổi tên", viaAi: false },
+      { from: "/doi-dich", action: "Sửa (tắt) · khôi phục bản 2", to: "/c", current: "/cu", note: "", viaAi: false },
+      { from: "/xoa", action: "Xoá", to: "—", current: "/d (tắt)", note: "", viaAi: false },
     ]);
   });
 
@@ -112,6 +112,15 @@ describe("trước và sau", () => {
     const out = renderToStaticMarkup(<ReleaseTable rows={releaseRows({ drafts: [{ ...drafts[0], from_path: "/<img src=x>" }] })} />);
     for (const text of ["Từ", "Hành động", "Đến", "Hiện tại", "/&lt;img src=x&gt;"]) expect(out).toContain(text);
     expect(out).not.toContain("<img");
+  });
+
+  it("dấu qua AI chỉ ở dòng có via là mcp, dòng cũ không có via thì không có dấu", () => {
+    const rows = releaseRows({ drafts: [{ ...drafts[0], via: "mcp" }, { ...drafts[1], via: "admin" }, drafts[2]] });
+    const el = document.createElement("div");
+    el.innerHTML = renderToStaticMarkup(<ReleaseTable rows={rows} />);
+    const marked = (selector: string) => [...el.querySelectorAll(selector)].map((row) => row.textContent!.includes("Qua AI"));
+    expect(marked("li")).toEqual([true, false, false]);
+    expect(marked("tbody tr")).toEqual([true, false, false]);
   });
 
   it("quyết định đường dẫn: trạng thái hiện tại và việc sẽ làm, ghi chú trống thì giữ cũ", () => {
@@ -143,7 +152,7 @@ function render(node: React.ReactNode) {
 }
 
 const open = (status: "pending" | "rejected"): OpenChange => ({ id: "c1", status, action: "update", requestedByName: "Lan", authors: [], reason: "" });
-const draft = { fromPath: "/a", action: "upsert" as const, toPath: "/b", isActive: true, note: "", restoredFrom: null, draftedBy: "u1", draftedAt: "" };
+const draft = { fromPath: "/a", action: "upsert" as const, toPath: "/b", isActive: true, note: "", restoredFrom: null, draftedBy: "u1", draftedAt: "", viaAi: false };
 const redirect = { id: "r1", fromPath: "/a", toPath: "/b", isActive: true, source: "manual" as const, note: "", createdAt: "", updatedAt: "" };
 const url = { path: "/a", status: "undecided" as const, keepGone: false, target: "", entityTable: "", note: "", changedAt: "2026-01-01T00:00:00Z" };
 const publish = "Xem trước và đưa lên";
@@ -164,6 +173,11 @@ describe("khoá khi có yêu cầu mở", () => {
     expect(button(publish).disabled).toBe(noPublish);
     expect(button("Bỏ nháp").disabled).toBe(noDiscard);
     expect(button("Bỏ nháp của /a").disabled).toBe(noDiscard);
+  });
+
+  it("khung nháp: dấu qua AI đúng dòng", () => {
+    const { el } = render(<DraftPanel drafts={[{ ...draft, viaAi: true }, { ...draft, fromPath: "/tay" }]} />);
+    expect([...el.querySelectorAll("li")].map((row) => row.textContent!.includes("Qua AI"))).toEqual([true, false]);
   });
 
   it("chi tiết chuyển hướng: khoá lưu và xoá khi đang chờ", () => {

@@ -13,6 +13,7 @@ export interface RedirectDraft {
   restoredFrom: number | null;
   draftedBy: string;
   draftedAt: string;
+  viaAi: boolean;
 }
 
 export interface RedirectState {

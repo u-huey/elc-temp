@@ -121,8 +121,15 @@ describe("redirect draft actions", () => {
         restoredFrom: 2,
         draftedBy: "u1",
         draftedAt: "x",
+        viaAi: false,
       },
     ]);
+  });
+
+  it.each([["mcp", true], ["admin", false], [undefined, false]])("draft via %s: viaAi %s", async (via, viaAi) => {
+    const { getDraftAction } = await actions();
+    reply(200, { items: [{ from_path: "/a", action: "delete", via }] });
+    expect((await getDraftAction()).data?.[0].viaAi).toBe(viaAi);
   });
 
   it("previews without publishing, and publishes with a note", async () => {
@@ -204,6 +211,7 @@ describe("pendingActive", () => {
     restoredFrom: null,
     draftedBy: "u",
     draftedAt: "x",
+    viaAi: false,
   });
   it("shows the drafted on/off, but not for a pending delete", () => {
     expect(pendingActive(undefined, true)).toBe(true);

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
 
+import { VIA_AI_LABEL } from "@/modules/change/application/changeList";
 import { savedMessage } from "@/modules/change/application/doneMessage";
 import type { OpenChange } from "@/modules/change/domain/types";
 import {
@@ -95,6 +96,11 @@ export function DraftPanel({ drafts, openChange = null }: { drafts: RedirectDraf
               {d.restoredFrom !== null && (
                 <Badge variant="secondary" className="ml-2 font-normal">
                   khôi phục bản {d.restoredFrom}
+                </Badge>
+              )}
+              {d.viaAi && (
+                <Badge variant="outline" className="ml-2 font-normal">
+                  {VIA_AI_LABEL}
                 </Badge>
               )}
             </span>

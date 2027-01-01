@@ -207,7 +207,8 @@ function numberOf(text) {
 
 function totalsOf(view) {
   const whole = (text) => (text ? Math.round(numberOf(text)) : null);
-  const totals = { clicks: whole(view.clicks), impressions: whole(view.impressions), position: numberOf(view.position) };
+  const impressions = whole(view.impressions);
+  const totals = { clicks: whole(view.clicks), impressions, position: impressions === 0 ? null : numberOf(view.position) };
   return Object.values(totals).every((value) => value === null) ? null : totals;
 }
 
@@ -219,16 +220,21 @@ function measuredOn(dir) {
 
 function push(...args) {
   const dryRun = args.includes("--dry-run");
-  const [dir, from, to] = args.filter((arg) => arg !== "--dry-run");
+  const rest = args.filter((arg) => arg !== "--dry-run");
+  if (rest.length !== 3) throw new Error("push <thư mục> <YYYYMMDD> <YYYYMMDD> [--dry-run]");
+  const [dir, from, to] = rest;
   if (!dryRun && !process.env.ELC_SSH) throw new Error("Đặt ELC_SSH = tên máy chủ trong ~/.ssh/config");
   const measured_on = measuredOn(dir);
   const geo = rowsOf(tally(dir));
   const views = searchConsole(from, to);
   const iso = (day) => day.replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
+  const cluster = totalsOf(views.cluster);
+  const service = totalsOf(views.service);
+  if (!cluster && !service) throw new Error("Không đọc được số nào từ Search Console, không gửi");
   const report = JSON.stringify({
     measured_on,
     geo,
-    gsc: { from: iso(from), to: iso(to), cluster: totalsOf(views.cluster), service: totalsOf(views.service) },
+    gsc: { from: iso(from), to: iso(to), cluster, service },
   });
   if (dryRun) return console.log(report);
   process.stdout.write(run("ssh", [process.env.ELC_SSH, "docker exec -i elc-go /bin/seo-report-import"], report));

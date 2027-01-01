@@ -12,16 +12,32 @@ export interface ScopeText {
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
+export const WRITE_SCOPE = "elc.write";
+
 const SCOPE_TEXT: Record<string, ScopeText> = {
   "elc.read": {
     label: "Chỉ đọc",
     detail:
       "Xem báo cáo, sản phẩm, bài viết và yêu cầu chỉnh sửa. Không sửa, không xoá được gì. Không thấy tên, điện thoại, email của khách.",
   },
+  [WRITE_SCOPE]: {
+    label: "Gửi đề xuất",
+    detail: "Gửi đề xuất thay đổi nội dung. Web chỉ đổi khi có người duyệt.",
+  },
 };
 
-export function scopeText(scope: string): ScopeText {
+const READ_BESIDE_WRITE: ScopeText = {
+  label: "Đọc",
+  detail: "Xem báo cáo, sản phẩm, bài viết và yêu cầu chỉnh sửa. Không thấy tên, điện thoại, email của khách.",
+};
+
+function scopeText(scope: string): ScopeText {
   return SCOPE_TEXT[scope] ?? { label: scope, detail: "Quyền này trang chưa có mô tả. Hỏi kỹ thuật trước khi cho phép." };
+}
+
+export function scopeTexts(scopes: string[]): ScopeText[] {
+  const writes = scopes.includes(WRITE_SCOPE);
+  return scopes.map((scope) => (writes && scope === "elc.read" ? READ_BESIDE_WRITE : scopeText(scope)));
 }
 
 export function isLoopbackHost(host: string): boolean {

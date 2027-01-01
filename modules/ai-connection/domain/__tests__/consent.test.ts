@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { isLoopbackHost, isMcpId, parseConsentRequest, safeRedirectUrl, scopeText } from "../consent";
+import { isLoopbackHost, isMcpId, parseConsentRequest, safeRedirectUrl, scopeTexts } from "../consent";
 
 describe("safeRedirectUrl", () => {
   it.each([
@@ -68,6 +68,7 @@ describe("parseConsentRequest", () => {
 });
 
 it("quyền lạ hiện nguyên mã, không gọi là chỉ đọc", () => {
-  expect(scopeText("elc.read").label).toBe("Chỉ đọc");
-  expect(scopeText("elc.write").label).toBe("elc.write");
+  const labels = (...scopes: string[]) => scopeTexts(scopes).map((scope) => scope.label);
+  expect(labels("elc.read", "elc.la")).toEqual(["Chỉ đọc", "elc.la"]);
+  expect(labels("elc.read", "elc.write")).toEqual(["Đọc", "Gửi đề xuất"]);
 });

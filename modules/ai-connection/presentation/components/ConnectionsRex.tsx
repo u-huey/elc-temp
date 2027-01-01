@@ -5,7 +5,7 @@ import { roleLabel } from "@/shared/lib/admin-nav";
 import { formatDateTime } from "@/shared/lib/format";
 
 import { type AiConnection, parseConnections } from "../../domain/connection";
-import { scopeText } from "../../domain/consent";
+import { scopeTexts } from "../../domain/consent";
 import { callMcp, type McpFailure } from "../../infrastructure/mcpApi";
 import { FAILURE_TEXT } from "../failureText";
 import { ConnectionNotice } from "./ConnectionNotice";
@@ -23,7 +23,7 @@ export async function ConnectionsRex({ seesEveryone }: { seesEveryone: boolean }
     <>
       <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Kết nối AI</h1>
-        <p className="text-sm text-muted-foreground">Ứng dụng AI đang được đọc dữ liệu web ELC.</p>
+        <p className="text-sm text-muted-foreground">Ứng dụng AI đang nối với dữ liệu web ELC và quyền của từng ứng dụng.</p>
       </div>
       <div className="flex max-w-2xl min-w-0 flex-col gap-1.5">
         {typeof connections === "string" ? (
@@ -53,8 +53,8 @@ function ConnectionItem({ connection, showUser }: { connection: AiConnection; sh
         <ItemTitle className="line-clamp-none font-normal">
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-mono break-all">{connection.redirectHost}</span>
-            {connection.scopes.map((scope) => (
-              <Badge key={scope} variant="secondary" className="font-normal">{scopeText(scope).label}</Badge>
+            {scopeTexts(connection.scopes).map(({ label }) => (
+              <Badge key={label} variant="secondary" className="font-normal">{label}</Badge>
             ))}
           </span>
         </ItemTitle>

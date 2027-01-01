@@ -17,6 +17,10 @@ export const FAILURE_TEXT: Record<McpFailure, { title: string; detail: string }>
     title: "Tài khoản này không kết nối được",
     detail: "Chỉ nhân viên và quản trị viên ELC dùng được kết nối AI.",
   },
+  refused: {
+    title: "Máy chủ không nhận lựa chọn này",
+    detail: "Quyền gửi đề xuất có thể đang tắt. Bỏ tích ô đó rồi bấm lại; nếu vẫn lỗi, báo kỹ thuật ELC.",
+  },
   unavailable: {
     title: "Chưa kết nối được máy chủ",
     detail: "Đợi một lát rồi thử lại. Nếu vẫn lỗi, báo kỹ thuật ELC.",

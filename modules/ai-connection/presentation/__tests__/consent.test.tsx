@@ -48,6 +48,15 @@ describe("trang đồng ý", () => {
     expect(out).not.toContain("<button");
   });
 
+  it("ô quyền ghi chỉ hiện khi ứng dụng xin, và chưa tích sẵn", async () => {
+    fetchMock.mockImplementation(async () => Response.json(request));
+    expect(await html()).not.toContain('role="checkbox"');
+    fetchMock.mockImplementation(async () => Response.json({ ...request, scopes: ["elc.read", "elc.write"] }));
+    const out = await html();
+    expect(out).toContain("Cho phép gửi đề xuất thay đổi (chờ người duyệt)");
+    expect(out).toMatch(/role="checkbox"[^>]*aria-checked="false"|aria-checked="false"[^>]*role="checkbox"/);
+  });
+
   it("mã yêu cầu lạ thì không gọi máy chủ", async () => {
     expect(await html("../connections")).toContain("không còn hiệu lực");
     expect(fetchMock).not.toHaveBeenCalled();
@@ -60,6 +69,23 @@ describe("decideRequestAction", () => {
     expect(await decideRequestAction("r1", "approve")).toEqual({ redirectUrl: "https://claude.ai/cb?code=c", error: null });
     expect(fetchMock.mock.calls[0][0]).toBe("http://go.test/admin/mcp/requests/r1/approve");
     expect(fetchMock.mock.calls[0][1].method).toBe("POST");
+  });
+
+  it.each([
+    ["approve", undefined, undefined],
+    ["approve", false, undefined],
+    ["approve", "true" as never, undefined],
+    ["approve", true, '{"allow_write":true}'],
+    ["deny", true, undefined],
+  ] as const)("%s, ô tích %s: thân gửi đi là %s", async (decision, allowWrite, body) => {
+    fetchMock.mockResolvedValue(Response.json({ redirect_url: "https://claude.ai/cb?code=c" }));
+    await decideRequestAction("r1", decision, allowWrite);
+    expect(fetchMock.mock.calls[0][1].body).toBe(body);
+  });
+
+  it("quyền ghi bị tắt giữa chừng thì chỉ cách làm tiếp", async () => {
+    fetchMock.mockResolvedValue(Response.json({ code: "VALIDATION_ERROR" }, { status: 400 }));
+    expect((await decideRequestAction("r1", "approve", true)).error).toContain("Bỏ tích");
   });
 
   it("không trả địa chỉ javascript: cho trình duyệt", async () => {

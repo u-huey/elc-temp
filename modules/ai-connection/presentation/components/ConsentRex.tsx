@@ -2,7 +2,7 @@ import { DetailFacts } from "@/shared/components/rex/patterns/detail-facts";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { formatDateTime } from "@/shared/lib/format";
 
-import { type ConsentRequest, isLoopbackHost, isMcpId, parseConsentRequest, scopeText } from "../../domain/consent";
+import { type ConsentRequest, isLoopbackHost, isMcpId, parseConsentRequest, scopeTexts, WRITE_SCOPE } from "../../domain/consent";
 import { callMcp, type McpFailure } from "../../infrastructure/mcpApi";
 import { FAILURE_TEXT } from "../failureText";
 import { ConnectionNotice } from "./ConnectionNotice";
@@ -53,7 +53,7 @@ function ConsentPane({ requestId, request }: { requestId: string; request: Conse
               </>
             ),
           },
-          ...request.scopes.map(scopeText).map((scope) => ({
+          ...scopeTexts(request.scopes).map((scope) => ({
             label: "Quyền xin",
             value: (
               <>
@@ -66,7 +66,7 @@ function ConsentPane({ requestId, request }: { requestId: string; request: Conse
           { label: "Hết hạn lúc", value: <span className="font-mono tabular-nums">{formatDateTime(request.expiresAt)}</span> },
         ]}
       />
-      <ConsentButtons requestId={requestId} redirectHost={request.redirectHost} />
+      <ConsentButtons requestId={requestId} redirectHost={request.redirectHost} asksWrite={request.scopes.includes(WRITE_SCOPE)} />
     </Pane>
   );
 }

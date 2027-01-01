@@ -6,7 +6,9 @@ const UNSAFE = /[\\\u0000-\u001f\u007f]/;
 
 export function internalPath(value: string | undefined): string | null {
   if (!value || value.length > MAX_LENGTH || UNSAFE.test(value)) return null;
-  return value.startsWith("/") && !value.startsWith("//") ? value : null;
+  if (!value.startsWith("/") || value.startsWith("//")) return null;
+  const { pathname, search } = new URL(value, "http://x");
+  return pathname === "/admin" || pathname.startsWith("/admin/") ? pathname + search : null;
 }
 
 export function loginDestination(role: string, next: string | undefined): string {

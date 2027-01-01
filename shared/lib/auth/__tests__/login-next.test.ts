@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { internalPath, loginDestination } from "../login-next";
 
-describe("internalPath: chỉ nhận đường dẫn nội bộ", () => {
+describe("internalPath: chỉ nhận đường dẫn trong /admin", () => {
   it.each(["/admin", "/admin/ket-noi?request=abc_-123", "/admin/products?q=m%C3%A1y&page=2"])("nhận %s", (path) => {
     expect(internalPath(path)).toBe(path);
   });
@@ -24,6 +24,12 @@ describe("internalPath: chỉ nhận đường dẫn nội bộ", () => {
     ["NUL", "/admin\0"],
     ["DEL", "/admin\x7f"],
     ["khoảng trắng đầu", " //evil.example"],
+    ["/admin/..//host", "/admin/..//evil.example"],
+    ["/.//host", "/.//evil.example"],
+    ["/admin/%2e%2e//host", "/admin/%2e%2e//evil.example"],
+    ["thoát khỏi /admin", "/admin/../login"],
+    ["ngoài /admin", "/login"],
+    ["tên giống /admin", "/administrator"],
     ["quá dài", `/${"a".repeat(3000)}`],
   ])("chặn %s", (_, value) => {
     expect(internalPath(value)).toBeNull();

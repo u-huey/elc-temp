@@ -24,8 +24,6 @@ export function MagicLinkClient() {
     setParsed(true);
   }, []);
 
-  // verifyMagicLinkTokenAction KHÔNG redirect() server-side — nó chỉ trả
-  // {user, error, redirectTo}. Điều hướng theo redirectTo làm ở effect bên dưới, phía client.
   const { data, isError, error } = useQuery({
     queryKey: ["verify-magic-link", token],
     queryFn: () => verifyMagicLinkTokenAction(token as string),

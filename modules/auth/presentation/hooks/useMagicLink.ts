@@ -11,9 +11,6 @@ export function useRequestMagicLink() {
   });
 }
 
-// verifyMagicLinkCodeAction KHÔNG redirect() server-side — nó chỉ trả
-// {user, error, redirectTo}. Điều hướng theo redirectTo làm ở đây, phía client, sau khi
-// mutation resolve (xem comment trong actions.ts).
 export function useVerifyMagicLinkCode() {
   const router = useRouter();
   return useMutation({

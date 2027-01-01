@@ -28,17 +28,6 @@ async function finishLogin(result: AuthResponse): Promise<LoginResult> {
   return { ...result, redirectTo };
 }
 
-// googleLoginAction/verifyMagicLinkCodeAction/verifyMagicLinkTokenAction are
-// all called from client code through react-query's useMutation/useQuery
-// (see modules/auth/presentation/hooks) — NOT via a <form action> or a plain
-// awaited call the way logoutAction below is. redirect() thrown from inside
-// an action invoked that way surfaces to the caller as a genuine rejected
-// promise (react-query's global MutationCache.onError then shows it as a
-// "NEXT_REDIRECT" toast, even though navigation still quietly happens
-// underneath), instead of being intercepted by Next's router the way it is
-// for a form/plain-call action. So these three deliberately do NOT redirect
-// server-side — they return { user, error, redirectTo } and the calling hook
-// navigates client-side to redirectTo once the mutation/query resolves.
 export async function googleLoginAction(code: string): Promise<LoginResult> {
   try {
     const result = await googleLogin(authRepo, code);

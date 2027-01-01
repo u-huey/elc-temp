@@ -10,6 +10,7 @@ vi.mock("@/modules/category/presentation/actions", () => ({ getCategoriesAction:
 vi.mock("@/modules/product-line/presentation/actions", () => ({ getProductLinesAction: list }));
 vi.mock("@/modules/attribute-definition/presentation/actions", () => ({ getAttributeDefinitionsAction: list }));
 vi.mock("../catalogNames", () => ({ catalogNames: async () => ({}) }));
+vi.mock("../contentNames", () => ({ contentNames: async () => ({}) }));
 vi.mock("../components/change-decision", () => ({ ChangeDecision: () => null }));
 vi.mock("../actions", () => ({ getChangeAction: vi.fn() }));
 
@@ -39,4 +40,13 @@ it("xoá nhóm: màn duyệt nói rõ danh mục bị xoá theo, khôi phục th
   expect(await shown({ entityType: "category_group", action: "delete", before, payload: null })).toContain("Xoá nhóm là xoá luôn 2 danh mục");
   expect(await shown({ entityType: "category_group", action: "restore", before, payload: null })).not.toContain("xoá luôn");
   expect(await shown({ entityType: "category_group", action: "delete", before: { ...before, categories: [] }, payload: null })).not.toContain("xoá luôn");
+});
+
+it("xoá loại công trình: màn duyệt nói rõ dự án mất loại, tạo lại không gắn lại", async () => {
+  const before = { name: "Nhà xưởng", project_ids: ["p1", "p2", "p3"] };
+  const text = await shown({ entityType: "project_type", action: "delete", before, payload: null });
+  expect(text).toContain("Xoá loại công trình là 3 dự án mất loại");
+  expect(text).toContain("Tạo lại loại công trình không gắn lại");
+  expect(await shown({ entityType: "project_type", action: "update", before, payload: { name: "Xưởng" } })).not.toContain("mất loại");
+  expect(await shown({ entityType: "project_type", action: "delete", before: { ...before, project_ids: [] }, payload: null })).not.toContain("mất loại");
 });

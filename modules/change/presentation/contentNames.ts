@@ -18,7 +18,7 @@ export async function contentNames(data: ChangeData): Promise<FieldNames> {
     catalogNames(),
     needs("brand_ids") ? getBrandsAction({ includeDeleted: true }) : none,
     needs("service_ids", "owner_id") ? getServicesAction({ includeDeleted: true }) : none,
-    needs("project_ids") ? getProjectsAdminAction() : none,
+    needs("project_ids") ? getProjectsAdminAction({ includeDeleted: true }) : none,
     needs("attribute_code") ? getAttributeDefinitionsAction({ includeGlobal: true }) : none,
     needs("topic_labels") ? getTopicLabelOptionsAction() : [],
   ]);

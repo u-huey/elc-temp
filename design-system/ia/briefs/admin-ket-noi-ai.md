@@ -8,6 +8,7 @@ Trạng thái: chủ dự án giao dựng 2027-01-01 (elc-temp#492, #494). Hợp
 ## Trang đồng ý (có `?request=`)
 - Trả lời ngay: ai xin, xin gì. Tên miền quay về là tiêu đề của `Pane`. Tên ứng dụng do ứng dụng tự khai nên chỉ là một dòng và ghi rõ điều đó.
 - Quyền, dữ liệu đi đâu, hạn: `DetailFacts`. Hai nút: Từ chối, Cho phép.
+- Ứng dụng xin `elc.write` (elc-temp#504): thêm một `Checkbox` chưa tích "Cho phép gửi đề xuất thay đổi (chờ người duyệt)" ngay trên hai nút. Không tích thì chỉ cấp quyền đọc.
 - Trạng thái (`Empty`): không còn hiệu lực, đang tắt, không đủ quyền, chưa kết nối được máy chủ. Không có nút cho phép ở các trạng thái này.
 - Chưa đăng nhập: đăng nhập xong quay lại đúng trang, kể cả khi mở link trong email ở tab khác.
 

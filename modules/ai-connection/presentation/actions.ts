@@ -9,11 +9,15 @@ import { FAILURE_TEXT } from "./failureText";
 export type Decision = "approve" | "deny";
 export type DecisionResult = { redirectUrl: string; error: null } | { redirectUrl: null; error: string };
 
-export async function decideRequestAction(id: string, decision: Decision): Promise<DecisionResult> {
+export async function decideRequestAction(id: string, decision: Decision, allowWrite = false): Promise<DecisionResult> {
   if (!isMcpId(id) || (decision !== "approve" && decision !== "deny")) {
     return { redirectUrl: null, error: FAILURE_TEXT.gone.detail };
   }
-  const { body, failure } = await callMcp("POST", `/requests/${id}/${decision}`);
+  const { body, failure } = await callMcp(
+    "POST",
+    `/requests/${id}/${decision}`,
+    decision === "approve" && allowWrite === true ? { allow_write: true } : undefined,
+  );
   if (failure) return { redirectUrl: null, error: FAILURE_TEXT[failure].detail };
   const redirectUrl = safeRedirectUrl((body as { redirect_url?: unknown } | null)?.redirect_url);
   if (!redirectUrl) {

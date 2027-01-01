@@ -231,7 +231,8 @@ export function catalogRows(
   const rows = Object.keys(labels)
     .filter((key) => key in source && !kept.includes(key))
     .flatMap((key): FieldDiff[] => {
-      const label = entity !== "attribute_definition" && (key === "category_ids" || (key === "categories" && entity === "project")) ? "Danh mục" : labels[key];
+      const cascades = key === "categories" && entity === "category_group" && action === "delete";
+      const label = cascades ? "Danh mục bị xoá theo" : entity !== "attribute_definition" && (key === "category_ids" || (key === "categories" && entity === "project")) ? "Danh mục" : labels[key];
       const row = { key, label, before: show(key, before?.[key], names, entity) };
       if (removing) return row.before === EMPTY ? [] : [{ ...row, after: null, ...rich(key, before?.[key], null) }];
       const after = show(key, payload?.[key], names, entity);

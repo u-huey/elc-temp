@@ -39,9 +39,10 @@ describe("xem trước và sau của danh mục, nhóm, thương hiệu, thuộc
 
   it("xoá nhóm kể các danh mục bị xoá theo, bỏ trường hệ thống", () => {
     const before = { id: "x", name: "Điều hoà", created_at: "2026", categories: [{ id: "k1", name: "Treo tường", project_type_ids: ["p1"] }] };
-    expect(rows("delete", before, null, names)).toEqual([
+    expect(rows("delete", before, null, names, "category_group")).toEqual([
       ["Tên", "Điều hoà", null],
-      ["Danh mục trong nhóm", "Treo tường (loại dự án: Nhà xưởng)", null],
+      ["Danh mục bị xoá theo", "Treo tường (loại dự án: Nhà xưởng)", null],
     ]);
+    expect(rows("restore", before, null, names, "category_group")[1][0]).toBe("Danh mục trong nhóm");
   });
 });

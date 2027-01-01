@@ -41,6 +41,31 @@ describe("productChangeRows", () => {
     expect(productChangeRows("update", { ...before, images: images("Máy ") }, { images: images("Máy") }, names)).toEqual([]);
   });
 
+  describe("biến thể theo MPN", () => {
+    const set = (...parts: [string, number][]) => [
+      ...parts.map(([mpn]) => ({ ...before.variants[0], mpn, sku: "", is_default: false })),
+      { ...before.variants[0], mpn: "BO", sku: "", components: parts.map(([, quantity], component_index) => ({ component_index, quantity, role: "indoor" })) },
+    ];
+
+    it("bỏ một biến thể: bộ gọi thành phần bằng mã, biến thể bị bỏ được nêu riêng", () => {
+      const [row] = productChangeRows("update", { ...before, variants: set(["X", 1], ["Y", 2]) }, { variants: set(["Y", 2]) }, names);
+      expect(row.removed).toEqual(["X"]);
+      expect(row.before.find((line) => line.startsWith("BO"))).toContain("gồm X × 1 (indoor) · gồm Y × 2 (indoor)");
+      expect(row.after).toEqual([expect.stringContaining("gồm Y × 2 (indoor)")]);
+    });
+
+    it("bỏ biến thể không thuộc bộ nào thì bộ không bị tính là đổi", () => {
+      const spare = { ...before.variants[0], mpn: "LE", sku: "", is_default: false };
+      const [row] = productChangeRows("update", { ...before, variants: [spare, ...set(["Y", 2]).map((v) => ({ ...v, components: v.components.map((c) => ({ ...c, component_index: 1 })) }))] }, { variants: set(["Y", 2]) }, names);
+      expect(row).toMatchObject({ removed: ["LE"], before: [expect.stringMatching(/^LE /)], after: ["Các mục còn lại giữ nguyên."] });
+    });
+
+    it("không bỏ biến thể nào thì không báo mất giá vốn", () => {
+      const [row] = productChangeRows("update", { ...before, variants: set(["X", 1]) }, { variants: set(["X", 3]) }, names);
+      expect(row.removed).toBeUndefined();
+    });
+  });
+
   it("tạo: mọi trường đã điền, danh mục bằng tên", () => {
     const rows = productChangeRows("create", null, { name: "Mới", category_id: "c1", brand_id: "b1" }, names);
     expect(rows.map((r) => [r.label, r.after])).toEqual([["Tên", ["Mới"]], ["Danh mục", ["Máy lạnh"]], ["Thương hiệu", ["Daikin"]]]);

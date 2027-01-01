@@ -14,6 +14,7 @@ export interface RevisionChange {
   before: string[];
   after: string[];
   note?: string;
+  removed?: string[];
   images?: { before: string[]; after: string[] };
 }
 
@@ -103,7 +104,14 @@ const STOCK: Record<string, string> = {
   discontinued: "ngừng sản xuất",
 };
 
-function variantLine(v: ProductFormValues["variants"][number]): string {
+type Variants = ProductFormValues["variants"];
+
+const removedMpns = (before: Variants, after: Variants) => {
+  const kept = new Set(after.map((v) => v.mpn));
+  return before.map((v) => v.mpn).filter((mpn) => !kept.has(mpn));
+};
+
+function variantLine(v: Variants[number], _: number, all: Variants): string {
   return [
     v.mpn,
     v.sku && `SKU ${v.sku}`,
@@ -119,7 +127,7 @@ function variantLine(v: ProductFormValues["variants"][number]): string {
     v.isActive === false && "đang tắt",
     ...(v.optionSelections ?? []).map((s) => `${s.optionName}: ${s.value}`),
     ...(v.components ?? []).map(
-      (c) => `gồm biến thể ${c.componentIndex + 1} × ${c.quantity}${c.role ? ` (${c.role})` : ""}`,
+      (c) => `gồm ${all[c.componentIndex]?.mpn || `biến thể ${c.componentIndex + 1}`} × ${c.quantity}${c.role ? ` (${c.role})` : ""}`,
     ),
   ]
     .filter(Boolean)
@@ -177,7 +185,7 @@ const captions = (value: unknown) =>
 function linesOf(key: Key, value: unknown, names: RevisionNames): string[] {
   if (blank(value)) return [];
   if (key === "description") return textOf(value as DocNode).split("\n").filter(Boolean);
-  if (key === "variants") return (value as ProductFormValues["variants"]).map(variantLine);
+  if (key === "variants") return (value as Variants).map(variantLine);
   if (key === "options") {
     return (value as ProductFormValues["options"] & object).map((o) => `${o.name}: ${o.values.join(", ")}`);
   }
@@ -219,6 +227,10 @@ export function revisionChanges(base: ProductFormValues, payload: Row, names: Re
       change.before = linesOf(key, before, names);
       change.after = linesOf(key, after, names);
       if (key === "description") change.images = { before: imagesIn(before), after: imagesIn(after) };
+    }
+    if (key === "variants") {
+      const removed = removedMpns(base.variants, next.variants);
+      if (removed.length) change.removed = removed;
     }
     const same =
       change.before.join("\n") === change.after.join("\n") &&

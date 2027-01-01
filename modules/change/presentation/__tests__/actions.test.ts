@@ -44,6 +44,15 @@ describe("actions của pool duyệt", () => {
     expect(fetch.mock.calls[0]).toContain("http://go/changes?limit=20&offset=20&status=pending");
   });
 
+  it("dấu qua AI chỉ khi via là mcp, API cũ không có via thì không có dấu", async () => {
+    const events = [{ event: "submitted", actor_name: "Lan", reason: "", at: row.created_at, via: "mcp" }, { event: "edited", actor_name: "Lan", reason: "", at: row.created_at }];
+    const { a } = await setup(200, { ...row, via: "mcp", before: null, payload: null, events });
+    const { data } = await a.getChangeAction("c1");
+    expect([data?.viaAi, ...(data?.events.map((e) => e.viaAi) ?? [])]).toEqual([true, true, false]);
+    const old = await setup(200, { items: [row, { ...row, via: "admin" }], total: 2 });
+    expect((await old.a.listChangesAction({ status: "pending", page: 1 })).data.map((c) => c.viaAi)).toEqual([false, false]);
+  });
+
   it("duyệt gửi version", async () => {
     const { a, fetch } = await setup(200, row);
     expect(await a.approveChangeAction("c1", 2)).toEqual({ error: null });

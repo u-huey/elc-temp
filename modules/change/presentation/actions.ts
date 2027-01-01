@@ -25,6 +25,7 @@ interface GoChange {
   requested_by_name: string;
   reason: string;
   can_decide: boolean;
+  via?: string;
   created_at: string;
   updated_at: string;
 }
@@ -32,7 +33,7 @@ interface GoChange {
 interface GoChangeDetail extends GoChange {
   before: ChangeDetail["before"];
   payload: ChangeDetail["payload"];
-  events: { event: string; actor_name: string; reason: string; at: string }[];
+  events: { event: string; actor_name: string; reason: string; at: string; via?: string }[];
 }
 
 function mapChange(row: GoChange): ChangeSummary {
@@ -48,6 +49,7 @@ function mapChange(row: GoChange): ChangeSummary {
     requestedByName: row.requested_by_name,
     reason: row.reason,
     canDecide: row.can_decide,
+    viaAi: row.via === "mcp",
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -110,7 +112,13 @@ export async function getChangeAction(id: string) {
     ...mapChange(row),
     before: row.before,
     payload: row.payload,
-    events: row.events.map((e) => ({ event: e.event, actorName: e.actor_name, reason: e.reason, at: e.at })),
+    events: row.events.map((e) => ({
+      event: e.event,
+      actorName: e.actor_name,
+      reason: e.reason,
+      at: e.at,
+      viaAi: e.via === "mcp",
+    })),
   };
   return { data, error: null, status: res.status };
 }

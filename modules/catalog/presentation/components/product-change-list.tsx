@@ -1,5 +1,6 @@
 import Image from "next/image";
 
+import { Badge } from "@/shared/components/rex/ui/badge";
 import { cn } from "@/shared/lib/utils";
 
 import type { RevisionChange } from "../../application/productRevision";
@@ -34,6 +35,17 @@ export function ProductChangeList({ changes, labels }: { changes: RevisionChange
       {changes.map((c) => (
         <li key={c.label} className="flex flex-col gap-2">
           <h3 className="text-sm font-medium">{c.label}</h3>
+          {!!c.removed?.length && (
+            <ul className="flex flex-col gap-2">
+              {c.removed.map((mpn) => (
+                <li key={mpn} className="flex min-w-0 flex-wrap items-center gap-2 text-sm">
+                  <Badge variant="destructive" className="font-normal">Bỏ biến thể</Badge>
+                  <span className="min-w-0 font-mono break-all">{mpn}</span>
+                  <span>Mất giá vốn đã lưu.</span>
+                </li>
+              ))}
+            </ul>
+          )}
           <div className={cn("grid gap-2", labels && "sm:grid-cols-2")}>
             {labels && <Side label={labels[0]} lines={c.before} images={c.images?.before} />}
             <Side label={labels?.[1]} lines={c.after} images={c.images?.after} />

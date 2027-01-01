@@ -22,13 +22,16 @@ const EMPTY_PRODUCT: ProductFormValues = {
 
 type Data = Record<string, unknown> | null;
 
+const UNCHANGED = "Các mục còn lại giữ nguyên.";
 const LISTS = new Set(["Biến thể", "Thông số"]);
 
 function onlyDifferentLines(change: RevisionChange): RevisionChange {
   if (!LISTS.has(change.label) || change.note) return change;
-  const before = change.before.filter((line) => !change.after.includes(line));
-  const after = change.after.filter((line) => !change.before.includes(line));
-  return { ...change, before, after };
+  const only = (lines: string[], other: string[]) => {
+    const different = lines.filter((line) => !other.includes(line));
+    return lines.length && !different.length ? [UNCHANGED] : different;
+  };
+  return { ...change, before: only(change.before, change.after), after: only(change.after, change.before) };
 }
 
 export function pendingProductValues(action: string, before: Data, payload: Data): ProductFormValues {

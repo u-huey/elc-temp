@@ -32,7 +32,7 @@ import { formatDateTime } from "@/shared/lib/format";
 import { cn } from "@/shared/lib/utils";
 
 import { catalogRows } from "../../application/catalogDiff";
-import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL } from "../../application/changeList";
+import { ACTION_LABEL, CATALOG_ENTITIES, CONTENT_ENTITIES, ENTITY_LABEL, EVENT_LABEL, STATUS_LABEL, VIA_AI_LABEL } from "../../application/changeList";
 import { diffFields } from "../../application/diff";
 import { catalogDraft, productLineDraft } from "../../application/draft";
 import { faqOrderRows } from "../../application/faqOrderDiff";
@@ -192,6 +192,7 @@ export async function ChangeDetailRex({
         </h1>
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           <Badge variant="secondary" className="font-normal">{STATUS_LABEL[change.status]}</Badge>
+          {change.viaAi && <Badge variant="outline" className="font-normal">{VIA_AI_LABEL}</Badge>}
           <span>{change.requestedByName} gửi lúc {formatDateTime(change.createdAt)}</span>
         </div>
       </div>
@@ -283,6 +284,7 @@ export async function ChangeDetailRex({
                 <span>
                   {EVENT_LABEL[e.event] ?? e.event} · {e.actorName} ·{" "}
                   <time dateTime={e.at} className="font-mono text-xs text-muted-foreground">{formatDateTime(e.at)}</time>
+                  {e.viaAi && ` · ${VIA_AI_LABEL}`}
                 </span>
                 {e.reason && <span className="break-words text-muted-foreground">{e.reason}</span>}
               </li>

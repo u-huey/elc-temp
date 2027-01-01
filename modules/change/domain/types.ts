@@ -23,6 +23,7 @@ export interface ChangeSummary {
   requestedByName: string;
   reason: string;
   canDecide: boolean;
+  viaAi: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -34,6 +35,7 @@ interface ChangeEvent {
   actorName: string;
   reason: string;
   at: string;
+  viaAi: boolean;
 }
 
 export interface ChangeDetail extends ChangeSummary {

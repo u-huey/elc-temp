@@ -52,6 +52,8 @@ export const EVENT_LABEL: Record<string, string> = {
   withdrawn: "Rút",
 };
 
+export const VIA_AI_LABEL = "Qua AI";
+
 export type StatusFilter = ChangeStatus | "all";
 
 export interface ChangeListParams {

@@ -21,7 +21,7 @@ const body = (href: string) => ({
 it("màn duyệt hiện đích mới khi yêu cầu chỉ đổi đích link", async () => {
   const change = {
     id: "c1", entityType: "news", entityId: "n1", action: "update", title: "Tin", status: "pending", version: 1,
-    authors: ["u2"], requestedByName: "Lan", reason: "", canDecide: true, createdAt: "2027-01-01T00:00:00Z", updatedAt: "2027-01-01T00:00:00Z",
+    authors: ["u2"], requestedByName: "Lan", reason: "", canDecide: true, viaAi: false, createdAt: "2027-01-01T00:00:00Z", updatedAt: "2027-01-01T00:00:00Z",
     before: body("/bang-gia"), payload: body("https://evil.example/gia"), events: [],
   } as const;
   vi.mocked(getChangeAction).mockResolvedValue({ data: { ...change, authors: [...change.authors], events: [] }, error: null, status: 200 });

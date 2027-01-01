@@ -10,3 +10,9 @@ Trạng thái: chủ dự án giao dựng 2027-01-01 (elc-temp#492, #494). Hợp
 - Quyền, dữ liệu đi đâu, hạn: `DetailFacts`. Hai nút: Từ chối, Cho phép.
 - Trạng thái (`Empty`): không còn hiệu lực, đang tắt, không đủ quyền, chưa kết nối được máy chủ. Không có nút cho phép ở các trạng thái này.
 - Chưa đăng nhập: đăng nhập xong quay lại đúng trang, kể cả khi mở link trong email ở tab khác.
+
+## Trang danh sách (không có `?request=`)
+- Trả lời ngay: ứng dụng nào đang đọc được dữ liệu, của ai, dùng lần cuối khi nào.
+- Mỗi kết nối là một `Item`: tên miền, quyền, tên tự khai, giờ tạo và giờ dùng cuối; `super_admin` thấy thêm người dùng. Dùng `Item` vì bảng admin chưa có cột hành động (`GAPS.md`).
+- Ngắt luôn hỏi lại bằng `AlertDialog`, vì muốn dùng lại phải kết nối từ đầu.
+- Dưới danh sách là địa chỉ để dán vào Claude, kèm nút sao chép.

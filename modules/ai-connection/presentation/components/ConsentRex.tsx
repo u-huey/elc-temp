@@ -2,14 +2,14 @@ import { DetailFacts } from "@/shared/components/rex/patterns/detail-facts";
 import { Pane } from "@/shared/components/rex/patterns/pane";
 import { formatDateTime } from "@/shared/lib/format";
 
-import { type ConsentRequest, isLoopbackHost, isRequestId, parseConsentRequest, scopeText } from "../../domain/consent";
+import { type ConsentRequest, isLoopbackHost, isMcpId, parseConsentRequest, scopeText } from "../../domain/consent";
 import { callMcp, type McpFailure } from "../../infrastructure/mcpApi";
 import { FAILURE_TEXT } from "../failureText";
 import { ConnectionNotice } from "./ConnectionNotice";
 import { ConsentButtons } from "./consent-buttons";
 
 async function loadRequest(id: string): Promise<ConsentRequest | McpFailure> {
-  if (!isRequestId(id)) return "gone";
+  if (!isMcpId(id)) return "gone";
   const { body, failure } = await callMcp("GET", `/requests/${id}`);
   return failure ?? parseConsentRequest(body) ?? "unavailable";
 }

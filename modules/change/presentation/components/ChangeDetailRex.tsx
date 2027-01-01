@@ -94,9 +94,12 @@ export async function ChangeDetailRex({
     : [];
   const revives = change.action === "create" && !!change.before?.deleted_at;
   const shownAs = revives ? "update" : change.action;
-  const lostCategories = change.entityType === "category_group" && change.action === "delete" && Array.isArray(change.before?.categories)
-    ? change.before.categories.length
-    : 0;
+  const lostOnDelete = (entity: string, key: string) => {
+    const list = change.entityType === entity && change.action === "delete" ? change.before?.[key] : null;
+    return Array.isArray(list) ? list.length : 0;
+  };
+  const lostCategories = lostOnDelete("category_group", "categories");
+  const untypedProjects = lostOnDelete("project_type", "project_ids");
   const isRelease = change.entityType === "redirect_release";
   const rows = change.entityType === "url_decision"
     ? urlDecisionRows(change.before, change.payload)
@@ -218,6 +221,16 @@ export async function ChangeDetailRex({
           <AlertTitle>Xoá nhóm là xoá luôn {lostCategories} danh mục</AlertTitle>
           <AlertDescription>
             Xem tên ở dòng “Danh mục bị xoá theo”. Khôi phục nhóm không đưa các danh mục này về.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {untypedProjects > 0 && (
+        <Alert>
+          <TriangleAlertIcon aria-hidden />
+          <AlertTitle>Xoá loại công trình là {untypedProjects} dự án mất loại</AlertTitle>
+          <AlertDescription>
+            Xem tên ở dòng “Dự án bị gỡ loại”. Tạo lại loại công trình không gắn lại các dự án này.
           </AlertDescription>
         </Alert>
       )}

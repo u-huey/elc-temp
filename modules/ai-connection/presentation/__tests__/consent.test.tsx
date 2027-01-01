@@ -48,6 +48,14 @@ describe("trang đồng ý", () => {
     expect(out).not.toContain("<button");
   });
 
+  it.each([
+    [["elc.read"], "muốn đọc dữ liệu web ELC bằng"],
+    [["elc.read", "elc.write"], "muốn đọc dữ liệu web ELC và gửi đề xuất thay đổi chờ duyệt bằng"],
+  ])("câu mở đầu theo quyền xin %s", async (scopes, text) => {
+    fetchMock.mockResolvedValue(Response.json({ ...request, scopes }));
+    expect(await html()).toContain(text);
+  });
+
   it("ô quyền ghi chỉ hiện khi ứng dụng xin, và chưa tích sẵn", async () => {
     fetchMock.mockImplementation(async () => Response.json(request));
     expect(await html()).not.toContain('role="checkbox"');

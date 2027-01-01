@@ -16,11 +16,14 @@ async function loadRequest(id: string): Promise<ConsentRequest | McpFailure> {
 
 export async function ConsentRex({ requestId }: { requestId: string }) {
   const request = await loadRequest(requestId);
+  const asksWrite = typeof request !== "string" && request.scopes.includes(WRITE_SCOPE);
   return (
     <>
       <div className="flex flex-col gap-1 px-3 pt-2 pb-3">
         <h1 className="text-3xl font-normal tracking-tight">Cho phép kết nối AI</h1>
-        <p className="text-sm text-muted-foreground">Ứng dụng dưới đây muốn đọc dữ liệu web ELC bằng tài khoản của bạn.</p>
+        <p className="text-sm text-muted-foreground">
+          Ứng dụng dưới đây muốn đọc dữ liệu web ELC{asksWrite && " và gửi đề xuất thay đổi chờ duyệt"} bằng tài khoản của bạn.
+        </p>
       </div>
       {typeof request === "string" ? (
         <ConnectionNotice {...FAILURE_TEXT[request]} />

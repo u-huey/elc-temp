@@ -115,6 +115,7 @@ const FACT_VALUES: Record<string, string> = {
   month: "Chỉ biết tháng/năm",
   year: "Chỉ biết năm",
 };
+export const fieldLabel = (entity: string, key: string) => (ENTITY_LABELS[entity] ?? LABELS)[key] ?? key;
 const ID_LISTS = new Set(["category_ids", "brand_ids", "service_ids", "project_ids"]);
 const IMAGE_KEYS = new Set(["images", "image", "image_url", "logo_url"]);
 const DOC_KEYS = new Set(["content", "description"]);

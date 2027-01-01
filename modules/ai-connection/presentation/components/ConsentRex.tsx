@@ -53,15 +53,19 @@ function ConsentPane({ requestId, request }: { requestId: string; request: Conse
               </>
             ),
           },
-          ...scopeTexts(request.scopes).map((scope) => ({
+          {
             label: "Quyền xin",
             value: (
-              <>
-                <span className="font-medium">{scope.label}</span>
-                <span className="block text-muted-foreground">{scope.detail}</span>
-              </>
+              <ul className="flex flex-col gap-2">
+                {scopeTexts(request.scopes).map((scope) => (
+                  <li key={scope.label}>
+                    <span className="font-medium">{scope.label}</span>
+                    <span className="block text-muted-foreground">{scope.detail}</span>
+                  </li>
+                ))}
+              </ul>
             ),
-          })),
+          },
           { label: "Dữ liệu đi đâu", value: "Nội dung ứng dụng đọc được sẽ gửi tới nhà cung cấp AI của nó." },
           { label: "Hết hạn lúc", value: <span className="font-mono tabular-nums">{formatDateTime(request.expiresAt)}</span> },
         ]}

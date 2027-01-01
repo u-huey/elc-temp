@@ -13,7 +13,7 @@ export type AssetChange = {
 };
 
 type Row = Record<string, unknown>;
-type Draft = { from_path: string; action: string; to_path: string; current: { to_path: string } | null };
+type Draft = { from_path: string; action: string; to_path: string; is_active: boolean; current: { to_path: string; is_active: boolean } | null };
 
 const CONTACT_LINK: Record<string, string> = {
   phone: "tel:",
@@ -39,8 +39,8 @@ function releaseSides(data: ChangeData): [Asset[], Asset[]] {
   const target = (draft: Draft, url?: string): Asset[] =>
     url ? [{ kind: "link", field: `Chuyển hướng ${draft.from_path}`, url, text: "", single: true }] : [];
   return [
-    drafts.flatMap((draft) => target(draft, draft.current?.to_path)),
-    drafts.flatMap((draft) => target(draft, draft.action === "delete" ? "" : draft.to_path)),
+    drafts.flatMap((draft) => target(draft, draft.current?.is_active ? draft.current.to_path : "")),
+    drafts.flatMap((draft) => target(draft, draft.action !== "delete" && draft.is_active ? draft.to_path : "")),
   ];
 }
 
@@ -51,11 +51,13 @@ function sides(entity: string, action: ChangeAction, before: ChangeData, payload
   if (action === "restore") return [[], now];
   const unsent = (key: string, value: unknown) => entity === "product" && value === null && key !== "description";
   const sent = Object.entries(payload ?? {}).filter(([key, value]) => !unsent(key, value));
-  return [now, assetsOf(entity, { ...before, ...Object.fromEntries(sent) })];
+  const revives = action === "create" && !!before?.deleted_at;
+  return [revives ? [] : now, assetsOf(entity, { ...before, ...Object.fromEntries(sent) })];
 }
 
-const PAIRS: [AssetChange["how"] | null, (a: Asset, b: Asset) => boolean][] = [
-  [null, (a, b) => a.url === b.url && a.text === b.text],
+const PAIRS: [AssetChange["how"], (a: Asset, b: Asset) => boolean][] = [
+  ["retargeted", (a, b) => a.kind === "link" && a.text !== "" && a.text === b.text],
+  ["retargeted", (a, b) => a.url === b.url && a.text === b.text],
   ["retargeted", (a, b) => a.text !== "" && a.text === b.text],
   ["reworded", (a, b) => a.url === b.url],
   ["retargeted", (a, b) => !!a.single && !!b.single],
@@ -73,7 +75,7 @@ export function assetChanges(entity: string, action: ChangeAction, before: Chang
       const match = news.find((next) => next.kind === old.kind && next.field === old.field && same(old, next));
       if (!match) return true;
       news = news.filter((next) => next !== match);
-      if (how) add(how, old, match);
+      if (old.url !== match.url || old.text !== match.text) add(how, old, match);
       return false;
     });
   }

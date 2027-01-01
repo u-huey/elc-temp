@@ -20,7 +20,8 @@ function inString(text: string, field: string): Asset[] {
     : text.replace(HTML_ADDRESS, (_, double?: string, single?: string, plain?: string, at?: number) => {
         const url = (double ?? single ?? plain ?? "").replaceAll("&amp;", "&");
         const tag = text.slice(text.lastIndexOf("<", at));
-        if (url) found.push({ kind: /^<(?:img|source)\b/i.test(tag) ? "image" : "link", field, url, text: "" });
+        const label = /^<a\b[^>]*>([\s\S]*?)<\/a>/i.exec(tag)?.[1].replace(/<[^>]*>/g, "").trim() ?? "";
+        if (url) found.push({ kind: /^<(?:img|source)\b/i.test(tag) ? "image" : "link", field, url, text: label });
         return " ";
       });
   for (const [match] of rest.matchAll(BARE_ADDRESS)) {

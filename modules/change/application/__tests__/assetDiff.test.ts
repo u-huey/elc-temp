@@ -17,6 +17,18 @@ describe("link và ảnh đổi", () => {
     ]);
   });
 
+  it("hai link cùng chữ đổi chéo đích", () => {
+    const before = { content: doc(link("tại đây", "/a"), { type: "text", text: " và " }, link("tại đây", "https://evil.example")) };
+    const payload = { content: doc(link("tại đây", "https://evil.example"), { type: "text", text: " và " }, link("tại đây", "/a")) };
+    const swapped = [
+      ["retargeted", "link", "Bài viết", "/a", "https://evil.example", "evil.example"],
+      ["retargeted", "link", "Bài viết", "https://evil.example", "/a", null],
+    ];
+    expect(brief("news", "update", before, payload)).toEqual(swapped);
+    const html = (first: string, second: string) => ({ content: `<a href="${first}">tại <b>đây</b></a> <a href="${second}">tại đây</a>` });
+    expect(brief("news", "update", html("/a", "https://evil.example"), html("https://evil.example", "/a"))).toEqual(swapped);
+  });
+
   it("link không đổi thì không liệt kê, kể cả khi chữ bị tách vì in đậm", () => {
     const before = { title: "A", content: doc(link("Xem bảng giá", "/gia")) };
     const payload = { title: "B", content: doc(link("Xem ", "/gia"), link("bảng giá", "/gia", { type: "bold" })) };
@@ -53,12 +65,30 @@ describe("link và ảnh đổi", () => {
       ["retargeted", "link", "Số, địa chỉ", "https://zalo.me/0900", "https://zalo.me/0911", "zalo.me"],
     ]);
     const drafts = [
-      { from_path: "/a", action: "upsert", to_path: "https://evil.example", current: { to_path: "/b" } },
-      { from_path: "/c", action: "delete", to_path: "", current: { to_path: "/d" } },
+      { from_path: "/a", action: "upsert", to_path: "https://evil.example", is_active: true, current: { to_path: "/b", is_active: true } },
+      { from_path: "/c", action: "delete", to_path: "", is_active: false, current: { to_path: "/d", is_active: true } },
     ];
     expect(brief("redirect_release", "update", { drafts }, { note: "" })).toEqual([
       ["retargeted", "link", "Chuyển hướng /a", "/b", "https://evil.example", "evil.example"],
       ["removed", "link", "Chuyển hướng /c", "/d", null, null],
+    ]);
+  });
+
+  it("chuyển hướng đang tắt coi như chưa có đích", () => {
+    const draft = (now: boolean, next: boolean) => ({
+      drafts: [{ from_path: "/a", action: "upsert", to_path: "https://evil.example", is_active: next, current: { to_path: "https://evil.example", is_active: now } }],
+    });
+    const turn = (now: boolean, next: boolean) => brief("redirect_release", "update", draft(now, next), null).map((c) => [c[0], c[5]]);
+    expect(turn(false, true)).toEqual([["added", "evil.example"]]);
+    expect(turn(true, false)).toEqual([["removed", null]]);
+    expect(turn(false, false)).toEqual([]);
+  });
+
+  it("tạo đè lên mục đã xoá: mọi link sẽ hiện lại đều là thêm", () => {
+    const before = { deleted_at: "2026-12-01T00:00:00Z", content: doc(link("Xem", "https://evil.example")), images: [{ url: "/cu.webp" }] };
+    expect(brief("news", "create", before, { title: "A", content: before.content })).toEqual([
+      ["added", "link", "Bài viết", null, "https://evil.example", "evil.example"],
+      ["added", "image", "Ảnh", null, "/cu.webp", null],
     ]);
   });
 
@@ -86,6 +116,12 @@ describe("nơi đến", () => {
     "https&#58;//evil.example",
     "javascript:alert(1)",
     "java\nscript:alert(1)",
+    "/dich-vu\\gia",
+    "https://dienmayelc.com.vn\\@evil.example",
+    "/\t/evil.example",
+    "/dich-vu\n",
+    "https://dienmayelc.com.vn/\u0000a",
+    "https://dienmayelc.com.vn/\u202egnp.exe",
     "data:text/html,x",
     "evil.example/a",
     "mailto:a@dienmayelc.com.vn?bcc=b@evil.example",

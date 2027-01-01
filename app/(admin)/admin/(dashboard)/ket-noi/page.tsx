@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { ConnectionNotice } from "@/modules/ai-connection/presentation/components/ConnectionNotice";
+import { ConnectionsRex } from "@/modules/ai-connection/presentation/components/ConnectionsRex";
 import { ConsentRex } from "@/modules/ai-connection/presentation/components/ConsentRex";
+import { authRepo } from "@/modules/auth/infrastructure/authRepo";
+import { getCurrentUser } from "@/modules/auth/server";
 
 export const metadata: Metadata = { title: "Kết nối AI", robots: { index: false, follow: false } };
 
@@ -13,15 +16,7 @@ export default async function AiConnectionPage({
   const { request } = await searchParams;
   if (typeof request === "string") return <ConsentRex requestId={request} />;
 
-  return (
-    <>
-      <div className="px-3 pt-2 pb-3">
-        <h1 className="text-3xl font-normal tracking-tight">Kết nối AI</h1>
-      </div>
-      <ConnectionNotice
-        title="Chưa có yêu cầu kết nối"
-        detail="Trang này mở ra khi bạn bấm kết nối trong ứng dụng AI, ví dụ Claude."
-      />
-    </>
-  );
+  const user = await getCurrentUser(authRepo);
+  if (!user) redirect("/login");
+  return <ConnectionsRex seesEveryone={user.role === "super_admin"} />;
 }

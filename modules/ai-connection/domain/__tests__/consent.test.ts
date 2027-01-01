@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 
-import { isLoopbackHost, isRequestId, parseConsentRequest, safeRedirectUrl, scopeText } from "../consent";
+import { isLoopbackHost, isMcpId, parseConsentRequest, safeRedirectUrl, scopeText } from "../consent";
 
 describe("safeRedirectUrl", () => {
   it.each([
@@ -34,10 +34,10 @@ describe("safeRedirectUrl", () => {
   });
 });
 
-describe("isRequestId", () => {
+describe("isMcpId", () => {
   it("chỉ nhận mã, không nhận đường dẫn chen vào API", () => {
-    expect(isRequestId("Ab_9-z")).toBe(true);
-    for (const id of ["", "..", "a/approve", "a?x=1", "a%2F", "a".repeat(129), ["a"]]) expect(isRequestId(id)).toBe(false);
+    expect(isMcpId("Ab_9-z")).toBe(true);
+    for (const id of ["", "..", "a/approve", "a?x=1", "a%2F", "a".repeat(129), ["a"]]) expect(isMcpId(id)).toBe(false);
   });
 });
 

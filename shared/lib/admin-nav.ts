@@ -18,6 +18,7 @@ import {
   Newspaper,
   Package,
   Phone,
+  Plug,
   Search,
   Signpost,
   SlidersHorizontal,
@@ -78,6 +79,7 @@ const GROUPS: NavGroup[] = [
       { href: "/admin/urls", label: "Đường dẫn", icon: Link2 },
       { href: "/admin/redirects", label: "Chuyển hướng", icon: ArrowLeftRight },
       { href: "/admin/search-terms", label: "Từ khoá tìm kiếm", icon: Search },
+      { href: "/admin/ket-noi", label: "Kết nối AI", icon: Plug },
     ],
   },
 ];
